@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BUMDes - Sistem Pinjaman v23</title>
+<title>BUMDes - Sistem Pinjaman v24</title>
 <style>
 :root{--primary:#1e4d8f;--primary-dark:#163a6b;--primary-light:#2c5fa3;--danger:#dc3545;--success:#28a745;--warning:#fd7e14;--info:#0d6efd;--bg:#f0f2f5;--card:#fff;--text:#333;--text-muted:#6c757d;--border:#ddd;--border-light:#eee;--sidebar-width:260px;--header-height:56px;--radius:8px;--shadow:0 1px 3px rgba(0,0,0,0.08);}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -20,6 +20,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .badge-status.offline{background:rgba(220,53,69,0.4);}
 .badge-status.unsaved{background:rgba(255,193,7,0.5);}
 .badge-status.saving{background:rgba(13,110,253,0.4);}
+.badge-status.pending{background:rgba(253,126,20,0.5);}
+.badge-status.suspended{background:rgba(220,53,69,0.6);}
 .topbar-info .btn-refresh{background:rgba(255,255,255,0.2);color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;min-height:32px;}
 .topbar-info .btn-refresh:hover{background:rgba(255,255,255,0.3);}
 .topbar-info .btn-refresh:disabled{opacity:0.5;cursor:not-allowed;}
@@ -110,7 +112,6 @@ td.aksi-col .btn{margin:0 2px;}
 .b-sebagian{background:#fff3cd;color:#856404;}.b-info{background:#d1ecf1;color:#0c5460;}
 .b-warn{background:#ffe5d0;color:#8a4100;}.b-future{background:#e9ecef;color:#6c757d;}
 .text-muted{color:var(--text-muted);font-size:11px;}
-.highlight{background:#fff3cd;font-weight:600;}
 .pokok-col{background:#f0f7ff;}.sisa-col{background:#fff0f0;}
 .tagihan-col{background:#ffe5e5;color:#8a1a1a;font-weight:700;}
 .current-row{background:#fff9e6 !important;}
@@ -133,6 +134,7 @@ td.aksi-col .btn{margin:0 2px;}
 .sync-bar{background:#f8fafc;padding:6px 14px;font-size:11px;color:var(--text-muted);display:flex;justify-content:space-between;align-items:center;border-radius:6px;margin-bottom:12px;flex-wrap:wrap;gap:8px;}
 .sync-bar button{background:transparent;border:1px solid var(--border);padding:3px 8px;border-radius:4px;font-size:11px;cursor:pointer;}
 .sync-bar button:hover{background:#eef4fb;}
+.outbox-badge{background:var(--warning);color:#fff;font-size:10px;padding:2px 6px;border-radius:8px;margin-left:6px;font-weight:600;}
 .m-list{display:flex;flex-direction:column;gap:8px;margin:0 -4px;padding:0 4px;}
 .m-card{background:#fff;border-radius:10px;border:1px solid var(--border-light);border-left:4px solid var(--primary);box-shadow:0 1px 3px rgba(0,0,0,0.06);overflow:hidden;transition:box-shadow 0.15s;}
 .m-card.has-warning{border-left-color:var(--danger);}
@@ -146,9 +148,6 @@ td.aksi-col .btn{margin:0 2px;}
 .m-card-title-text small{display:block;font-size:11px;font-weight:500;color:var(--text-muted);margin-top:2px;}
 .m-card-badge{flex-shrink:0;}
 .m-card-sub{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--text-muted);line-height:1.4;}
-.m-card-amount{font-size:15px;font-weight:700;color:var(--primary);font-variant-numeric:tabular-nums;}
-.m-card-amount.danger{color:var(--danger);}
-.m-card-amount.success{color:var(--success);}
 .m-card-chevron{transition:transform 0.25s;display:inline-block;color:var(--text-muted);font-size:11px;flex-shrink:0;margin-left:6px;align-self:center;}
 .m-card.expanded .m-card-chevron{transform:rotate(90deg);color:var(--primary);}
 .m-card-body{max-height:0;overflow:hidden;transition:max-height 0.3s ease;border-top:0 solid var(--border-light);}
@@ -157,12 +156,10 @@ td.aksi-col .btn{margin:0 2px;}
 .m-row:last-child{border-bottom:none;}
 .m-row .m-label{color:var(--text-muted);flex-shrink:0;font-weight:500;}
 .m-row .m-value{font-weight:600;text-align:right;flex:1;min-width:0;word-break:break-word;font-variant-numeric:tabular-nums;}
-.m-row .m-value.num{font-variant-numeric:tabular-nums;}
 .m-row .m-value.danger{color:var(--danger);}
 .m-row .m-value.success{color:var(--success);}
 .m-actions{display:flex;gap:8px;padding:10px 14px;background:#fafbfc;border-top:1px solid var(--border-light);flex-wrap:wrap;}
 .m-actions .btn{flex:1;min-height:40px;font-size:13px;padding:8px 12px;}
-.m-section-title{font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;padding:10px 14px 6px;background:#fafbfc;border-bottom:1px solid var(--border-light);}
 @media (min-width:1024px){.sidebar{transform:translateX(0);}.content{margin-left:var(--sidebar-width);padding:24px;}.overlay{display:none !important;}.hamburger{display:none;}.table-wrap{margin:0;padding:0;}}
 @media (max-width:768px){
   .desktop-table{display:none !important;}
@@ -187,7 +184,7 @@ td.aksi-col .btn{margin:0 2px;}
     <span class="badge-info" id="hdrInfo">–</span>
     <span class="badge-status syncing" id="hdrStatus">⏳ Memuat</span>
     <button class="btn-refresh" id="hdrRefresh" title="Sinkron dari server">🔄</button>
-    <button class="btn-reset" data-action="reset-demo" title="Reset demo">🗑️</button>
+    <button class="btn-reset" data-action="reset-device" title="Reset perangkat">🗑️</button>
   </div>
 </header>
 
@@ -214,7 +211,7 @@ td.aksi-col .btn{margin:0 2px;}
   <footer class="app-footer no-print">
     <div class="footer-inner">
       <span class="footer-brand">🏦 BUMDes · Sistem Pinjaman</span>
-      <span class="footer-version">Versi 23.0 · © 2026</span>
+      <span class="footer-version">Versi 24.0 · © 2026</span>
     </div>
   </footer>
 </main>
@@ -230,18 +227,23 @@ td.aksi-col .btn{margin:0 2px;}
 <script>
 'use strict';
 
-/* ⚠️ GANTI API_TOKEN agar sama dengan yang ada di Code.gs Anda */
-const GAS_URL   = 'https://script.google.com/macros/s/AKfycbz9dSzhgFhlHjRD3hJzqZOOFilqA3Gz8JJL7RIp91SgYWPAYpHDnzFl6QDaF4Q-DengkA/exec';
-const API_TOKEN = 'bumdes-2026-secret-ulubenua';
+/* ============ KONFIGURASI ============ */
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzUumNmU9BDueBKRct6g7tWXmF0vmEeFUniaWk87qNskask0sHgsSlqKSHTdD18cTc/exec';
+const APP_VERSION = '24.0';
 
-const APP_VERSION = '23.0';
-const STORAGE_KEY = 'bumdes_v23_data';
-const SYNC_TS_KEY = 'bumdes_v23_sync_ts';
-const OLD_STORAGE_KEYS = ['bumdes_v22_data', 'bumdes_v21_data'];
-const REQUEST_TIMEOUT = 8000;
-const DEBOUNCE_SAVE_MS = 500;
-const AUTO_SYNC_INTERVAL = 5 * 60 * 1000;
-const MOBILE_BREAKPOINT = 768;
+const STORAGE_KEY       = 'bumdes_v24_data';
+const DEVICE_TOKEN_KEY  = 'bumdes_device_token';
+const DEVICE_ID_KEY     = 'bumdes_device_id';
+const DEVICE_UUID_KEY   = 'bumdes_device_uuid';
+const OLD_STORAGE_KEYS  = ['bumdes_v23_data', 'bumdes_v22_data', 'bumdes_v21_data'];
+
+const SYNC_INTERVAL         = 30000;
+const HEARTBEAT_INTERVAL    = 600000;
+const REQUEST_TIMEOUT       = 15000;
+const MOBILE_BREAKPOINT     = 768;
+
+const PRIMARY_KEY = { petugas: 'kode', nasabah: 'id', pinjaman: 'no', pembayaran: 'id' };
+const TABLE_SS = { petugas: 'petugas', nasabah: 'nasabah', pinjaman: 'pinjaman', pembayaran: 'pembayaran' };
 
 const CONFIG = {
   tabs: [
@@ -260,9 +262,13 @@ const CONFIG = {
   ]
 };
 
-const EMPTY_DATA = { setting: { nama: '', alamat: '' }, petugas: [], nasabah: [], pinjaman: [], pembayaran: [] };
+const EMPTY_DATA = () => ({
+  setting: { nama: '', alamat: '' },
+  petugas: [], nasabah: [], pinjaman: [], pembayaran: [],
+  _lastMod: {}, _outbox: [], _idSeen: {}
+});
 
-/* ============ FORMAT ============ */
+/* ============ FORMAT & DATETIME ============ */
 const Fmt = {
   rp: n => 'Rp ' + new Intl.NumberFormat('id-ID').format(Math.round(Number(n) || 0)),
   num: n => new Intl.NumberFormat('id-ID').format(Math.round(Number(n) || 0)),
@@ -306,125 +312,61 @@ const DT = {
 
 const trim = v => v === null || v === undefined ? '' : (typeof v === 'string' ? v.trim() : v);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const hash = str => { let h = 0; for (let i = 0; i < str.length; i++) { h = ((h << 5) - h) + str.charCodeAt(i); h |= 0; } return h; };
 const isMobile = () => window.innerWidth <= MOBILE_BREAKPOINT;
 
-/* ============ NETWORK ============ */
-let _inflightLoad = null;
-let _debounceTimers = {};
-
-async function fetchGAS(payload, opts = {}) {
-  if (payload.action === 'loadAll' && _inflightLoad && !opts.force) return _inflightLoad;
-  const promise = _doFetch(payload);
-  if (payload.action === 'loadAll') { _inflightLoad = promise.finally(() => { _inflightLoad = null; }); return _inflightLoad; }
-  return promise;
-}
-
-async function _doFetch(payload) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT);
-  try {
-    const res = await fetch(GAS_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ token: API_TOKEN, ...payload }),
-      signal: ctrl.signal
-    });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const json = await res.json();
-    if (!json.ok) throw new Error(json.error || 'Server error');
-    return json;
-  } finally { clearTimeout(timer); }
-}
-
-async function fetchWithRetry(payload, maxRetry = 2) {
-  let lastErr;
-  for (let i = 0; i <= maxRetry; i++) {
-    try { return await fetchGAS(payload, { force: i > 0 }); }
-    catch (e) {
-      lastErr = e;
-      if (String(e.message).includes('Unauthorized')) throw e;
-      if (i < maxRetry) await sleep(1000 * Math.pow(2, i));
-    }
-  }
-  throw lastErr;
-}
-
-/* ============ STORE ============ */
+/* ============ STORE v24 ============ */
 const Store = {
-  data: null, lastSync: 0, isOnline: false,
+  data: null,
+  isOnline: false,
+  deviceToken: null,
+  deviceId: null,
+  lastSyncAt: 0,
+  bootDone: false,
+
+  init() {
+    this.deviceToken = localStorage.getItem(DEVICE_TOKEN_KEY);
+    this.deviceId = localStorage.getItem(DEVICE_ID_KEY);
+    this.loadLocal();
+  },
+
   loadLocal() {
     try {
       let raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) {
         for (const key of OLD_STORAGE_KEYS) {
-          const oldRaw = localStorage.getItem(key);
-          if (oldRaw) {
-            raw = oldRaw;
-            localStorage.setItem(STORAGE_KEY, raw);
-            localStorage.removeItem(key);
-            console.log('Migrasi data dari ' + key + ' ke ' + STORAGE_KEY);
-            break;
-          }
+          const old = localStorage.getItem(key);
+          if (old) { raw = old; localStorage.removeItem(key); break; }
         }
       }
-      this.lastSync = +(localStorage.getItem(SYNC_TS_KEY) || 0);
-      this.data = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(EMPTY_DATA));
-      if (!this.data.setting) this.data = JSON.parse(JSON.stringify(EMPTY_DATA));
-    } catch (e) { console.error('loadLocal failed:', e); this.data = JSON.parse(JSON.stringify(EMPTY_DATA)); }
+      let data = raw ? JSON.parse(raw) : null;
+      if (!data) data = EMPTY_DATA();
+      if (!data._lastMod) data._lastMod = {};
+      if (!data._outbox) data._outbox = [];
+      if (!data._idSeen) data._idSeen = {};
+      if (!data.setting) data.setting = { nama: '', alamat: '' };
+      if (!Array.isArray(data.petugas)) data.petugas = [];
+      if (!Array.isArray(data.nasabah)) data.nasabah = [];
+      if (!Array.isArray(data.pinjaman)) data.pinjaman = [];
+      if (!Array.isArray(data.pembayaran)) data.pembayaran = [];
+      this.data = data;
+    } catch (e) {
+      console.error('loadLocal:', e);
+      this.data = EMPTY_DATA();
+    }
   },
+
   saveLocal() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
-      this.lastSync = Date.now();
-      localStorage.setItem(SYNC_TS_KEY, String(this.lastSync));
-    } catch (e) { console.error('saveLocal failed:', e); }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data)); }
+    catch (e) { console.error('saveLocal:', e); }
   },
-  async syncRemote(force = false) {
-    Status.set('syncing');
-    try {
-      const res = await fetchWithRetry({ action: 'loadAll' }, force ? 1 : 2);
-      const newHash = hash(JSON.stringify(res.data));
-      const oldHash = this.data ? hash(JSON.stringify(this.data)) : 0;
-      this.data = res.data;
-      this.lastSync = Date.now();
-      this.saveLocal();
-      this.isOnline = true;
-      Status.set('synced');
-      UI.updateSyncBar();
-      if (newHash !== oldHash) { UI.renderActiveTab(); UI.renderHeader(); }
-      return true;
-    } catch (e) {
-      console.warn('Sync gagal:', e.message);
-      this.isOnline = false;
-      Status.set('offline');
-      UI.updateSyncBar();
-      return false;
-    }
-  },
-  async saveToRemote(action, data, opts = {}) {
-    if (opts.debounce) {
-      clearTimeout(_debounceTimers[action]);
-      return new Promise(resolve => {
-        _debounceTimers[action] = setTimeout(async () => { resolve(await this._doSave(action, data)); }, DEBOUNCE_SAVE_MS);
-      });
-    }
-    return this._doSave(action, data);
-  },
-  async _doSave(action, data) {
-    Status.set('saving');
-    try {
-      await fetchWithRetry({ action, data });
-      this.isOnline = true; Status.set('synced'); UI.updateSyncBar();
-      return true;
-    } catch (e) {
-      console.warn('Save gagal:', e.message);
-      this.isOnline = false; Status.set('unsaved'); UI.updateSyncBar();
-      return false;
-    }
+
+  hasBootstrap() {
+    const lm = this.data._lastMod || {};
+    return Object.keys(lm).length > 0;
   }
 };
 
+/* ============ STATUS ============ */
 const Status = {
   current: 'syncing',
   set(status) {
@@ -432,7 +374,11 @@ const Status = {
     const el = document.getElementById('hdrStatus');
     if (!el) return;
     el.className = 'badge-status ' + status;
-    const map = { synced: '🟢 Tersinkron', syncing: '⏳ Sinkron...', saving: '💾 Menyimpan...', unsaved: '⚠️ Belum Tersimpan', offline: '🔴 Offline' };
+    const map = {
+      synced: '🟢 Tersinkron', syncing: '⏳ Sinkron...', saving: '💾 Menyimpan...',
+      unsaved: '⚠️ Belum Tersimpan', offline: '🔴 Offline',
+      pending: '⏳ Menunggu Approval', suspended: '⛔ Suspend'
+    };
     el.textContent = map[status] || status;
   }
 };
@@ -440,29 +386,45 @@ const Status = {
 /* ============ ID GENERATOR ============ */
 const IDGen = {
   nasabah() {
-    const nums = (Store.data?.nasabah || []).map(n => { const m = /^NS(\d+)$/.exec(n.id); return m ? +m[1] : 0; });
-    return 'NS' + String(Math.max(0, ...nums) + 1).padStart(3, '0');
+    Store.data._idSeen = Store.data._idSeen || {};
+    const live = (Store.data.nasabah || []).map(n => { const m = /^NS(\d+)$/.exec(n.id); return m ? +m[1] : 0; });
+    const seen = Store.data._idSeen.nasabah || 0;
+    const next = Math.max(seen, ...live, 0) + 1;
+    Store.data._idSeen.nasabah = next;
+    Store.saveLocal();
+    return 'NS' + String(next).padStart(3, '0');
   },
   petugas() {
-    const nums = (Store.data?.petugas || []).map(p => { const m = /^PTG(\d+)$/.exec(p.kode); return m ? +m[1] : 0; });
-    return 'PTG' + String(Math.max(0, ...nums) + 1).padStart(3, '0');
+    Store.data._idSeen = Store.data._idSeen || {};
+    const live = (Store.data.petugas || []).map(p => { const m = /^PTG(\d+)$/.exec(p.kode); return m ? +m[1] : 0; });
+    const seen = Store.data._idSeen.petugas || 0;
+    const next = Math.max(seen, ...live, 0) + 1;
+    Store.data._idSeen.petugas = next;
+    Store.saveLocal();
+    return 'PTG' + String(next).padStart(3, '0');
   },
   pinjaman(year) {
-    const nums = (Store.data?.pinjaman || []).map(p => {
+    Store.data._idSeen = Store.data._idSeen || {};
+    const live = (Store.data.pinjaman || []).map(p => {
       const m = /^PJ(\d{4})(\d+)$/.exec(p.no);
       return m && +m[1] === year ? +m[2] : 0;
     });
-    return `PJ${year}${String(Math.max(0, ...nums) + 1).padStart(3, '0')}`;
+    const seen = Store.data._idSeen['pinjaman_' + year] || 0;
+    const next = Math.max(seen, ...live, 0) + 1;
+    Store.data._idSeen['pinjaman_' + year] = next;
+    Store.saveLocal();
+    return `PJ${year}${String(next).padStart(3, '0')}`;
   },
-  pembayaran() { return 'PB' + Date.now() + String(Math.floor(Math.random() * 1000)).padStart(3, '0'); }
+  pembayaran() {
+    return 'PB' + Date.now() + String(Math.floor(Math.random() * 1000)).padStart(3, '0');
+  }
 };
 
-/* ============ CALC (v23 — grace period akhir bulan) ============ */
+/* ============ CALC (v23 grace period logic) ============ */
 const Calc = {
   getPinjaman(no) { return Store.data.pinjaman.find(p => p.no === no); },
   getNasabah(id) { return Store.data.nasabah.find(n => n.id === id); },
   getPetugas(k) { return Store.data.petugas.find(p => p.kode === k); },
-
   sisaPokokNow(p) {
     if (!p) return 0;
     const paid = Store.data.pembayaran.filter(pp => pp.noPj === p.no).reduce((s, pp) => s + (+pp.pokok || 0), 0);
@@ -475,7 +437,6 @@ const Calc = {
   },
   totalBungaPaid(noPj) { return Store.data.pembayaran.filter(pp => pp.noPj === noPj).reduce((s, pp) => s + (+pp.bunga || 0), 0); },
   totalDendaPaid(noPj) { return Store.data.pembayaran.filter(pp => pp.noPj === noPj).reduce((s, pp) => s + (+pp.denda || 0), 0); },
-
   buildSiklus(p) {
     if (!p || !p.tglPencairan || !p.tenor) return [];
     const pencairan = DT.parse(p.tglPencairan);
@@ -489,37 +450,18 @@ const Calc = {
     }
     return rows;
   },
-
-  /**
-   * FIFO: alokasikan pembayaran bunga ke bulan terlama.
-   * Return: [{ siklus, tglJT, wajib, dibayar, kurang, tglLunas, payments: [{tgl, nominal, petugas, id}] }]
-   */
   alokasiBunga(p) {
     const siklus = this.buildSiklus(p);
     if (!siklus.length) return [];
     const payments = Store.data.pembayaran
       .filter(pp => pp.noPj === p.no && (+pp.bunga || 0) > 0)
       .map(pp => ({ tgl: DT.parse(pp.tgl), bunga: +pp.bunga || 0, petugas: pp.petugas, id: pp.id }))
-      .filter(pp => pp.tgl)
-      .sort((a, b) => a.tgl - b.tgl);
-
-    const result = siklus.map(s => ({
-      siklus: s.siklus,
-      tglJT: s.tglJT,
-      sisaPokok: s.sisaPokok,
-      wajib: s.bungaSiklus,
-      dibayar: 0,
-      kurang: s.bungaSiklus,
-      tglLunas: null,
-      payments: []
-    }));
-
+      .filter(pp => pp.tgl).sort((a, b) => a.tgl - b.tgl);
+    const result = siklus.map(s => ({ siklus: s.siklus, tglJT: s.tglJT, sisaPokok: s.sisaPokok,
+      wajib: s.bungaSiklus, dibayar: 0, kurang: s.bungaSiklus, tglLunas: null, payments: [] }));
     const totalPaid = payments.reduce((s, pp) => s + pp.bunga, 0);
-    const cumWajib = [];
-    let acc = 0;
+    const cumWajib = []; let acc = 0;
     for (const r of result) { acc += r.wajib; cumWajib.push(acc); }
-
-    // Hitung dibayar & tglLunas per bulan
     for (let i = 0; i < result.length; i++) {
       const r = result[i];
       const prevCum = i > 0 ? cumWajib[i - 1] : 0;
@@ -527,37 +469,21 @@ const Calc = {
       r.kurang = r.wajib - r.dibayar;
       if (r.kurang === 0 && totalPaid >= cumWajib[i]) {
         let a = 0;
-        for (const pay of payments) {
-          a += pay.bunga;
-          if (a >= cumWajib[i]) { r.tglLunas = pay.tgl; break; }
-        }
+        for (const pay of payments) { a += pay.bunga; if (a >= cumWajib[i]) { r.tglLunas = pay.tgl; break; } }
       }
     }
-
-    // Alokasi per-payment ke per-bulan (untuk riwayat)
     let runningPaid = 0;
     for (const pay of payments) {
-      const payStart = runningPaid;
-      const payEnd = runningPaid + pay.bunga;
+      const payStart = runningPaid, payEnd = runningPaid + pay.bunga;
       for (let i = 0; i < result.length; i++) {
-        const mStart = i > 0 ? cumWajib[i - 1] : 0;
-        const mEnd = cumWajib[i];
-        const oStart = Math.max(payStart, mStart);
-        const oEnd = Math.min(payEnd, mEnd);
-        if (oEnd > oStart) {
-          result[i].payments.push({ tgl: pay.tgl, nominal: oEnd - oStart, petugas: pay.petugas, id: pay.id });
-        }
+        const mStart = i > 0 ? cumWajib[i - 1] : 0, mEnd = cumWajib[i];
+        const oStart = Math.max(payStart, mStart), oEnd = Math.min(payEnd, mEnd);
+        if (oEnd > oStart) result[i].payments.push({ tgl: pay.tgl, nominal: oEnd - oStart, petugas: pay.petugas, id: pay.id });
       }
       runningPaid = payEnd;
     }
     return result;
   },
-
-  /**
-   * Status per bulan dengan grace period = akhir bulan.
-   * Status: Lunas | Telat | Aktif | Sebagian | Belum | Belum JT
-   * Denda net (setelah alokasi dendaPaid, oldest-first).
-   */
   statusPerBulan(p, today) {
     const alokasi = this.alokasiBunga(p);
     const dendaPaidTotal = this.totalDendaPaid(p.no);
@@ -567,46 +493,27 @@ const Calc = {
       const inGrace = !isFuture && today <= endOfM;
       const pastGrace = today > endOfM;
       let status, dendaAktif = 0, telatHari = 0;
-
-      if (isFuture) {
-        status = 'Belum JT';
-      } else if (a.kurang === 0 && a.tglLunas) {
-        if (a.tglLunas <= endOfM) {
-          status = 'Lunas';
-        } else {
-          status = 'Telat';
-          telatHari = Math.floor((a.tglLunas - endOfM) / 86400000);
-          dendaAktif = p.denda;
-        }
-      } else if (inGrace) {
-        status = 'Aktif';
-      } else if (pastGrace) {
-        status = a.dibayar > 0 ? 'Sebagian' : 'Belum';
-        dendaAktif = p.denda;
-      } else {
-        status = 'Belum JT';
-      }
-      return {
-        siklus: a.siklus, tglJT: a.tglJT, endOfMonth: endOfM, sisaPokok: a.sisaPokok,
+      if (isFuture) status = 'Belum JT';
+      else if (a.kurang === 0 && a.tglLunas) {
+        if (a.tglLunas <= endOfM) status = 'Lunas';
+        else { status = 'Telat'; telatHari = Math.floor((a.tglLunas - endOfM) / 86400000); dendaAktif = p.denda; }
+      } else if (inGrace) status = 'Aktif';
+      else if (pastGrace) { status = a.dibayar > 0 ? 'Sebagian' : 'Belum'; dendaAktif = p.denda; }
+      else status = 'Belum JT';
+      return { siklus: a.siklus, tglJT: a.tglJT, endOfMonth: endOfM, sisaPokok: a.sisaPokok,
         wajib: a.wajib, dibayar: a.dibayar, kurang: a.kurang, tglLunas: a.tglLunas,
-        status, telatHari, dendaAktif,
-        bungaTerutang: isFuture ? 0 : a.kurang,
-        isFuture, inGrace, pastGrace, payments: a.payments
-      };
+        status, telatHari, dendaAktif, bungaTerutang: isFuture ? 0 : a.kurang,
+        isFuture, inGrace, pastGrace, payments: a.payments };
     });
-
-    // Kurangi dendaPaid (oldest-first) dari bulan yang punya denda
     let dendaPaidRemaining = dendaPaidTotal;
     for (const b of result) {
       if (b.dendaAktif > 0 && dendaPaidRemaining > 0) {
         const deduct = Math.min(b.dendaAktif, dendaPaidRemaining);
-        b.dendaAktif -= deduct;
-        dendaPaidRemaining -= deduct;
+        b.dendaAktif -= deduct; dendaPaidRemaining -= deduct;
       }
     }
     return result;
   },
-
   summary(p, today) {
     const perBulan = this.statusPerBulan(p, today);
     let totalBungaTerutang = 0, totalDendaAktif = 0, bulanBermasalah = 0;
@@ -615,79 +522,47 @@ const Calc = {
       totalDendaAktif += b.dendaAktif;
       if (b.status === 'Telat' || b.status === 'Sebagian' || b.status === 'Belum') bulanBermasalah++;
     }
-    return {
-      totalBungaTerutang,
-      totalDendaAktif,
-      totalTagihan: totalBungaTerutang + totalDendaAktif,
-      sisaPokok: this.sisaPokokNow(p),
-      bulanTelat: bulanBermasalah,
-      bulanBermasalah,
-      overdueCount: bulanBermasalah,
-      perBulan
-    };
+    return { totalBungaTerutang, totalDendaAktif, totalTagihan: totalBungaTerutang + totalDendaAktif,
+      sisaPokok: this.sisaPokokNow(p), bulanTelat: bulanBermasalah, bulanBermasalah,
+      overdueCount: bulanBermasalah, perBulan };
   },
-
   status(p, row, all, today) {
     const perBulan = this.statusPerBulan(p, today);
     const b = perBulan.find(x => x.siklus === row.siklus);
     if (!b) return { bungaTerutang: 0, dendaAktif: 0, totalTagihan: 0, bulanTelat: 0, firstUnpaid: null, isFuture: true, statusSiklus: 'Belum JT', overdueCount: 0 };
     const firstUnpaid = perBulan.find(x => x.dendaAktif > 0 || x.bungaTerutang > 0) || null;
-    return {
-      bungaTerutang: b.bungaTerutang,
-      dendaAktif: b.dendaAktif,
-      totalTagihan: b.bungaTerutang + b.dendaAktif,
-      bulanTelat: perBulan.filter(x => x.dendaAktif > 0).length,
-      firstUnpaid,
-      isFuture: b.isFuture,
-      statusSiklus: b.status,
-      overdueCount: perBulan.filter(x => x.dendaAktif > 0).length
-    };
+    return { bungaTerutang: b.bungaTerutang, dendaAktif: b.dendaAktif, totalTagihan: b.bungaTerutang + b.dendaAktif,
+      bulanTelat: perBulan.filter(x => x.dendaAktif > 0).length, firstUnpaid, isFuture: b.isFuture,
+      statusSiklus: b.status, overdueCount: perBulan.filter(x => x.dendaAktif > 0).length };
   },
-
   statusBadge(s) {
-    return {
-      'Lunas': 'b-lunas',
-      'Telat': 'b-warn',
-      'Aktif': 'b-info',
-      'Sebagian': 'b-sebagian',
-      'Belum': 'b-belum',
-      'Belum JT': 'b-future'
-    }[s] || 'b-info';
+    return { 'Lunas':'b-lunas','Telat':'b-warn','Aktif':'b-info','Sebagian':'b-sebagian','Belum':'b-belum','Belum JT':'b-future' }[s] || 'b-info';
   }
 };
 
 /* ============ STATE ============ */
 const UIState = {
   activeTab: 'dashboard',
-  penagihanFilter: 'aktif',
-  penagihanSearch: '',
+  penagihanFilter: 'aktif', penagihanSearch: '',
   penagihanStart: null, penagihanEnd: null,
   siklusPj: null,
   rekapStart: null, rekapEnd: null,
   laporanStart: null, laporanEnd: null,
   lapPetugasTab: 'summary',
   lapPetugasKode: null, lapPetugasNasabahId: null, lapPetugasPinjamanNo: null,
-  pages: {},
-  expandedRows: {}
+  pages: {}, expandedRows: {}
 };
 
 const fld = (label, html) => `<div class="fld"><label>${label}</label>${html}</div>`;
-function petugasOptions(selectedKode = '') {
-  return (Store.data.petugas || [])
-    .filter(p => p.aktif !== false || p.kode === selectedKode)
-    .map(p => {
-      const suffix = p.aktif === false ? ' (Nonaktif)' : '';
-      return `<option value="${Fmt.escape(p.kode)}" ${selectedKode === p.kode ? 'selected' : ''}>${Fmt.escape(p.kode + ' - ' + p.nama + suffix)}</option>`;
-    }).join('');
+function petugasOptions(sel = '') {
+  return (Store.data.petugas || []).filter(p => p.aktif !== false || p.kode === sel)
+    .map(p => `<option value="${Fmt.escape(p.kode)}" ${sel === p.kode ? 'selected' : ''}>${Fmt.escape(p.kode + ' - ' + p.nama + (p.aktif === false ? ' (Nonaktif)' : ''))}</option>`).join('');
 }
 
 /* ============ PAGER ============ */
 const Pager = {
   DEFAULT_SIZE: 10,
-  get(key) {
-    if (!UIState.pages[key]) UIState.pages[key] = { page: 1, size: this.DEFAULT_SIZE };
-    return UIState.pages[key];
-  },
+  get(key) { if (!UIState.pages[key]) UIState.pages[key] = { page: 1, size: this.DEFAULT_SIZE }; return UIState.pages[key]; },
   slice(key, arr) {
     const st = this.get(key);
     const total = arr.length;
@@ -701,7 +576,7 @@ const Pager = {
   render(key, info) {
     if (info.total === 0) return '';
     const st = this.get(key);
-    const btn = (p, label, disabled, extra = '') => `<button class="pg-btn${disabled ? ' dis' : ''}${extra}" ${disabled ? 'disabled' : ''} data-action="goto-page" data-key="${key}" data-page="${p}">${label}</button>`;
+    const btn = (p, label, disabled, extra='') => `<button class="pg-btn${disabled?' dis':''}${extra}" ${disabled?'disabled':''} data-action="goto-page" data-key="${key}" data-page="${p}">${label}</button>`;
     let nums = '';
     let s = Math.max(1, info.page - 2), e = Math.min(info.pages, s + 4);
     s = Math.max(1, e - 4);
@@ -719,10 +594,9 @@ function renderResponsiveTable(config) {
   if (isMobile()) return renderMobileList(config);
   return renderDesktopTable(config);
 }
-
 function renderDesktopTable(config) {
   const { rows, columns, actions, pagination, rowClass } = config;
-  const thead = columns.map(c => `<th class="${c.class || ''}"${c.title ? ` title="${Fmt.escape(c.title)}"` : ''}>${Fmt.escape(c.label)}</th>`).join('');
+  const thead = columns.map(c => `<th class="${c.class||''}"${c.title?` title="${Fmt.escape(c.title)}"`:''}>${Fmt.escape(c.label)}</th>`).join('');
   const hasActions = actions && actions.length > 0;
   const actionHeader = hasActions ? '<th class="aksi-col">Aksi</th>' : '';
   const tbody = rows.map(r => {
@@ -730,12 +604,12 @@ function renderDesktopTable(config) {
     const cells = columns.map(c => {
       const v = c.value(r);
       const content = c.html ? v : Fmt.escape(v);
-      return `<td class="${c.class || ''}">${content}</td>`;
+      return `<td class="${c.class||''}">${content}</td>`;
     }).join('');
     let actionCells = '';
     if (hasActions) {
       const btns = actions.filter(a => !a.conditional || a.conditional(r)).map(a => {
-        const dataAttrs = Object.entries(a.data ? a.data(r) : {}).map(([k, v]) => `data-${k}="${Fmt.escape(v)}"`).join(' ');
+        const dataAttrs = Object.entries(a.data ? a.data(r) : {}).map(([k,v]) => `data-${k}="${Fmt.escape(v)}"`).join(' ');
         const cls = a.danger ? 'btn-danger' : a.success ? 'btn-success' : 'btn-warn';
         const label = typeof a.label === 'function' ? a.label(r) : (a.label || '');
         return `<button class="btn btn-sm ${cls}" data-action="${a.action}" ${dataAttrs} title="${Fmt.escape(a.title || label)}">${a.icon}</button>`;
@@ -746,10 +620,9 @@ function renderDesktopTable(config) {
   }).join('');
   return `<div class="table-wrap desktop-table"><table>
     <thead><tr>${thead}${actionHeader}</tr></thead>
-    <tbody>${tbody || `<tr><td colspan="${columns.length + (hasActions ? 1 : 0)}" class="text-muted">Tidak ada data</td></tr>`}</tbody>
+    <tbody>${tbody || `<tr><td colspan="${columns.length + (hasActions?1:0)}" class="text-muted">Tidak ada data</td></tr>`}</tbody>
   </table></div>${pagination ? Pager.render(pagination.key, pagination.info) : ''}`;
 }
-
 function renderMobileList(config) {
   const { rows, rowKey, columns, actions, pagination, headerBadge, titleExtra, rowClass } = config;
   const items = rows.map(r => {
@@ -767,22 +640,22 @@ function renderMobileList(config) {
     const bodyRows = [...extraPrimaryCols, ...secondaryCols].map(c => {
       const v = c.value(r);
       const content = c.html ? v : Fmt.escape(v);
-      return `<div class="m-row"><span class="m-label">${Fmt.escape(c.label)}</span><span class="m-value ${c.class || ''}">${content}</span></div>`;
+      return `<div class="m-row"><span class="m-label">${Fmt.escape(c.label)}</span><span class="m-value ${c.class||''}">${content}</span></div>`;
     }).join('');
     let actionButtons = '';
     if (actions && actions.length > 0) {
       const btns = actions.filter(a => !a.conditional || a.conditional(r)).map(a => {
-        const dataAttrs = Object.entries(a.data ? a.data(r) : {}).map(([k, v]) => `data-${k}="${Fmt.escape(v)}"`).join(' ');
+        const dataAttrs = Object.entries(a.data ? a.data(r) : {}).map(([k,v]) => `data-${k}="${Fmt.escape(v)}"`).join(' ');
         const btnCls = a.danger ? 'btn-danger' : a.success ? 'btn-success' : a.action.startsWith('cetak') ? 'btn-warn' : '';
         const label = typeof a.label === 'function' ? a.label(r) : (a.label || '');
         return `<button class="btn ${btnCls}" data-action="${a.action}" ${dataAttrs}>${a.icon} ${Fmt.escape(label)}</button>`;
       }).join('');
       actionButtons = btns ? `<div class="m-actions">${btns}</div>` : '';
     }
-    return `<div class="m-card ${cls} ${isExpanded ? 'expanded' : ''}" data-card-key="${Fmt.escape(key)}">
+    return `<div class="m-card ${cls} ${isExpanded?'expanded':''}" data-card-key="${Fmt.escape(key)}">
       <div class="m-card-header" data-action="toggle-card" data-key="${Fmt.escape(key)}">
         <div class="m-card-title">
-          <div class="m-card-title-text">${title}${subtitle ? `<small>${subtitle}</small>` : ''}</div>
+          <div class="m-card-title-text">${title}${subtitle?`<small>${subtitle}</small>`:''}</div>
           ${badge ? `<div class="m-card-badge">${badge}</div>` : ''}
         </div>
         <div class="m-card-sub"><span class="m-card-chevron">▶</span></div>
@@ -794,11 +667,11 @@ function renderMobileList(config) {
     ${pagination ? Pager.render(pagination.key, pagination.info) : ''}`;
 }
 
-/* ============ MENU / MODAL ============ */
+/* ============ MENU & MODAL ============ */
 const Menu = {
   isOpen() { return document.getElementById('sidebar').classList.contains('open'); },
-  open() { document.getElementById('sidebar').classList.add('open'); document.getElementById('overlay').classList.add('open'); document.getElementById('hamburger').classList.add('active'); document.getElementById('hamburger').setAttribute('aria-expanded', 'true'); },
-  close() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); document.getElementById('hamburger').classList.remove('active'); document.getElementById('hamburger').setAttribute('aria-expanded', 'false'); },
+  open() { document.getElementById('sidebar').classList.add('open'); document.getElementById('overlay').classList.add('open'); document.getElementById('hamburger').classList.add('active'); document.getElementById('hamburger').setAttribute('aria-expanded','true'); },
+  close() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); document.getElementById('hamburger').classList.remove('active'); document.getElementById('hamburger').setAttribute('aria-expanded','false'); },
   toggle() { this.isOpen() ? this.close() : this.open(); }
 };
 
@@ -827,35 +700,394 @@ const Modal = {
   }
 };
 
-/* ============ UI ============ */
+/* ============ DEVICE TOKEN ============ */
+function computeFingerprint() {
+  let uuid = localStorage.getItem(DEVICE_UUID_KEY);
+  if (!uuid) {
+    uuid = crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+      const r = Math.random() * 16 | 0;
+      return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+    });
+    localStorage.setItem(DEVICE_UUID_KEY, uuid);
+  }
+  return uuid + '|' + navigator.userAgent + '|' + screen.width + 'x' + screen.height + '|' +
+    Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
+async function registerDevice() {
+  const fingerprint = computeFingerprint();
+  const res = await fetch(GAS_URL, {
+    method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      action: 'registerDevice', fingerprint,
+      platform: navigator.platform, userAgent: navigator.userAgent,
+      appVer: APP_VERSION
+    })
+  }).then(r => r.json());
+
+  if (!res.ok) {
+    if ((res.error || '').includes('sudah terdaftar')) throw new Error('ALREADY_REGISTERED');
+    throw new Error(res.error || 'Registrasi gagal');
+  }
+
+  Store.deviceToken = res.token;
+  Store.deviceId = res.deviceId;
+  localStorage.setItem(DEVICE_TOKEN_KEY, res.token);
+  localStorage.setItem(DEVICE_ID_KEY, res.deviceId);
+
+  if (res.status === 'pending') throw new Error('PENDING');
+  return res.token;
+}
+
+async function ensureDeviceToken() {
+  if (Store.deviceToken) return Store.deviceToken;
+  return registerDevice();
+}
+
+/* ============ FETCH WRAPPER ============ */
+async function fetchGAS(payload, opts = {}) {
+  const body = JSON.stringify({ ...payload, token: Store.deviceToken, appVer: APP_VERSION });
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), opts.timeout || REQUEST_TIMEOUT);
+  try {
+    const res = await fetch(GAS_URL, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body, signal: ctrl.signal
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (!json.ok && json.error) {
+      const err = json.error;
+      if (err.includes('pending')) { localStorage.removeItem(DEVICE_TOKEN_KEY); Store.deviceToken = null; showPendingScreen(); throw new Error('PENDING'); }
+      if (err.includes('suspended')) { localStorage.removeItem(DEVICE_TOKEN_KEY); Store.deviceToken = null; showSuspendedScreen(); throw new Error('SUSPENDED'); }
+      if (err.includes('Unauthorized')) { localStorage.removeItem(DEVICE_TOKEN_KEY); Store.deviceToken = null; throw new Error('UNAUTHORIZED'); }
+    }
+    return json;
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('Timeout');
+    throw e;
+  } finally { clearTimeout(timer); }
+}
+
+/* ============ SYNC ============ */
+async function loadAll() {
+  Status.set('syncing');
+  const res = await fetchGAS({ action: 'loadAll' });
+  if (!res.ok) throw new Error(res.error || 'loadAll gagal');
+  Store.data.setting = res.data.setting || { nama: '', alamat: '' };
+  Store.data.petugas = res.data.petugas || [];
+  Store.data.nasabah = res.data.nasabah || [];
+  Store.data.pinjaman = res.data.pinjaman || [];
+  Store.data.pembayaran = res.data.pembayaran || [];
+  Store.data._lastMod = res.lastMod || {};
+  Store.lastSyncAt = Date.now();
+  Store.isOnline = true;
+  Store.saveLocal();
+  Status.set('synced');
+}
+
+async function syncDelta() {
+  if (!Store.hasBootstrap()) return loadAll();
+  const since = Store.data._lastMod || {};
+  const res = await fetchGAS({ action: 'syncDelta', since });
+  if (!res.ok) throw new Error(res.error || 'syncDelta gagal');
+  mergeDelta(res.data);
+  // Update lastMod semua tabel ke serverTime
+  const tables = ['petugas', 'nasabah', 'pinjaman', 'pembayaran', 'setting'];
+  if (!Store.data._lastMod) Store.data._lastMod = {};
+  for (const t of tables) Store.data._lastMod[t] = res.serverTime;
+  Store.lastSyncAt = Date.now();
+  Store.isOnline = true;
+  Store.saveLocal();
+  Status.set('synced');
+}
+
+function mergeDelta(delta) {
+  if (!delta) return;
+  for (const table of ['petugas', 'nasabah', 'pinjaman', 'pembayaran']) {
+    const d = delta[table];
+    if (!d) continue;
+    const pk = PRIMARY_KEY[table];
+    const deletedSet = new Set(d.deleted || []);
+    Store.data[table] = Store.data[table].filter(r => !deletedSet.has(r[pk]));
+    for (const rec of d.updated || []) {
+      const idx = Store.data[table].findIndex(r => r[pk] === rec[pk]);
+      if (idx >= 0) Store.data[table][idx] = rec;
+      else Store.data[table].push(rec);
+    }
+  }
+  if (delta.setting) {
+    Store.data.setting = {
+      nama: delta.setting.nama || '',
+      alamat: delta.setting.alamat || '',
+      updatedAt: delta.setting.updatedAt || ''
+    };
+  }
+}
+
+async function syncNow() {
+  if (!Store.isOnline && !navigator.onLine) { Status.set('offline'); return; }
+  try {
+    Status.set('syncing');
+    await syncDelta();
+    UI.renderActiveTab(); UI.renderHeader(); UI.updateSyncBar();
+    // Setelah online, coba flush outbox
+    if (Store.data._outbox.length > 0) await flushOutbox();
+  } catch (e) {
+    if (e.message === 'PENDING' || e.message === 'SUSPENDED') return;
+    console.warn('syncNow failed:', e);
+    Store.isOnline = false;
+    Status.set('offline');
+    UI.updateSyncBar();
+  }
+}
+
+async function heartbeat() {
+  if (!Store.deviceToken) return;
+  try { await fetchGAS({ action: 'heartbeat' }, { timeout: 5000 }); }
+  catch (e) { /* silent */ }
+}
+
+/* ============ PUSH (SAVE/DELETE) ============ */
+async function pushSave(table, record) {
+  const action = 'save' + table.charAt(0).toUpperCase() + table.slice(1);
+  const pk = PRIMARY_KEY[table];
+  const optimistic = { ...record, updatedAt: new Date().toISOString(), deletedAt: '' };
+
+  const idx = Store.data[table].findIndex(r => r[pk] === record[pk]);
+  if (idx >= 0) Store.data[table][idx] = optimistic;
+  else Store.data[table].push(optimistic);
+  Store.saveLocal();
+  UI.renderActiveTab();
+
+  if (!Store.isOnline) {
+    Store.data._outbox.push({ action, table, data: record });
+    Store.saveLocal();
+    UI.updateSyncBar();
+    return { ok: false, queued: true };
+  }
+
+  try {
+    Status.set('saving');
+    const res = await fetchGAS({ action, data: record });
+    if (!res.ok) throw new Error(res.error);
+    for (const r of res.records || []) {
+      const i = Store.data[table].findIndex(x => x[pk] === r[pk]);
+      if (i >= 0) Store.data[table][i] = r;
+      else Store.data[table].push(r);
+    }
+    Store.data._lastMod = Store.data._lastMod || {};
+    Store.data._lastMod[table] = res.serverTime;
+    Store.lastSyncAt = Date.now();
+    Store.saveLocal();
+    Status.set('synced');
+    UI.renderActiveTab();
+    return { ok: true };
+  } catch (e) {
+    if (e.message === 'PENDING' || e.message === 'SUSPENDED' || e.message === 'UNAUTHORIZED') return { ok: false };
+    console.warn('pushSave failed:', e);
+    Store.data._outbox.push({ action, table, data: record });
+    Store.saveLocal();
+    Status.set('offline');
+    UI.updateSyncBar();
+    return { ok: false, queued: true };
+  }
+}
+
+async function pushDelete(table, pkValue) {
+  const action = 'delete' + table.charAt(0).toUpperCase() + table.slice(1);
+  const pk = PRIMARY_KEY[table];
+  const oldItem = Store.data[table].find(r => r[pk] === pkValue);
+  Store.data[table] = Store.data[table].filter(r => r[pk] !== pkValue);
+  Store.saveLocal();
+  UI.renderActiveTab();
+
+  if (!Store.isOnline) {
+    Store.data._outbox.push({ action, table, data: { [pk]: pkValue } });
+    Store.saveLocal();
+    UI.updateSyncBar();
+    return { ok: false, queued: true };
+  }
+
+  try {
+    Status.set('saving');
+    const res = await fetchGAS({ action, data: { [pk]: pkValue } });
+    if (!res.ok) throw new Error(res.error);
+    Store.data._lastMod = Store.data._lastMod || {};
+    Store.data._lastMod[table] = res.serverTime;
+    Store.lastSyncAt = Date.now();
+    Store.saveLocal();
+    Status.set('synced');
+    return { ok: true };
+  } catch (e) {
+    if (e.message === 'PENDING' || e.message === 'SUSPENDED' || e.message === 'UNAUTHORIZED') return { ok: false };
+    console.warn('pushDelete failed:', e);
+    if (oldItem) Store.data[table].push(oldItem);
+    Store.data._outbox.push({ action, table, data: { [pk]: pkValue } });
+    Store.saveLocal();
+    Status.set('offline');
+    UI.renderActiveTab();
+    return { ok: false, queued: true };
+  }
+}
+
+async function pushSaveSetting(data) {
+  Store.data.setting = { ...Store.data.setting, nama: data.nama, alamat: data.alamat, updatedAt: new Date().toISOString() };
+  Store.saveLocal();
+  UI.renderHeader();
+  UI.renderActiveTab();
+
+  if (!Store.isOnline) {
+    Store.data._outbox.push({ action: 'saveSetting', table: 'setting', data });
+    Store.saveLocal();
+    UI.updateSyncBar();
+    return { ok: false, queued: true };
+  }
+
+  try {
+    Status.set('saving');
+    const res = await fetchGAS({ action: 'saveSetting', data });
+    if (!res.ok) throw new Error(res.error);
+    Store.data.setting = res.setting;
+    Store.data._lastMod = Store.data._lastMod || {};
+    Store.data._lastMod.setting = res.serverTime;
+    Store.lastSyncAt = Date.now();
+    Store.saveLocal();
+    Status.set('synced');
+    UI.renderHeader();
+    UI.renderActiveTab();
+    return { ok: true };
+  } catch (e) {
+    if (e.message === 'PENDING' || e.message === 'SUSPENDED' || e.message === 'UNAUTHORIZED') return { ok: false };
+    Store.data._outbox.push({ action: 'saveSetting', table: 'setting', data });
+    Store.saveLocal();
+    Status.set('offline');
+    UI.updateSyncBar();
+    return { ok: false, queued: true };
+  }
+}
+
+/* ============ OUTBOX ============ */
+async function flushOutbox() {
+  if (!Store.isOnline || !Store.data._outbox.length) return 0;
+  let flushed = 0;
+  const queue = [...Store.data._outbox];
+  for (const entry of queue) {
+    try {
+      const res = await fetchGAS({ action: entry.action, data: entry.data });
+      if (!res.ok) throw new Error(res.error);
+      // Merge echo
+      if (entry.table === 'setting') {
+        Store.data.setting = res.setting;
+      } else if (entry.table) {
+        const pk = PRIMARY_KEY[entry.table];
+        if (entry.action.startsWith('delete')) { /* sudah dihapus lokal */ }
+        else {
+          for (const r of res.records || []) {
+            const i = Store.data[entry.table].findIndex(x => x[pk] === r[pk]);
+            if (i >= 0) Store.data[entry.table][i] = r;
+            else Store.data[entry.table].push(r);
+          }
+        }
+        Store.data._lastMod = Store.data._lastMod || {};
+        Store.data._lastMod[entry.table] = res.serverTime;
+      }
+      const idx = Store.data._outbox.indexOf(entry);
+      if (idx >= 0) Store.data._outbox.splice(idx, 1);
+      Store.saveLocal();
+      flushed++;
+    } catch (e) {
+      console.warn('Outbox entry failed:', e);
+      break;
+    }
+  }
+  UI.updateSyncBar();
+  UI.renderActiveTab();
+  return flushed;
+}
+
+/* ============ SCREENS ============ */
+function showPendingScreen() {
+  Status.set('pending');
+  document.body.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;text-align:center;background:#f0f2f5">
+    <div class="card" style="max-width:500px;padding:30px">
+      <div style="font-size:48px">⏳</div>
+      <h2 style="margin:8px 0">Menunggu Persetujuan Admin</h2>
+      <p>Perangkat ini sudah terdaftar tapi belum disetujui.</p>
+      <p>Beri tahu admin deviceId berikut:</p>
+      <div style="background:#f0f4f8;padding:12px;border-radius:8px;font-family:monospace;font-size:16px;font-weight:700;margin:16px 0;user-select:all">
+        ${Fmt.escape(Store.deviceId || '-')}
+      </div>
+      <p class="text-muted">Admin membuka spreadsheet LOG → sheet <code>devices</code> → ubah kolom <b>status</b> menjadi <code>active</code>.</p>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap">
+        <button class="btn" onclick="location.reload()">🔄 Coba Lagi</button>
+        <button class="btn btn-danger" onclick="resetDevice()">🗑️ Reset Perangkat</button>
+      </div>
+    </div>
+  </div>`;
+}
+function showSuspendedScreen() {
+  Status.set('suspended');
+  document.body.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;text-align:center;background:#f0f2f5">
+    <div class="card" style="max-width:500px;padding:30px">
+      <div style="font-size:48px">⛔</div>
+      <h2>Akses Perangkat Ditangguhkan</h2>
+      <p>Perangkat ini di-suspend oleh admin.</p>
+      <p class="text-muted">Hubungi admin untuk aktivasi ulang.</p>
+      <div style="background:#f0f4f8;padding:12px;border-radius:8px;font-family:monospace;font-size:14px;margin:16px 0">${Fmt.escape(Store.deviceId || '-')}</div>
+      <button class="btn" onclick="location.reload()">🔄 Coba Lagi</button>
+    </div>
+  </div>`;
+}
+function showAlreadyRegisteredScreen() {
+  document.body.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;text-align:center;background:#f0f2f5">
+    <div class="card" style="max-width:500px;padding:30px">
+      <div style="font-size:48px">⚠️</div>
+      <h2>Perangkat Sudah Terdaftar</h2>
+      <p>Perangkat ini sebelumnya sudah terdaftar, tapi token tidak ditemukan.</p>
+      <p class="text-muted">Kemungkinan: browser di-reset atau cache dibersihkan.</p>
+      <p>Solusi: admin hapus device dari spreadsheet LOG, atau reset perangkat ini (deviceId baru).</p>
+      <div style="margin-top:16px"><button class="btn" onclick="resetDevice()">🔄 Reset Perangkat</button></div>
+    </div>
+  </div>`;
+}
+window.resetDevice = function() {
+  if (!confirm('Reset perangkat? Anda perlu registrasi ulang.\n\nData lokal akan dihapus, tapi data dari server akan disinkron ulang.')) return;
+  localStorage.removeItem(DEVICE_TOKEN_KEY);
+  localStorage.removeItem(DEVICE_ID_KEY);
+  localStorage.removeItem(DEVICE_UUID_KEY);
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+};
+
+/* ============ UI RENDER ============ */
 const UI = {
   render() { this.renderHeader(); this.renderMenu(); this.renderActiveTab(); this.updateSectionVisibility(); this.updateSyncBar(); },
-
   renderHeader() {
     const s = Store.data?.setting || { nama: '-' };
     const activeCount = (Store.data?.pinjaman || []).filter(p => p.status === 'Disetujui').length;
     document.getElementById('hdrNama').textContent = s.nama || 'BUMDes';
     document.getElementById('appTitle').textContent = '🏦 ' + (s.nama || 'BUMDes');
-    document.getElementById('hdrInfo').textContent = '📋 ' + activeCount + ' pinjaman';
+    document.getElementById('hdrInfo').textContent = '📋 ' + activeCount + ' pinjaman' + (Store.deviceId ? ' · ' + Store.deviceId : '');
   },
-
   updateSyncBar() {
     const el = document.getElementById('syncInfo');
     if (!el) return;
-    const ts = Store.lastSync;
-    if (!ts) { el.textContent = '⏳ Belum pernah sync'; return; }
-    const ago = Math.round((Date.now() - ts) / 60000);
-    const status = Store.isOnline ? '🟢 Online' : '🔴 Offline';
-    const when = ago < 1 ? 'baru saja' : ago + ' menit lalu';
-    el.textContent = `${status} · Terakhir sync: ${when}`;
+    const parts = [];
+    parts.push(Store.isOnline ? '🟢 Online' : '🔴 Offline');
+    if (Store.lastSyncAt) {
+      const ago = Math.round((Date.now() - Store.lastSyncAt) / 60000);
+      parts.push(ago < 1 ? 'baru sync' : ago + 'm lalu');
+    } else parts.push('belum sync');
+    const outbox = Store.data?._outbox?.length || 0;
+    if (outbox > 0) parts.push('⚠️ ' + outbox + ' tertunda');
+    el.textContent = parts.join(' · ');
   },
-
   renderMenu() {
     document.getElementById('navMenu').innerHTML = CONFIG.tabs.map(t =>
       `<button data-action="switch-tab" data-tab="${t.id}" class="${UIState.activeTab === t.id ? 'active' : ''}"><span class="icon">${t.icon}</span><span class="label">${t.label}</span></button>`
     ).join('');
   },
-
   renderActiveTab() {
     const today = DT.today();
     const tab = UIState.activeTab;
@@ -867,20 +1099,17 @@ const UI = {
       tunggakan: () => this.tunggakan(today), rekap: () => this.rekap(),
       laporan: () => this.laporan(today), 'lap-petugas': () => this.lapPetugas(today)
     };
-    const fn = map[tab];
-    if (!fn) return;
-    try {
-      const el = document.getElementById('tab-' + tab);
-      if (el) el.innerHTML = fn();
-    } catch (e) {
+    const fn = map[tab]; if (!fn) return;
+    try { const el = document.getElementById('tab-' + tab); if (el) el.innerHTML = fn(); }
+    catch (e) {
       console.error('Render error:', e);
       const el = document.getElementById('tab-' + tab);
       if (el) el.innerHTML = `<div class="card info-box danger"><b>Error:</b> ${Fmt.escape(e.message)}</div>`;
     }
   },
-
-  renderAll() { this.renderActiveTab(); this.updateSectionVisibility(); },
-  updateSectionVisibility() { document.querySelectorAll('.section').forEach(el => el.classList.toggle('active', el.id === 'tab-' + UIState.activeTab)); },
+  updateSectionVisibility() {
+    document.querySelectorAll('.section').forEach(el => el.classList.toggle('active', el.id === 'tab-' + UIState.activeTab));
+  },
 
   dashboard(today) {
     const data = Store.data;
@@ -917,16 +1146,26 @@ const UI = {
 
   setting() {
     const s = Store.data.setting;
+    const outbox = Store.data._outbox?.length || 0;
+    const lastMod = Store.data._lastMod || {};
     return `<div class="card"><h2>⚙️ Setting</h2>
-      <div class="info-box">Profil BUMDes. Data tersinkron ke Google Sheets.</div>
+      <div class="info-box">Profil BUMDes. Data tersinkron ke Google Sheets via delta sync.</div>
       <div class="form-row">
-        <div><label>Nama BUMDes</label><input id="s_nama" value="${Fmt.escape(s.nama)}"></div>
-        <div><label>Alamat</label><input id="s_alamat" value="${Fmt.escape(s.alamat)}"></div>
+        <div><label>Nama BUMDes</label><input id="s_nama" value="${Fmt.escape(s.nama || '')}"></div>
+        <div><label>Alamat</label><input id="s_alamat" value="${Fmt.escape(s.alamat || '')}"></div>
         <div><label>&nbsp;</label><button class="btn" data-action="save-setting">💾 Simpan</button></div>
       </div>
-      <div class="info-box auto"><b>ℹ️</b> Aplikasi v${APP_VERSION} · Grace period: <b>akhir bulan tagihan</b><br>
-        <b>Server:</b> ${GAS_URL.includes('PASTE_') ? '<span style="color:red">⚠️ Belum dikonfigurasi</span>' : '✅ Terhubung'}<br>
-        <b>Storage:</b> <code>${STORAGE_KEY}</code> · <b>Auto-sync:</b> tiap 5 menit · <b>Mobile mode:</b> ${isMobile() ? '✅ Aktif' : '❌ Desktop'}</div>
+      <h3>ℹ️ Info Perangkat</h3>
+      <div class="table-wrap"><table>
+        <tr><td>Device ID</td><td><code>${Fmt.escape(Store.deviceId || '-')}</code></td></tr>
+        <tr><td>App Version</td><td>v${APP_VERSION}</td></tr>
+        <tr><td>Status Device</td><td><span class="badge ${Store.deviceToken ? 'b-lunas' : 'b-future'}">${Store.deviceToken ? 'Terdaftar' : 'Belum terdaftar'}</span></td></tr>
+        <tr><td>Terakhir Sync</td><td>${Store.lastSyncAt ? new Date(Store.lastSyncAt).toLocaleString('id-ID') : '-'}</td></tr>
+        <tr><td>Outbox Tertunda</td><td>${outbox > 0 ? `<b style="color:#fd7e14">${outbox} item</b>` : '0'}</td></tr>
+        <tr><td>Mode</td><td>${isMobile() ? 'Mobile' : 'Desktop'}</td></tr>
+      </table></div>
+      <div class="info-box auto"><b>ℹ️</b> Auto-sync: tiap 30 detik (delta) · Heartbeat: tiap 10 menit<br>
+        <b>Storage:</b> <code>${STORAGE_KEY}</code> · <b>LastMod keys:</b> ${Object.keys(lastMod).length ? Object.keys(lastMod).join(', ') : '(belum sync)'}</div>
     </div>`;
   },
 
@@ -936,8 +1175,7 @@ const UI = {
       <div class="card-head"><h2>🧑‍💼 Master Petugas</h2><button class="btn" data-action="add-petugas">➕ Tambah Petugas</button></div>
       <div class="info-box auto">Kode otomatis <b>PTG001</b>. Petugas dengan jejak tidak bisa dihapus — nonaktifkan saja.</div>
       ${renderResponsiveTable({
-        rows: info.rows,
-        rowKey: r => 'petugas:' + r.kode,
+        rows: info.rows, rowKey: r => 'petugas:' + r.kode,
         columns: [
           { label: 'Kode', value: r => r.kode, primary: true },
           { label: 'Nama', value: r => r.nama, primary: true },
@@ -960,8 +1198,7 @@ const UI = {
       <div class="card-head"><h2>👥 Data Nasabah</h2><button class="btn" data-action="add-nasabah">➕ Tambah Nasabah</button></div>
       <div class="info-box auto">ID otomatis <b>NS001</b>. Petugas pendaftar <b>wajib</b> untuk audit trail.</div>
       ${renderResponsiveTable({
-        rows: info.rows,
-        rowKey: r => 'nasabah:' + r.id,
+        rows: info.rows, rowKey: r => 'nasabah:' + r.id,
         columns: [
           { label: 'ID', value: r => r.id, primary: true },
           { label: 'Nama', value: r => r.nama, primary: true },
@@ -987,8 +1224,7 @@ const UI = {
       <div class="card-head"><h2>📝 Pinjaman</h2><button class="btn" data-action="add-pinjaman">➕ Tambah Pinjaman</button></div>
       <div class="info-box auto">ID otomatis <b>PJ2026001</b> (tahun dari Tgl Pencairan). Langsung pencairan.<br>Setiap pinjaman mencatat <b>2 petugas</b>: pencairan dana & PJ.</div>
       ${renderResponsiveTable({
-        rows: info.rows,
-        rowKey: r => 'pinjaman:' + r.no,
+        rows: info.rows, rowKey: r => 'pinjaman:' + r.no,
         columns: [
           { label: 'No', value: r => r.no, primary: true },
           { label: 'Nasabah', value: r => { const ns = Calc.getNasabah(r.idNasabah); return ns ? ns.nama : r.idNasabah; }, primary: true },
@@ -1022,10 +1258,8 @@ const UI = {
       const sum = Calc.summary(p, today);
       const info = Pager.slice('siklus', perBulan);
       const rowsWithSt = info.rows.map(b => ({ b }));
-
       const tableHtml = renderResponsiveTable({
-        rows: rowsWithSt,
-        rowKey: r => `siklus:${p.no}:${r.b.siklus}`,
+        rows: rowsWithSt, rowKey: r => `siklus:${p.no}:${r.b.siklus}`,
         columns: [
           { label: 'Bulan', value: r => 'Bulan ke-' + r.b.siklus, primary: true },
           { label: 'Tgl JT', value: r => Fmt.date(r.b.tglJT), primary: true },
@@ -1037,13 +1271,10 @@ const UI = {
           { label: 'Denda', value: r => r.b.dendaAktif > 0 ? Fmt.rp(r.b.dendaAktif) : '-', class: 'num' },
           { label: 'Total', value: r => (r.b.bungaTerutang + r.b.dendaAktif) > 0 ? Fmt.rp(r.b.bungaTerutang + r.b.dendaAktif) : '-', class: 'num tagihan-col', primary: true }
         ],
-        actions: [
-          { icon: '🧾', label: 'Riwayat', action: 'riwayat-bulan', data: r => ({ no: p.no, siklus: r.b.siklus }), title: 'Riwayat pembayaran bulan ini' }
-        ],
+        actions: [{ icon: '🧾', label: 'Riwayat', action: 'riwayat-bulan', data: r => ({ no: p.no, siklus: r.b.siklus }), title: 'Riwayat pembayaran' }],
         pagination: { key: 'siklus', info },
         rowClass: r => (r.b.status === 'Belum' || r.b.status === 'Sebagian' || r.b.status === 'Telat') ? 'current-row' : ''
       });
-
       body = `<div class="info-box ok">
         <b>${Fmt.escape(p.no)}</b> — ${Fmt.escape(ns ? ns.nama : '-')} — Plafon ${Fmt.rp(p.plafon)} — ${p.tenor} bulan — Bunga ${Fmt.dec(p.bunga)}%/bulan — Denda ${Fmt.rp(p.denda)}/bulan
         <br>Sisa Pokok: <b>${Fmt.rp(Calc.sisaPokokNow(p))}</b>
@@ -1070,8 +1301,7 @@ const UI = {
       <div class="card-head"><h2>💵 Pembayaran</h2><button class="btn btn-success" data-action="add-pembayaran">➕ Tambah Pembayaran</button></div>
       <div class="info-box warn"><b>Otomatis:</b> Bunga & Denda terisi saat pilih pinjaman. <b>Manual:</b> Pokok bebas, Bunga/Denda boleh diubah.</div>
       ${renderResponsiveTable({
-        rows: info.rows,
-        rowKey: r => 'pembayaran:' + r.id,
+        rows: info.rows, rowKey: r => 'pembayaran:' + r.id,
         columns: [
           { label: 'Tgl', value: r => Fmt.date(r.tgl), primary: true },
           { label: 'No PJ', value: r => r.noPj, primary: true },
@@ -1126,7 +1356,7 @@ const UI = {
         if (terbit <= today) all.push({ p, s, terbit });
       });
     });
-    const pStart = DT.parse(UIState.penagihanStart); const pEnd = DT.parse(UIState.penagihanEnd);
+    const pStart = DT.parse(UIState.penagihanStart), pEnd = DT.parse(UIState.penagihanEnd);
     let list = all;
     if (pStart) list = list.filter(x => x.s.tglJT >= pStart);
     if (pEnd) list = list.filter(x => x.s.tglJT <= pEnd);
@@ -1145,17 +1375,14 @@ const UI = {
   penagihanResults(today) {
     const list = this.getPenagihanList(today);
     const info = Pager.slice('penagihan', list);
-    const pStart = DT.parse(UIState.penagihanStart); const pEnd = DT.parse(UIState.penagihanEnd);
+    const pStart = DT.parse(UIState.penagihanStart), pEnd = DT.parse(UIState.penagihanEnd);
     const rowsWithSt = info.rows.map(({ p, s, terbit }) => ({ p, s, terbit, st: Calc.status(p, s, Calc.buildSiklus(p), today) }));
-
     const infoPeriode = `<div class="info-box auto" style="margin-bottom:8px">
       📅 <b>Periode:</b> ${Fmt.date(pStart)} s/d ${Fmt.date(pEnd)} · Filter: <b>${UIState.penagihanFilter}</b>
       ${UIState.penagihanSearch ? `· Cari: "<b>${Fmt.escape(UIState.penagihanSearch)}</b>"` : ''}
       · <b>${list.length}</b> kartu</div>`;
-
     return `${infoPeriode}${renderResponsiveTable({
-      rows: rowsWithSt,
-      rowKey: r => `penagihan:${r.p.no}:${r.s.siklus}`,
+      rows: rowsWithSt, rowKey: r => `penagihan:${r.p.no}:${r.s.siklus}`,
       columns: [
         { label: 'Pinjaman', value: r => r.p.no + ' · Bulan ke-' + r.s.siklus, primary: true },
         { label: 'Nasabah', value: r => { const ns = Calc.getNasabah(r.p.idNasabah); return ns ? ns.nama : '-'; }, primary: true },
@@ -1168,9 +1395,7 @@ const UI = {
         { label: 'Bunga Tertunggak', value: r => r.st.isFuture ? '-' : Fmt.rp(r.st.bungaTerutang), class: 'num' },
         { label: 'Denda Tertunggak', value: r => (!r.st.isFuture && r.st.dendaAktif > 0) ? Fmt.rp(r.st.dendaAktif) : '-', class: 'num' }
       ],
-      actions: [
-        { icon: '🖨️', label: 'Cetak', action: 'cetak-kartu', data: r => ({ no: r.p.no, siklus: r.s.siklus }), conditional: r => !r.st.isFuture && r.st.statusSiklus !== 'Lunas' && r.st.statusSiklus !== 'Aktif' }
-      ],
+      actions: [{ icon: '🖨️', label: 'Cetak', action: 'cetak-kartu', data: r => ({ no: r.p.no, siklus: r.s.siklus }), conditional: r => !r.st.isFuture && r.st.statusSiklus !== 'Lunas' && r.st.statusSiklus !== 'Aktif' }],
       pagination: { key: 'penagihan', info },
       rowClass: r => (r.st.statusSiklus === 'Belum' || r.st.statusSiklus === 'Sebagian' || r.st.statusSiklus === 'Telat') ? 'current-row' : ''
     })}`;
@@ -1194,8 +1419,7 @@ const UI = {
         <div class="stat warn"><div class="label">Jumlah Pinjaman</div><div class="value">${list.length}</div></div>
       </div>
       ${renderResponsiveTable({
-        rows: info.rows,
-        rowKey: r => 'tunggakan:' + r.p.no,
+        rows: info.rows, rowKey: r => 'tunggakan:' + r.p.no,
         columns: [
           { label: 'No PJ', value: r => r.p.no, primary: true },
           { label: 'Nasabah', value: r => Calc.getNasabah(r.p.idNasabah)?.nama || '-', primary: true },
@@ -1207,8 +1431,7 @@ const UI = {
           { label: 'Denda Tertunggak', value: r => Fmt.rp(r.sum.totalDendaAktif), class: 'num' },
           { label: 'Denda/Bulan', value: r => Fmt.rp(r.p.denda) + '/bulan' }
         ],
-        actions: [],
-        pagination: { key: 'tunggakan', info }
+        actions: [], pagination: { key: 'tunggakan', info }
       })}
     </div>`;
   },
@@ -1218,7 +1441,7 @@ const UI = {
     const year = today.getFullYear();
     if (!UIState.rekapStart) UIState.rekapStart = `${year}-01-01`;
     if (!UIState.rekapEnd) UIState.rekapEnd = `${year}-12-31`;
-    const start = DT.parse(UIState.rekapStart); const end = DT.parse(UIState.rekapEnd);
+    const start = DT.parse(UIState.rekapStart), end = DT.parse(UIState.rekapEnd);
     let filtered = [], totP = 0, totB = 0, totD = 0, periodeInfo = '-';
     if (start && end && start <= end) {
       filtered = Store.data.pembayaran.filter(p => { const tgl = DT.parse(p.tgl); return tgl >= start && tgl <= end; });
@@ -1236,8 +1459,7 @@ const UI = {
         📊 ${filtered.length} transaksi · Pokok: <b>${Fmt.rp(totP)}</b> · Bunga: <b>${Fmt.rp(totB)}</b> · Denda: <b>${Fmt.rp(totD)}</b><br>
         💰 <b>Total Penerimaan: ${Fmt.rp(totP + totB + totD)}</b></div>
       ${renderResponsiveTable({
-        rows: info.rows,
-        rowKey: r => 'rekap:' + r.id,
+        rows: info.rows, rowKey: r => 'rekap:' + r.id,
         columns: [
           { label: 'Tgl', value: r => Fmt.date(r.tgl), primary: true },
           { label: 'No PJ', value: r => r.noPj, primary: true },
@@ -1248,8 +1470,7 @@ const UI = {
           { label: 'Bunga', value: r => r.bunga > 0 ? Fmt.rp(r.bunga) : '-', class: 'num' },
           { label: 'Denda', value: r => r.denda > 0 ? Fmt.rp(r.denda) : '-', class: 'num' }
         ],
-        actions: [],
-        pagination: { key: 'rekap', info }
+        actions: [], pagination: { key: 'rekap', info }
       })}
     </div>`;
   },
@@ -1258,7 +1479,7 @@ const UI = {
     const year = today.getFullYear();
     if (!UIState.laporanStart) UIState.laporanStart = `${year}-01-01`;
     if (!UIState.laporanEnd) UIState.laporanEnd = `${year}-12-31`;
-    const start = DT.parse(UIState.laporanStart); const end = DT.parse(UIState.laporanEnd);
+    const start = DT.parse(UIState.laporanStart), end = DT.parse(UIState.laporanEnd);
     const data = Store.data;
     const aktif = data.pinjaman.filter(p => p.status === 'Disetujui');
     const totalPinjaman = aktif.reduce((s, p) => s + p.plafon, 0);
@@ -1342,8 +1563,7 @@ const UI = {
     </div>
     <div class="mb-2 no-print"><button class="btn" data-action="print-current">🖨️ Cetak</button></div>
     ${renderResponsiveTable({
-      rows: rows,
-      rowKey: r => 'lap-petugas:' + r.pt.kode,
+      rows, rowKey: r => 'lap-petugas:' + r.pt.kode,
       columns: [
         { label: 'Kode', value: r => r.pt.kode, primary: true },
         { label: 'Nama', value: r => r.pt.nama, primary: true },
@@ -1354,8 +1574,7 @@ const UI = {
         { label: 'Dana Dicairkan', value: r => Fmt.rp(r.totalDanaDicairkan), class: 'num pokok-col' },
         { label: 'Tunggakan (PJ)', value: r => Fmt.rp(r.tunggakan), class: 'num' }
       ],
-      actions: [],
-      pagination: null
+      actions: [], pagination: null
     })}`;
   },
 
@@ -1370,11 +1589,9 @@ const UI = {
     const pembayaranDiterima = Store.data.pembayaran.filter(pp => pp.petugas === pt.kode);
     const totalDana = pinjamanDicairkan.reduce((s, p) => s + p.plafon, 0);
     const totalKas = pembayaranDiterima.reduce((s, pp) => s + (+pp.pokok||0) + (+pp.bunga||0) + (+pp.denda||0), 0);
-
     const secA = `<h3>👥 A. Nasabah Didaftarkan (${nasabahDidaftar.length})</h3>
       ${renderResponsiveTable({
-        rows: nasabahDidaftar,
-        rowKey: r => `lap-pet:nasabah:${r.id}`,
+        rows: nasabahDidaftar, rowKey: r => `lap-pet:nasabah:${r.id}`,
         columns: [
           { label: 'ID', value: r => r.id, primary: true },
           { label: 'Nama', value: r => r.nama, primary: true },
@@ -1384,11 +1601,9 @@ const UI = {
         ],
         actions: [], pagination: null
       })}`;
-
     const secB = `<h3>💸 B. Pinjaman Dicairkan (${pinjamanDicairkan.length}) — Total: ${Fmt.rp(totalDana)}</h3>
       ${renderResponsiveTable({
-        rows: pinjamanDicairkan,
-        rowKey: r => `lap-pet:pinj:${r.no}`,
+        rows: pinjamanDicairkan, rowKey: r => `lap-pet:pinj:${r.no}`,
         columns: [
           { label: 'No PJ', value: r => r.no, primary: true },
           { label: 'Nasabah', value: r => Calc.getNasabah(r.idNasabah)?.nama || '-', primary: true },
@@ -1398,11 +1613,9 @@ const UI = {
         ],
         actions: [], pagination: null
       })}`;
-
     const secC = `<h3>💰 C. Pembayaran Diterima (${pembayaranDiterima.length}) — Total: ${Fmt.rp(totalKas)}</h3>
       ${renderResponsiveTable({
-        rows: pembayaranDiterima,
-        rowKey: r => `lap-pet:bayar:${r.id}`,
+        rows: pembayaranDiterima, rowKey: r => `lap-pet:bayar:${r.id}`,
         columns: [
           { label: 'Tgl', value: r => Fmt.date(r.tgl), primary: true },
           { label: 'No PJ', value: r => r.noPj, primary: true },
@@ -1415,7 +1628,6 @@ const UI = {
         ],
         actions: [], pagination: null
       })}`;
-
     return `<div class="form-row no-print">
       <div><label>Pilih Petugas</label><select data-change="set-lapPetugasKode">${optsPt}</select></div>
       <div><label>&nbsp;</label><button class="btn" data-action="print-current">🖨️ Cetak</button></div>
@@ -1435,7 +1647,7 @@ const UI = {
     events.push({ tgl: ns.tglDaftar, icon: '👥', title: 'DIDAFTARKAN', body: `Oleh: <b>${ptDaftar ? Fmt.escape(ptDaftar.kode + ' - ' + ptDaftar.nama) : '(tidak tercatat)'}</b>` });
     const pinjamans = Store.data.pinjaman.filter(p => p.idNasabah === ns.id);
     pinjamans.forEach(pj => {
-      const ptCair = Calc.getPetugas(pj.petugasPencairan); const ptPJ = Calc.getPetugas(pj.petugasPJ);
+      const ptCair = Calc.getPetugas(pj.petugasPencairan), ptPJ = Calc.getPetugas(pj.petugasPJ);
       if (pj.tglPencairan) events.push({ tgl: pj.tglPencairan, icon: '💸', title: `PENCAIRAN ${pj.no}`, body: `Dicairkan oleh: <b>${ptCair ? Fmt.escape(ptCair.kode + ' - ' + ptCair.nama) : '(tidak tercatat)'}</b><br>Nominal: ${Fmt.rp(pj.plafon)}<br>PJ: ${ptPJ ? Fmt.escape(ptPJ.kode + ' - ' + ptPJ.nama) : '-'}` });
       Store.data.pembayaran.filter(pp => pp.noPj === pj.no).forEach(pp => {
         const ptTerima = Calc.getPetugas(pp.petugas);
@@ -1466,7 +1678,7 @@ const UI = {
     const ns = Calc.getNasabah(pj.idNasabah);
     const today = DT.today();
     const sum = Calc.summary(pj, today);
-    const ptCair = Calc.getPetugas(pj.petugasPencairan); const ptPJ = Calc.getPetugas(pj.petugasPJ);
+    const ptCair = Calc.getPetugas(pj.petugasPencairan), ptPJ = Calc.getPetugas(pj.petugasPJ);
     const pays = Store.data.pembayaran.filter(pp => pp.noPj === pj.no);
     const byPetugas = {};
     pays.forEach(pp => {
@@ -1508,7 +1720,7 @@ const UI = {
   }
 };
 
-/* ============ PRINT (v23 — breakdown per bulan) ============ */
+/* ============ PRINT ============ */
 const Print = {
   kartu(noPj, siklusNo) {
     const p = Calc.getPinjaman(noPj); if (!p) return;
@@ -1516,11 +1728,10 @@ const Print = {
     const perBulan = Calc.statusPerBulan(p, today);
     const b = perBulan.find(x => x.siklus === siklusNo); if (!b) return;
     const sum = Calc.summary(p, today);
-
     if (b.status === 'Lunas' || b.status === 'Belum JT' || (b.bungaTerutang === 0 && b.dendaAktif === 0)) {
       if (b.status === 'Lunas') alert(`✅ Bulan ke-${siklusNo} sudah LUNAS.`);
       else if (b.status === 'Belum JT') alert(`⏳ Bulan ke-${siklusNo} belum jatuh tempo.`);
-      else alert(`Tidak ada tagihan.`);
+      else alert('Tidak ada tagihan.');
       return;
     }
     const ns = Calc.getNasabah(p.idNasabah);
@@ -1528,22 +1739,18 @@ const Print = {
     const terbit = new Date(new Date(b.tglJT).getTime() - 7 * 86400000);
     const nextBunga = Math.round(sisaPokok * p.bunga / 100);
     const totalPelunasan = sisaPokok + sum.totalTagihan;
-
     const bungaBreakdown = perBulan.filter(x => x.bungaTerutang > 0).map(x => {
       let note;
       if (x.tglLunas) note = x.telatHari > 0 ? `Lunas ${Fmt.date(x.tglLunas)} (telat ${x.telatHari} hr)` : `Lunas ${Fmt.date(x.tglLunas)}`;
       else note = x.status === 'Aktif' ? 'Grace period' : 'Belum';
       return `<div class="row sub">├ Bulan ke-${x.siklus}: ${Fmt.rp(x.bungaTerutang)} <i>(${note})</i></div>`;
     }).join('');
-
     const dendaBermasalah = perBulan.filter(x => x.dendaAktif > 0);
     const dendaBreakdown = dendaBermasalah.map(x => {
-      const note = x.status === 'Telat' ? `Telat ${x.telatHari} hr` : x.status === 'Sebagian' ? 'Sebagian, belum lunas' : 'Belum bayar';
+      const note = x.status === 'Telat' ? `Telat ${x.telatHari} hr` : x.status === 'Sebagian' ? 'Sebagian' : 'Belum bayar';
       return `<div class="row sub">├ Bulan ke-${x.siklus}: ${Fmt.rp(x.dendaAktif)} <i>(${note})</i></div>`;
     }).join('');
-    const dendaBruto = dendaBermasalah.reduce((s, x) => s + x.dendaAktif, 0);
-    const dendaPaidInfo = Calc.totalDendaPaid(p.no) > 0 ? `<div class="row sub" style="color:#856404">(Denda bruto ${dendaBermasalah.length} bulan × ${Fmt.rp(p.denda)}, sudah dibayar ${Fmt.rp(Calc.totalDendaPaid(p.no))})</div>` : '';
-
+    const dendaPaidInfo = Calc.totalDendaPaid(p.no) > 0 ? `<div class="row sub" style="color:#856404">(Denda bruto ${dendaBermasalah.length} bln × ${Fmt.rp(p.denda)}, sudah dibayar ${Fmt.rp(Calc.totalDendaPaid(p.no))})</div>` : '';
     const html = `<html><head><title>Kartu ${noPj}</title><style>
       body{font-family:Arial,sans-serif;padding:20px;max-width:520px;margin:auto;}
       .kartu{border:2px dashed #1e4d8f;border-radius:8px;padding:20px;}
@@ -1611,14 +1818,13 @@ const Print = {
       <button onclick="window.close()" style="padding:8px 20px;font-size:14px;cursor:pointer;background:#6c757d;color:#fff;border:none;border-radius:6px;margin-left:8px">Tutup</button>
     </div>
     </body></html>`;
-
     const w = window.open('', '_blank');
     if (w) { w.document.write(html); w.document.close(); }
     else alert('Popup diblokir. Izinkan popup untuk mencetak.');
   }
 };
 
-/* ============ MODAL FORMS ============ */
+/* ============ MODAL FORMS (v24: uses pushSave/pushDelete) ============ */
 function showModalFormPetugas(kode) {
   const isEdit = !!kode;
   const p = isEdit ? Store.data.petugas.find(x => x.kode === kode) : null;
@@ -1631,22 +1837,15 @@ function showModalFormPetugas(kode) {
     ${fld('Status', `<select id="m_ptg_aktif"><option value="true" ${(!p || p.aktif !== false) ? 'selected' : ''}>Aktif</option><option value="false" ${(p && p.aktif === false) ? 'selected' : ''}>Nonaktif</option></select>`)}
   </div>`;
   Modal.open({
-    title: isEdit ? '✏️ Edit Petugas' : '➕ Tambah Petugas',
-    body,
+    title: isEdit ? '✏️ Edit Petugas' : '➕ Tambah Petugas', body,
     onSubmit: () => {
       const nama = trim(document.getElementById('m_ptg_nama').value);
       if (!nama) { alert('Nama wajib diisi.'); return false; }
-      const data = {
-        kode: p ? p.kode : nextKode, nama,
+      const data = { kode: p ? p.kode : nextKode, nama,
         wilayah: trim(document.getElementById('m_ptg_wilayah').value),
         hp: trim(document.getElementById('m_ptg_hp').value),
-        aktif: document.getElementById('m_ptg_aktif').value === 'true'
-      };
-      if (isEdit) { const idx = Store.data.petugas.findIndex(x => x.kode === p.kode); Store.data.petugas[idx] = data; }
-      else { Store.data.petugas.push(data); }
-      Store.saveLocal();
-      Store.saveToRemote('savePetugas', data).then(ok => { if (!ok) alert('Gagal sinkron ke server. Data tersimpan lokal.'); });
-      UI.renderActiveTab();
+        aktif: document.getElementById('m_ptg_aktif').value === 'true' };
+      pushSave('petugas', data);
       return true;
     }
   });
@@ -1668,27 +1867,20 @@ function showModalFormNasabah(id) {
     ${fld('Petugas Daftar', `<select id="m_ns_petugasDaftar"><option value="">-- Pilih --</option>${ptgOpts}</select>`)}
   </div>`;
   Modal.open({
-    title: isEdit ? '✏️ Edit Nasabah' : '➕ Tambah Nasabah',
-    body,
+    title: isEdit ? '✏️ Edit Nasabah' : '➕ Tambah Nasabah', body,
     onSubmit: () => {
       const nama = trim(document.getElementById('m_ns_nama').value);
       if (!nama) { alert('Nama wajib diisi.'); return false; }
       const petugasDaftar = document.getElementById('m_ns_petugasDaftar').value;
       if (!petugasDaftar) { alert('Petugas pendaftar wajib dipilih.'); return false; }
-      const data = {
-        id: n ? n.id : nextId, nama,
+      const data = { id: n ? n.id : nextId, nama,
         nik: trim(document.getElementById('m_ns_nik').value),
         kelompok: trim(document.getElementById('m_ns_kelompok').value),
         hp: trim(document.getElementById('m_ns_hp').value),
         alamat: trim(document.getElementById('m_ns_alamat').value),
         tglDaftar: document.getElementById('m_ns_tglDaftar').value,
-        petugasDaftar
-      };
-      if (isEdit) { const idx = Store.data.nasabah.findIndex(x => x.id === n.id); Store.data.nasabah[idx] = data; }
-      else { Store.data.nasabah.push(data); }
-      Store.saveLocal();
-      Store.saveToRemote('saveNasabah', data).then(ok => { if (!ok) alert('Gagal sinkron.'); });
-      UI.renderActiveTab();
+        petugasDaftar };
+      pushSave('nasabah', data);
       return true;
     }
   });
@@ -1714,8 +1906,7 @@ function showModalFormPinjaman(no) {
     ${fld('Petugas PJ', `<select id="m_pj_petugasPJ"><option value="">-- Pilih --</option>${ptgOpts2}</select>`)}
   </div>`;
   Modal.open({
-    title: isEdit ? '✏️ Edit Pinjaman' : '➕ Tambah Pinjaman',
-    body,
+    title: isEdit ? '✏️ Edit Pinjaman' : '➕ Tambah Pinjaman', body,
     onSubmit: () => {
       const idNasabah = document.getElementById('m_pj_nasabah').value;
       if (!idNasabah) { alert('Pilih nasabah.'); return false; }
@@ -1734,15 +1925,10 @@ function showModalFormPinjaman(no) {
         denda: +document.getElementById('m_pj_denda').value || 0,
         tglPencairan,
         status: document.getElementById('m_pj_status').value,
-        petugasPencairan,
-        petugasPJ
+        petugasPencairan, petugasPJ
       };
       if (data.plafon <= 0) { alert('Plafon harus > 0.'); return false; }
-      if (isEdit) { const idx = Store.data.pinjaman.findIndex(x => x.no === p.no); Store.data.pinjaman[idx] = data; }
-      else { Store.data.pinjaman.push(data); }
-      Store.saveLocal();
-      Store.saveToRemote('savePinjaman', data).then(ok => { if (!ok) alert('Gagal sinkron.'); });
-      UI.renderActiveTab();
+      pushSave('pinjaman', data);
       return true;
     }
   });
@@ -1762,10 +1948,9 @@ function showModalFormPembayaran(id) {
     ${fld('Bunga', `<input type="number" id="m_pb_bunga" value="${pb ? pb.bunga : 0}" min="0">`)}
     ${fld('Denda', `<input type="number" id="m_pb_denda" value="${pb ? pb.denda : 0}" min="0">`)}
   </div>
-  <div class="info-box auto" style="margin-top:12px">ℹ️ Pilih pinjaman → Bunga & Denda otomatis terisi dengan total outstanding. Bisa diubah manual.</div>`;
+  <div class="info-box auto" style="margin-top:12px">ℹ️ Pilih pinjaman → Bunga & Denda otomatis terisi. Bisa diubah manual.</div>`;
   Modal.open({
-    title: isEdit ? '✏️ Edit Pembayaran' : '➕ Tambah Pembayaran',
-    body,
+    title: isEdit ? '✏️ Edit Pembayaran' : '➕ Tambah Pembayaran', body,
     onSubmit: () => {
       const noPj = document.getElementById('m_pb_noPj').value;
       if (!noPj) { alert('Pilih pinjaman.'); return false; }
@@ -1781,23 +1966,16 @@ function showModalFormPembayaran(id) {
         denda: +document.getElementById('m_pb_denda').value || 0
       };
       if (data.pokok + data.bunga + data.denda <= 0) { alert('Total pembayaran harus > 0.'); return false; }
-      if (isEdit) { const idx = Store.data.pembayaran.findIndex(x => x.id === pb.id); Store.data.pembayaran[idx] = data; }
-      else { Store.data.pembayaran.push(data); }
-      Store.saveLocal();
-      Store.saveToRemote('savePembayaran', data).then(ok => { if (!ok) alert('Gagal sinkron.'); });
-      UI.renderActiveTab();
+      pushSave('pembayaran', data);
       return true;
     }
   });
-  // Auto-fill bunga/denda saat pilih pinjaman
   setTimeout(() => {
     const sel = document.getElementById('m_pb_noPj');
     if (!sel) return;
     sel.addEventListener('change', () => {
-      const no = sel.value;
-      if (!no) return;
-      const pj = Calc.getPinjaman(no);
-      if (!pj) return;
+      const no = sel.value; if (!no) return;
+      const pj = Calc.getPinjaman(no); if (!pj) return;
       const sum = Calc.summary(pj, DT.today());
       document.getElementById('m_pb_bunga').value = sum.totalBungaTerutang;
       document.getElementById('m_pb_denda').value = sum.totalDendaAktif;
@@ -1811,28 +1989,21 @@ function showRiwayatBulan(noPj, siklusNo) {
   const b = perBulan.find(x => x.siklus === siklusNo); if (!b) return;
   const payRows = (b.payments || []).map(pay => {
     const pt = Calc.getPetugas(pay.petugas);
-    return `<tr>
-      <td>${Fmt.date(pay.tgl)}</td>
-      <td class="num">${Fmt.rp(pay.nominal)}</td>
-      <td>${Fmt.escape(pt ? (pt.kode + ' - ' + pt.nama) : (pay.petugas || '-'))}</td>
-    </tr>`;
+    return `<tr><td>${Fmt.date(pay.tgl)}</td><td class="num">${Fmt.rp(pay.nominal)}</td><td>${Fmt.escape(pt ? (pt.kode + ' - ' + pt.nama) : (pay.petugas || '-'))}</td></tr>`;
   }).join('');
   const body = `<div class="info-box"><b>${Fmt.escape(noPj)} — Bulan ke-${siklusNo}</b><br>
     Tgl JT: <b>${Fmt.date(b.tglJT)}</b> · Grace period sampai: <b>${Fmt.date(b.endOfMonth)}</b><br>
     Wajib: <b>${Fmt.rp(b.wajib)}</b> · Dibayar: <b>${Fmt.rp(b.dibayar)}</b> · Kurang: <b>${Fmt.rp(b.kurang)}</b><br>
     Status: <span class="badge ${Calc.statusBadge(b.status)}">${b.status}</span>
-    ${b.tglLunas ? ` · Lunas: ${Fmt.date(b.tglLunas)}${b.telatHari > 0 ? ` (telat ${b.telatHari} hari)` : ''}` : ''}
-  </div>
-  ${payRows ? `<table style="width:100%;border-collapse:collapse;font-size:12px">
-    <thead><tr><th>Tgl</th><th class="num">Nominal Bunga</th><th>Petugas</th></tr></thead>
-    <tbody>${payRows}</tbody>
-  </table>` : '<p class="text-muted">Belum ada pembayaran bunga untuk bulan ini.</p>'}`;
+    ${b.tglLunas ? ` · Lunas: ${Fmt.date(b.tglLunas)}${b.telatHari > 0 ? ` (telat ${b.telatHari} hari)` : ''}` : ''}</div>
+    ${payRows ? `<table style="width:100%;border-collapse:collapse;font-size:12px">
+      <thead><tr><th>Tgl</th><th class="num">Nominal Bunga</th><th>Petugas</th></tr></thead>
+      <tbody>${payRows}</tbody></table>` : '<p class="text-muted">Belum ada pembayaran bunga untuk bulan ini.</p>'}`;
   Modal.open({ title: '🧾 Riwayat Pembayaran Bulan', body, onSubmit: null });
 }
 
 /* ============ EVENT DELEGATION ============ */
 function bindEvents() {
-  // Hamburger / overlay / modal close
   document.getElementById('hamburger').addEventListener('click', () => Menu.toggle());
   document.getElementById('overlay').addEventListener('click', () => Menu.close());
   document.getElementById('modalClose').addEventListener('click', () => Modal.close());
@@ -1840,37 +2011,23 @@ function bindEvents() {
   document.getElementById('modalSubmit').addEventListener('click', () => Modal.submit());
   document.getElementById('hdrRefresh').addEventListener('click', async (e) => {
     const btn = e.currentTarget; btn.disabled = true;
-    await Store.syncRemote(true); UI.render();
-    btn.disabled = false;
+    try { await syncNow(); } finally { btn.disabled = false; }
   });
 
-  // Click delegation
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-action]');
     if (!el) return;
-    const action = el.dataset.action;
-    const d = el.dataset;
-
-    if (action === 'switch-tab') {
-      UIState.activeTab = d.tab;
-      Menu.close();
-      UI.render();
-    } else if (action === 'reset-demo') {
-      if (!confirm('Hapus semua data lokal & reset ke kosong?\n(Data di server TIDAK dihapus)')) return;
-      localStorage.removeItem(STORAGE_KEY);
-      localStorage.removeItem(SYNC_TS_KEY);
-      location.reload();
-    } else if (action === 'sync-now') {
-      Store.syncRemote(true).then(() => UI.render());
-    } else if (action === 'goto-page') {
-      const st = Pager.get(d.key);
-      st.page = +d.page;
-      UI.renderActiveTab();
-    } else if (action === 'toggle-card') {
+    const action = el.dataset.action, d = el.dataset;
+    if (action === 'switch-tab') { UIState.activeTab = d.tab; Menu.close(); UI.render(); }
+    else if (action === 'reset-device') { resetDevice(); }
+    else if (action === 'sync-now') { syncNow(); }
+    else if (action === 'goto-page') { const st = Pager.get(d.key); st.page = +d.page; UI.renderActiveTab(); }
+    else if (action === 'toggle-card') {
       UIState.expandedRows[d.key] = !UIState.expandedRows[d.key];
       const card = document.querySelector(`[data-card-key="${CSS.escape(d.key)}"]`);
       if (card) card.classList.toggle('expanded', UIState.expandedRows[d.key]);
-    } else if (action === 'add-petugas') showModalFormPetugas();
+    }
+    else if (action === 'add-petugas') showModalFormPetugas();
     else if (action === 'edit-petugas') showModalFormPetugas(d.id);
     else if (action === 'del-petugas') {
       const kode = d.id;
@@ -1879,105 +2036,71 @@ function bindEvents() {
                         Store.data.pembayaran.some(p => p.petugas === kode);
       if (hasTraces) { alert('Petugas punya jejak transaksi. Nonaktifkan saja.'); return; }
       if (!confirm('Hapus petugas ' + kode + '?')) return;
-      Store.data.petugas = Store.data.petugas.filter(x => x.kode !== kode);
-      Store.saveLocal();
-      Store.saveToRemote('deletePetugas', { kode }).then(ok => { if (!ok) alert('Gagal sinkron hapus.'); });
-      UI.renderActiveTab();
-    } else if (action === 'add-nasabah') showModalFormNasabah();
+      pushDelete('petugas', kode);
+    }
+    else if (action === 'add-nasabah') showModalFormNasabah();
     else if (action === 'edit-nasabah') showModalFormNasabah(d.id);
     else if (action === 'del-nasabah') {
-      const id = d.id;
-      if (Store.data.pinjaman.some(p => p.idNasabah === id)) { alert('Nasabah punya pinjaman. Tidak bisa dihapus.'); return; }
-      if (!confirm('Hapus nasabah ' + id + '?')) return;
-      Store.data.nasabah = Store.data.nasabah.filter(x => x.id !== id);
-      Store.saveLocal();
-      Store.saveToRemote('deleteNasabah', { id }).then(ok => { if (!ok) alert('Gagal sinkron hapus.'); });
-      UI.renderActiveTab();
-    } else if (action === 'add-pinjaman') showModalFormPinjaman();
+      if (Store.data.pinjaman.some(p => p.idNasabah === d.id)) { alert('Nasabah punya pinjaman. Tidak bisa dihapus.'); return; }
+      if (!confirm('Hapus nasabah ' + d.id + '?')) return;
+      pushDelete('nasabah', d.id);
+    }
+    else if (action === 'add-pinjaman') showModalFormPinjaman();
     else if (action === 'edit-pinjaman') showModalFormPinjaman(d.id);
     else if (action === 'del-pinjaman') {
-      const no = d.id;
-      if (Store.data.pembayaran.some(p => p.noPj === no)) { alert('Pinjaman punya pembayaran. Tidak bisa dihapus.'); return; }
-      if (!confirm('Hapus pinjaman ' + no + '?')) return;
-      Store.data.pinjaman = Store.data.pinjaman.filter(x => x.no !== no);
-      Store.saveLocal();
-      Store.saveToRemote('deletePinjaman', { no }).then(ok => { if (!ok) alert('Gagal sinkron hapus.'); });
-      UI.renderActiveTab();
-    } else if (action === 'add-pembayaran') showModalFormPembayaran();
+      if (Store.data.pembayaran.some(p => p.noPj === d.id)) { alert('Pinjaman punya pembayaran. Tidak bisa dihapus.'); return; }
+      if (!confirm('Hapus pinjaman ' + d.id + '?')) return;
+      pushDelete('pinjaman', d.id);
+    }
+    else if (action === 'add-pembayaran') showModalFormPembayaran();
     else if (action === 'edit-pembayaran') showModalFormPembayaran(d.id);
     else if (action === 'del-pembayaran') {
       if (!confirm('Hapus pembayaran?')) return;
-      Store.data.pembayaran = Store.data.pembayaran.filter(x => x.id !== d.id);
-      Store.saveLocal();
-      Store.saveToRemote('deletePembayaran', { id: d.id }).then(ok => { if (!ok) alert('Gagal sinkron hapus.'); });
-      UI.renderActiveTab();
-    } else if (action === 'save-setting') {
+      pushDelete('pembayaran', d.id);
+    }
+    else if (action === 'save-setting') {
       const nama = trim(document.getElementById('s_nama').value);
       const alamat = trim(document.getElementById('s_alamat').value);
-      Store.data.setting = { nama, alamat };
-      Store.saveLocal();
-      Store.saveToRemote('saveSetting', Store.data.setting).then(ok => { if (!ok) alert('Gagal sinkron.'); });
-      UI.renderHeader();
-      UI.renderActiveTab();
-    } else if (action === 'filter-penagihan') {
-      UIState.penagihanFilter = d.filter;
-      UI.renderActiveTab();
-    } else if (action === 'reset-penagihan-periode') {
-      const year = DT.today().getFullYear();
-      UIState.penagihanStart = `${year}-01-01`;
-      UIState.penagihanEnd = `${year}-12-31`;
-      UIState.penagihanSearch = '';
-      UI.renderActiveTab();
-    } else if (action === 'cetak-kartu') {
-      Print.kartu(d.no, +d.siklus);
-    } else if (action === 'print-current') {
-      window.print();
-    } else if (action === 'set-lapPetugasTab') {
-      UIState.lapPetugasTab = d.tab;
-      UI.renderActiveTab();
-    } else if (action === 'riwayat-bulan') {
-      showRiwayatBulan(d.no, +d.siklus);
+      pushSaveSetting({ nama, alamat });
     }
+    else if (action === 'filter-penagihan') { UIState.penagihanFilter = d.filter; UI.renderActiveTab(); }
+    else if (action === 'reset-penagihan-periode') {
+      const year = DT.today().getFullYear();
+      UIState.penagihanStart = `${year}-01-01`; UIState.penagihanEnd = `${year}-12-31`; UIState.penagihanSearch = '';
+      UI.renderActiveTab();
+    }
+    else if (action === 'cetak-kartu') { Print.kartu(d.no, +d.siklus); }
+    else if (action === 'print-current') { window.print(); }
+    else if (action === 'set-lapPetugasTab') { UIState.lapPetugasTab = d.tab; UI.renderActiveTab(); }
+    else if (action === 'riwayat-bulan') { showRiwayatBulan(d.no, +d.siklus); }
   });
 
-  // Change delegation
   document.addEventListener('change', (e) => {
     const el = e.target.closest('[data-change]');
     if (!el) return;
     const change = el.dataset.change;
-    if (change === 'set-page-size') {
-      const st = Pager.get(el.dataset.key);
-      st.size = +el.value;
-      st.page = 1;
-      UI.renderActiveTab();
-    } else if (change === 'set-siklus') {
-      UIState.siklusPj = el.value;
-      UI.renderActiveTab();
-    } else if (change === 'set-penagihan-periode') {
+    if (change === 'set-page-size') { const st = Pager.get(el.dataset.key); st.size = +el.value; st.page = 1; UI.renderActiveTab(); }
+    else if (change === 'set-siklus') { UIState.siklusPj = el.value; UI.renderActiveTab(); }
+    else if (change === 'set-penagihan-periode') {
       UIState.penagihanStart = document.getElementById('pg_start').value;
       UIState.penagihanEnd = document.getElementById('pg_end').value;
       document.getElementById('penagihan_results').innerHTML = UI.penagihanResults(DT.today());
-    } else if (change === 'set-rekap') {
+    }
+    else if (change === 'set-rekap') {
       UIState.rekapStart = document.getElementById('rk_start').value;
       UIState.rekapEnd = document.getElementById('rk_end').value;
       UI.renderActiveTab();
-    } else if (change === 'set-laporan') {
+    }
+    else if (change === 'set-laporan') {
       UIState.laporanStart = document.getElementById('lp_start').value;
       UIState.laporanEnd = document.getElementById('lp_end').value;
       UI.renderActiveTab();
-    } else if (change === 'set-lapPetugasKode') {
-      UIState.lapPetugasKode = el.value;
-      UI.renderActiveTab();
-    } else if (change === 'set-lapPetugasNasabah') {
-      UIState.lapPetugasNasabahId = el.value;
-      UI.renderActiveTab();
-    } else if (change === 'set-lapPetugasPinjaman') {
-      UIState.lapPetugasPinjamanNo = el.value;
-      UI.renderActiveTab();
     }
+    else if (change === 'set-lapPetugasKode') { UIState.lapPetugasKode = el.value; UI.renderActiveTab(); }
+    else if (change === 'set-lapPetugasNasabah') { UIState.lapPetugasNasabahId = el.value; UI.renderActiveTab(); }
+    else if (change === 'set-lapPetugasPinjaman') { UIState.lapPetugasPinjamanNo = el.value; UI.renderActiveTab(); }
   });
 
-  // Input delegation (search)
   document.addEventListener('input', (e) => {
     const el = e.target.closest('[data-input]');
     if (!el) return;
@@ -1990,22 +2113,74 @@ function bindEvents() {
       }, 300);
     }
   });
+
+  // Online/Offline
+  window.addEventListener('online', () => {
+    Store.isOnline = true;
+    Status.set('synced');
+    UI.updateSyncBar();
+    if (Store.data._outbox.length > 0) flushOutbox();
+    syncNow();
+  });
+  window.addEventListener('offline', () => {
+    Store.isOnline = false;
+    Status.set('offline');
+    UI.updateSyncBar();
+  });
+
+  // Before unload warning if outbox pending
+  window.addEventListener('beforeunload', (e) => {
+    if (Store.data && Store.data._outbox && Store.data._outbox.length > 0) {
+      e.preventDefault(); e.returnValue = '';
+    }
+  });
 }
 
-/* ============ INIT ============ */
-document.addEventListener('DOMContentLoaded', async () => {
-  Store.loadLocal();
-  UI.render();
-  bindEvents();
-  Status.set('syncing');
-  const ok = await Store.syncRemote(false);
-  if (!ok) {
+/* ============ BOOT ============ */
+async function boot() {
+  Store.init();
+  UI.render();  // instant render dari localStorage
+
+  try {
+    await ensureDeviceToken();
+    Status.set('syncing');
+    if (!Store.hasBootstrap()) await loadAll();
+    else await syncDelta();
+    Store.bootDone = true;
+    Store.isOnline = true;
+    Status.set('synced');
+    UI.render();
+  } catch (e) {
+    if (e.message === 'PENDING') { showPendingScreen(); return; }
+    if (e.message === 'SUSPENDED') { showSuspendedScreen(); return; }
+    if (e.message === 'ALREADY_REGISTERED') { showAlreadyRegisteredScreen(); return; }
+    console.warn('Boot failed:', e);
+    Store.isOnline = false;
     Status.set('offline');
-    console.warn('Gagal sync awal. Menggunakan data lokal.');
+    UI.render();
   }
-  UI.render();
-  setInterval(() => Store.syncRemote(false), AUTO_SYNC_INTERVAL);
-  window.addEventListener('resize', () => { /* re-render to switch mobile/desktop */ clearTimeout(window._resizeTimer); window._resizeTimer = setTimeout(() => UI.renderActiveTab(), 300); });
+
+  // Timers
+  setInterval(() => { if (Store.isOnline && Store.bootDone) syncNow(); }, SYNC_INTERVAL);
+  setInterval(() => { if (Store.deviceToken) heartbeat(); }, HEARTBEAT_INTERVAL);
+
+  // Visibility change — sync saat kembali ke tab
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && Store.isOnline && Store.bootDone) syncNow();
+  });
+
+  // Update "x menit lalu" display every 60s
+  setInterval(() => { if (Store.bootDone) UI.updateSyncBar(); }, 60000);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  bindEvents();
+  boot();
+});
+
+window.addEventListener('resize', () => {
+  clearTimeout(window._resizeTimer);
+  window._resizeTimer = setTimeout(() => { if (Store.bootDone) UI.renderActiveTab(); }, 300);
 });
 </script>
 </body>
