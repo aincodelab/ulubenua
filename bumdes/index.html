@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BUMDes - Sistem Pinjaman v24</title>
+<title>BUMDes - Sistem Pinjaman v24.1</title>
 <style>
 :root{--primary:#1e4d8f;--primary-dark:#163a6b;--primary-light:#2c5fa3;--danger:#dc3545;--success:#28a745;--warning:#fd7e14;--info:#0d6efd;--bg:#f0f2f5;--card:#fff;--text:#333;--text-muted:#6c757d;--border:#ddd;--border-light:#eee;--sidebar-width:260px;--header-height:56px;--radius:8px;--shadow:0 1px 3px rgba(0,0,0,0.08);}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -50,6 +50,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 table{width:100%;border-collapse:collapse;font-size:12px;min-width:500px;}
 th,td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--border-light);}
 th{background:#f7f9fb;font-weight:600;color:#555;font-size:11px;text-transform:uppercase;white-space:nowrap;}
+th[data-sort]{cursor:pointer;user-select:none;}
+th[data-sort]:hover{background:#e7f3ff;color:var(--primary);}
+th.sort-active{background:var(--primary) !important;color:#fff !important;}
 tbody tr:nth-child(even){background:#f8fafc;}
 tbody tr:hover{background:#eef4fb;}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;}
@@ -80,8 +83,8 @@ td.aksi-col .btn{margin:0 2px;}
 .fld label{font-size:11px;color:#666;font-weight:600;text-transform:uppercase;}
 .fld input,.fld select,.fld textarea{font-size:13px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;width:100%;min-height:38px;background:#fff;font-family:inherit;}
 .fld input:focus,.fld select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(30,77,143,0.12);}
-.fld input.input-error,.fld select.input-error{border-color:var(--danger);background:#fff5f5;}
-.fld input[readonly]{background:#f5f5f5;color:#666;}
+.fld input[readonly],.fld input[disabled]{background:#f5f5f5;cursor:not-allowed;}
+.fld select[disabled]{background:#f5f5f5;cursor:not-allowed;}
 .fld.full{grid-column:1 / -1;}
 .stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;}
 .stat{background:linear-gradient(135deg,#f8fafc,#eef2f7);border-radius:8px;padding:12px 14px;border-left:4px solid var(--primary);}
@@ -134,8 +137,12 @@ td.aksi-col .btn{margin:0 2px;}
 .sync-bar{background:#f8fafc;padding:6px 14px;font-size:11px;color:var(--text-muted);display:flex;justify-content:space-between;align-items:center;border-radius:6px;margin-bottom:12px;flex-wrap:wrap;gap:8px;}
 .sync-bar button{background:transparent;border:1px solid var(--border);padding:3px 8px;border-radius:4px;font-size:11px;cursor:pointer;}
 .sync-bar button:hover{background:#eef4fb;}
-.outbox-badge{background:var(--warning);color:#fff;font-size:10px;padding:2px 6px;border-radius:8px;margin-left:6px;font-weight:600;}
+.info-row{display:flex;justify-content:space-between;padding:3px 0;font-size:12px;gap:10px}
+.info-row span{color:#666}
+.info-row b{color:#333;text-align:right}
 .m-list{display:flex;flex-direction:column;gap:8px;margin:0 -4px;padding:0 4px;}
+.m-sort-bar{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:6px 10px;background:#f8fafc;border-radius:6px;font-size:12px;}
+.m-sort-bar select{flex:1;padding:5px 8px;border:1px solid var(--border);border-radius:4px;font-size:12px;}
 .m-card{background:#fff;border-radius:10px;border:1px solid var(--border-light);border-left:4px solid var(--primary);box-shadow:0 1px 3px rgba(0,0,0,0.06);overflow:hidden;transition:box-shadow 0.15s;}
 .m-card.has-warning{border-left-color:var(--danger);}
 .m-card.has-success{border-left-color:var(--success);}
@@ -211,7 +218,7 @@ td.aksi-col .btn{margin:0 2px;}
   <footer class="app-footer no-print">
     <div class="footer-inner">
       <span class="footer-brand">🏦 BUMDes · Sistem Pinjaman</span>
-      <span class="footer-version">Versi 24.0 · © 2026</span>
+      <span class="footer-version">Versi 24.1 · © 2026</span>
     </div>
   </footer>
 </main>
@@ -227,9 +234,8 @@ td.aksi-col .btn{margin:0 2px;}
 <script>
 'use strict';
 
-/* ============ KONFIGURASI ============ */
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbzUumNmU9BDueBKRct6g7tWXmF0vmEeFUniaWk87qNskask0sHgsSlqKSHTdD18cTc/exec';
-const APP_VERSION = '24.0';
+const APP_VERSION = '24.1';
 
 const STORAGE_KEY       = 'bumdes_v24_data';
 const DEVICE_TOKEN_KEY  = 'bumdes_device_token';
@@ -237,13 +243,12 @@ const DEVICE_ID_KEY     = 'bumdes_device_id';
 const DEVICE_UUID_KEY   = 'bumdes_device_uuid';
 const OLD_STORAGE_KEYS  = ['bumdes_v23_data', 'bumdes_v22_data', 'bumdes_v21_data'];
 
-const SYNC_INTERVAL         = 30000;
-const HEARTBEAT_INTERVAL    = 600000;
-const REQUEST_TIMEOUT       = 15000;
-const MOBILE_BREAKPOINT     = 768;
+const SYNC_INTERVAL     = 30000;
+const HEARTBEAT_INTERVAL = 600000;
+const REQUEST_TIMEOUT   = 15000;
+const MOBILE_BREAKPOINT = 768;
 
 const PRIMARY_KEY = { petugas: 'kode', nasabah: 'id', pinjaman: 'no', pembayaran: 'id' };
-const TABLE_SS = { petugas: 'petugas', nasabah: 'nasabah', pinjaman: 'pinjaman', pembayaran: 'pembayaran' };
 
 const CONFIG = {
   tabs: [
@@ -268,7 +273,7 @@ const EMPTY_DATA = () => ({
   _lastMod: {}, _outbox: [], _idSeen: {}
 });
 
-/* ============ FORMAT & DATETIME ============ */
+/* ============ FORMAT ============ */
 const Fmt = {
   rp: n => 'Rp ' + new Intl.NumberFormat('id-ID').format(Math.round(Number(n) || 0)),
   num: n => new Intl.NumberFormat('id-ID').format(Math.round(Number(n) || 0)),
@@ -310,25 +315,45 @@ const DT = {
   }
 };
 
+const MONTH_NAMES = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+function formatPeriodLabel(start, end) {
+  if (!start || !end) return '-';
+  const eom = DT.endOfMonth(end);
+  const isStartFirst = start.getDate() === 1;
+  const isEndLast = end.getDate() === eom.getDate();
+  if (isStartFirst && isEndLast) {
+    if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()) {
+      return MONTH_NAMES[start.getMonth()] + ' ' + start.getFullYear();
+    }
+    if (start.getFullYear() === end.getFullYear()) {
+      return MONTH_NAMES[start.getMonth()] + ' – ' + MONTH_NAMES[end.getMonth()] + ' ' + end.getFullYear();
+    }
+    return MONTH_NAMES[start.getMonth()] + ' ' + start.getFullYear() + ' – ' + MONTH_NAMES[end.getMonth()] + ' ' + end.getFullYear();
+  }
+  return Fmt.date(start) + ' – ' + Fmt.date(end);
+}
+
+function formatPeriodCode(start, end) {
+  if (!start || !end) return '';
+  const s = start.getFullYear() + String(start.getMonth()+1).padStart(2,'0');
+  const e = end.getFullYear() + String(end.getMonth()+1).padStart(2,'0');
+  return s === e ? s : s + '-' + e;
+}
+
 const trim = v => v === null || v === undefined ? '' : (typeof v === 'string' ? v.trim() : v);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const isMobile = () => window.innerWidth <= MOBILE_BREAKPOINT;
 
-/* ============ STORE v24 ============ */
+/* ============ STORE ============ */
 const Store = {
-  data: null,
-  isOnline: false,
-  deviceToken: null,
-  deviceId: null,
-  lastSyncAt: 0,
-  bootDone: false,
+  data: null, isOnline: false, deviceToken: null, deviceId: null, lastSyncAt: 0, bootDone: false,
 
   init() {
     this.deviceToken = localStorage.getItem(DEVICE_TOKEN_KEY);
     this.deviceId = localStorage.getItem(DEVICE_ID_KEY);
     this.loadLocal();
   },
-
   loadLocal() {
     try {
       let raw = localStorage.getItem(STORAGE_KEY);
@@ -344,22 +369,14 @@ const Store = {
       if (!data._outbox) data._outbox = [];
       if (!data._idSeen) data._idSeen = {};
       if (!data.setting) data.setting = { nama: '', alamat: '' };
-      if (!Array.isArray(data.petugas)) data.petugas = [];
-      if (!Array.isArray(data.nasabah)) data.nasabah = [];
-      if (!Array.isArray(data.pinjaman)) data.pinjaman = [];
-      if (!Array.isArray(data.pembayaran)) data.pembayaran = [];
+      ['petugas','nasabah','pinjaman','pembayaran'].forEach(k => { if (!Array.isArray(data[k])) data[k] = []; });
       this.data = data;
-    } catch (e) {
-      console.error('loadLocal:', e);
-      this.data = EMPTY_DATA();
-    }
+    } catch (e) { console.error('loadLocal:', e); this.data = EMPTY_DATA(); }
   },
-
   saveLocal() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data)); }
     catch (e) { console.error('saveLocal:', e); }
   },
-
   hasBootstrap() {
     const lm = this.data._lastMod || {};
     return Object.keys(lm).length > 0;
@@ -374,11 +391,7 @@ const Status = {
     const el = document.getElementById('hdrStatus');
     if (!el) return;
     el.className = 'badge-status ' + status;
-    const map = {
-      synced: '🟢 Tersinkron', syncing: '⏳ Sinkron...', saving: '💾 Menyimpan...',
-      unsaved: '⚠️ Belum Tersimpan', offline: '🔴 Offline',
-      pending: '⏳ Menunggu Approval', suspended: '⛔ Suspend'
-    };
+    const map = { synced: '🟢 Tersinkron', syncing: '⏳ Sinkron...', saving: '💾 Menyimpan...', unsaved: '⚠️ Belum Tersimpan', offline: '🔴 Offline', pending: '⏳ Menunggu Approval', suspended: '⛔ Suspend' };
     el.textContent = map[status] || status;
   }
 };
@@ -390,8 +403,7 @@ const IDGen = {
     const live = (Store.data.nasabah || []).map(n => { const m = /^NS(\d+)$/.exec(n.id); return m ? +m[1] : 0; });
     const seen = Store.data._idSeen.nasabah || 0;
     const next = Math.max(seen, ...live, 0) + 1;
-    Store.data._idSeen.nasabah = next;
-    Store.saveLocal();
+    Store.data._idSeen.nasabah = next; Store.saveLocal();
     return 'NS' + String(next).padStart(3, '0');
   },
   petugas() {
@@ -399,8 +411,7 @@ const IDGen = {
     const live = (Store.data.petugas || []).map(p => { const m = /^PTG(\d+)$/.exec(p.kode); return m ? +m[1] : 0; });
     const seen = Store.data._idSeen.petugas || 0;
     const next = Math.max(seen, ...live, 0) + 1;
-    Store.data._idSeen.petugas = next;
-    Store.saveLocal();
+    Store.data._idSeen.petugas = next; Store.saveLocal();
     return 'PTG' + String(next).padStart(3, '0');
   },
   pinjaman(year) {
@@ -411,16 +422,13 @@ const IDGen = {
     });
     const seen = Store.data._idSeen['pinjaman_' + year] || 0;
     const next = Math.max(seen, ...live, 0) + 1;
-    Store.data._idSeen['pinjaman_' + year] = next;
-    Store.saveLocal();
+    Store.data._idSeen['pinjaman_' + year] = next; Store.saveLocal();
     return `PJ${year}${String(next).padStart(3, '0')}`;
   },
-  pembayaran() {
-    return 'PB' + Date.now() + String(Math.floor(Math.random() * 1000)).padStart(3, '0');
-  }
+  pembayaran() { return 'PB' + Date.now() + String(Math.floor(Math.random() * 1000)).padStart(3, '0'); }
 };
 
-/* ============ CALC (v23 grace period logic) ============ */
+/* ============ CALC (grace period akhir bulan) ============ */
 const Calc = {
   getPinjaman(no) { return Store.data.pinjaman.find(p => p.no === no); },
   getNasabah(id) { return Store.data.nasabah.find(n => n.id === id); },
@@ -550,13 +558,31 @@ const UIState = {
   laporanStart: null, laporanEnd: null,
   lapPetugasTab: 'summary',
   lapPetugasKode: null, lapPetugasNasabahId: null, lapPetugasPinjamanNo: null,
-  pages: {}, expandedRows: {}
+  pages: {}, expandedRows: {},
+  sorts: {}
 };
 
 const fld = (label, html) => `<div class="fld"><label>${label}</label>${html}</div>`;
 function petugasOptions(sel = '') {
   return (Store.data.petugas || []).filter(p => p.aktif !== false || p.kode === sel)
     .map(p => `<option value="${Fmt.escape(p.kode)}" ${sel === p.kode ? 'selected' : ''}>${Fmt.escape(p.kode + ' - ' + p.nama + (p.aktif === false ? ' (Nonaktif)' : ''))}</option>`).join('');
+}
+
+/* ============ SORT ============ */
+function sortRows(rows, columns, sort) {
+  if (!sort || !sort.col) return rows;
+  const col = columns.find(c => (c.sortKey || c.label) === sort.col);
+  if (!col) return rows;
+  const get = col.sortValue || col.value;
+  const dir = sort.dir === 'desc' ? -1 : 1;
+  return [...rows].sort((a, b) => {
+    const av = get(a), bv = get(b);
+    if (av == null || av === '') return dir;
+    if (bv == null || bv === '') return -dir;
+    if (typeof av === 'string' && typeof bv === 'string')
+      return av.localeCompare(bv, 'id', { numeric: true }) * dir;
+    return (av < bv ? -1 : av > bv ? 1 : 0) * dir;
+  });
 }
 
 /* ============ PAGER ============ */
@@ -589,14 +615,29 @@ const Pager = {
   }
 };
 
-/* ============ RESPONSIVE TABLE ============ */
+/* ============ RESPONSIVE TABLE (sortable) ============ */
 function renderResponsiveTable(config) {
   if (isMobile()) return renderMobileList(config);
   return renderDesktopTable(config);
 }
+
+function buildHeader(config) {
+  const { tableKey, columns } = config;
+  const sort = tableKey ? UIState.sorts[tableKey] : null;
+  return columns.map(c => {
+    const sortKey = c.sortKey || c.label;
+    const isActive = sort && sort.col === sortKey;
+    const arrow = isActive ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : '';
+    const canSort = tableKey && (c.sortValue !== undefined || c.sortable !== false);
+    const attrs = canSort ? ` data-sort="${tableKey}" data-col="${Fmt.escape(sortKey)}"` : '';
+    const cls = (c.class || '') + (isActive ? ' sort-active' : '');
+    return `<th class="${cls.trim()}"${attrs}${canSort ? ' style="cursor:pointer;user-select:none"' : ''}${c.title ? ` title="${Fmt.escape(c.title)}"` : ''}>${Fmt.escape(c.label)}${arrow}</th>`;
+  }).join('');
+}
+
 function renderDesktopTable(config) {
   const { rows, columns, actions, pagination, rowClass } = config;
-  const thead = columns.map(c => `<th class="${c.class||''}"${c.title?` title="${Fmt.escape(c.title)}"`:''}>${Fmt.escape(c.label)}</th>`).join('');
+  const thead = buildHeader(config);
   const hasActions = actions && actions.length > 0;
   const actionHeader = hasActions ? '<th class="aksi-col">Aksi</th>' : '';
   const tbody = rows.map(r => {
@@ -623,8 +664,29 @@ function renderDesktopTable(config) {
     <tbody>${tbody || `<tr><td colspan="${columns.length + (hasActions?1:0)}" class="text-muted">Tidak ada data</td></tr>`}</tbody>
   </table></div>${pagination ? Pager.render(pagination.key, pagination.info) : ''}`;
 }
+
 function renderMobileList(config) {
-  const { rows, rowKey, columns, actions, pagination, headerBadge, titleExtra, rowClass } = config;
+  const { tableKey, rows, rowKey, columns, actions, pagination, headerBadge, titleExtra, rowClass } = config;
+  const sort = tableKey ? UIState.sorts[tableKey] : null;
+  let sortBar = '';
+  if (tableKey) {
+    const sortableCols = columns.filter(c => c.sortValue !== undefined || c.sortable !== false);
+    const opts = ['<option value="">Default</option>'].concat(
+      sortableCols.flatMap(c => {
+        const k = c.sortKey || c.label;
+        const isAsc = sort && sort.col === k && sort.dir === 'asc';
+        const isDesc = sort && sort.col === k && sort.dir === 'desc';
+        return [
+          `<option value="${Fmt.escape(k)}:asc" ${isAsc?'selected':''}>${Fmt.escape(c.label)} ↑</option>`,
+          `<option value="${Fmt.escape(k)}:desc" ${isDesc?'selected':''}>${Fmt.escape(c.label)} ↓</option>`
+        ];
+      })
+    ).join('');
+    sortBar = `<div class="m-sort-bar no-print">
+      <span>🔀 Urut:</span>
+      <select data-change="mobile-sort" data-table="${Fmt.escape(tableKey)}">${opts}</select>
+    </div>`;
+  }
   const items = rows.map(r => {
     const key = rowKey(r);
     const isExpanded = !!UIState.expandedRows[key];
@@ -663,11 +725,11 @@ function renderMobileList(config) {
       <div class="m-card-body">${bodyRows}${actionButtons}</div>
     </div>`;
   }).join('');
-  return `<div class="mobile-list m-list">${items || '<div class="text-muted" style="padding:16px;text-align:center">Tidak ada data</div>'}</div>
-    ${pagination ? Pager.render(pagination.key, pagination.info) : ''}`;
+  return `<div class="mobile-list">${sortBar}<div class="m-list">${items || '<div class="text-muted" style="padding:16px;text-align:center">Tidak ada data</div>'}</div>
+    ${pagination ? Pager.render(pagination.key, pagination.info) : ''}</div>`;
 }
 
-/* ============ MENU & MODAL ============ */
+/* ============ MENU / MODAL ============ */
 const Menu = {
   isOpen() { return document.getElementById('sidebar').classList.contains('open'); },
   open() { document.getElementById('sidebar').classList.add('open'); document.getElementById('overlay').classList.add('open'); document.getElementById('hamburger').classList.add('active'); document.getElementById('hamburger').setAttribute('aria-expanded','true'); },
@@ -688,7 +750,7 @@ const Modal = {
     this.onSubmit = onSubmit || null;
     document.getElementById('modalOverlay').classList.add('open');
     document.body.style.overflow = 'hidden';
-    setTimeout(() => { const f = document.querySelector('#modalBody input:not([readonly]), #modalBody select, #modalBody textarea'); if (f) f.focus(); }, 60);
+    setTimeout(() => { const f = document.querySelector('#modalBody input:not([readonly]):not([disabled]), #modalBody select:not([disabled]), #modalBody textarea'); if (f) f.focus(); }, 60);
   },
   close() { document.getElementById('modalOverlay').classList.remove('open'); document.body.style.overflow = ''; this.onSubmit = null; },
   submit() {
@@ -699,6 +761,39 @@ const Modal = {
     if (ok !== false) this.close();
   }
 };
+
+/* ============ CURRENCY INPUT ============ */
+function setupCurrencyInput(el) {
+  if (!el) return;
+  el.setAttribute('type', 'text');
+  el.setAttribute('inputmode', 'numeric');
+  el.setAttribute('autocomplete', 'off');
+  el.addEventListener('input', (e) => {
+    const oldVal = e.target.value;
+    const cursorPos = e.target.selectionStart;
+    const digits = oldVal.replace(/\D/g, '');
+    if (!digits) { e.target.value = ''; return; }
+    const num = +digits;
+    const formatted = new Intl.NumberFormat('id-ID').format(num);
+    if (formatted !== oldVal) {
+      e.target.value = formatted;
+      const digitsBeforeCursor = oldVal.slice(0, cursorPos).replace(/\D/g, '').length;
+      let newPos = 0, count = 0;
+      for (let i = 0; i < formatted.length && count < digitsBeforeCursor; i++) {
+        if (/\d/.test(formatted[i])) count++;
+        newPos = i + 1;
+      }
+      try { e.target.setSelectionRange(newPos, newPos); } catch(err) {}
+    }
+  });
+  el.addEventListener('focus', () => { if (el.value === '0') el.value = ''; });
+  el.addEventListener('blur', () => { if (!el.value || el.value === '') el.value = '0'; });
+}
+function readCurrency(id) {
+  const el = document.getElementById(id);
+  if (!el) return 0;
+  return +(el.value.replace(/\D/g, '')) || 0;
+}
 
 /* ============ DEVICE TOKEN ============ */
 function computeFingerprint() {
@@ -724,27 +819,23 @@ async function registerDevice() {
       appVer: APP_VERSION
     })
   }).then(r => r.json());
-
   if (!res.ok) {
     if ((res.error || '').includes('sudah terdaftar')) throw new Error('ALREADY_REGISTERED');
     throw new Error(res.error || 'Registrasi gagal');
   }
-
   Store.deviceToken = res.token;
   Store.deviceId = res.deviceId;
   localStorage.setItem(DEVICE_TOKEN_KEY, res.token);
   localStorage.setItem(DEVICE_ID_KEY, res.deviceId);
-
   if (res.status === 'pending') throw new Error('PENDING');
   return res.token;
 }
-
 async function ensureDeviceToken() {
   if (Store.deviceToken) return Store.deviceToken;
   return registerDevice();
 }
 
-/* ============ FETCH WRAPPER ============ */
+/* ============ FETCH ============ */
 async function fetchGAS(payload, opts = {}) {
   const body = JSON.stringify({ ...payload, token: Store.deviceToken, appVer: APP_VERSION });
   const ctrl = new AbortController();
@@ -792,8 +883,7 @@ async function syncDelta() {
   const res = await fetchGAS({ action: 'syncDelta', since });
   if (!res.ok) throw new Error(res.error || 'syncDelta gagal');
   mergeDelta(res.data);
-  // Update lastMod semua tabel ke serverTime
-  const tables = ['petugas', 'nasabah', 'pinjaman', 'pembayaran', 'setting'];
+  const tables = ['petugas','nasabah','pinjaman','pembayaran','setting'];
   if (!Store.data._lastMod) Store.data._lastMod = {};
   for (const t of tables) Store.data._lastMod[t] = res.serverTime;
   Store.lastSyncAt = Date.now();
@@ -804,9 +894,8 @@ async function syncDelta() {
 
 function mergeDelta(delta) {
   if (!delta) return;
-  for (const table of ['petugas', 'nasabah', 'pinjaman', 'pembayaran']) {
-    const d = delta[table];
-    if (!d) continue;
+  for (const table of ['petugas','nasabah','pinjaman','pembayaran']) {
+    const d = delta[table]; if (!d) continue;
     const pk = PRIMARY_KEY[table];
     const deletedSet = new Set(d.deleted || []);
     Store.data[table] = Store.data[table].filter(r => !deletedSet.has(r[pk]));
@@ -817,11 +906,7 @@ function mergeDelta(delta) {
     }
   }
   if (delta.setting) {
-    Store.data.setting = {
-      nama: delta.setting.nama || '',
-      alamat: delta.setting.alamat || '',
-      updatedAt: delta.setting.updatedAt || ''
-    };
+    Store.data.setting = { nama: delta.setting.nama || '', alamat: delta.setting.alamat || '', updatedAt: delta.setting.updatedAt || '' };
   }
 }
 
@@ -831,42 +916,33 @@ async function syncNow() {
     Status.set('syncing');
     await syncDelta();
     UI.renderActiveTab(); UI.renderHeader(); UI.updateSyncBar();
-    // Setelah online, coba flush outbox
     if (Store.data._outbox.length > 0) await flushOutbox();
   } catch (e) {
     if (e.message === 'PENDING' || e.message === 'SUSPENDED') return;
-    console.warn('syncNow failed:', e);
-    Store.isOnline = false;
-    Status.set('offline');
-    UI.updateSyncBar();
+    Store.isOnline = false; Status.set('offline'); UI.updateSyncBar();
   }
 }
 
 async function heartbeat() {
   if (!Store.deviceToken) return;
-  try { await fetchGAS({ action: 'heartbeat' }, { timeout: 5000 }); }
-  catch (e) { /* silent */ }
+  try { await fetchGAS({ action: 'heartbeat' }, { timeout: 5000 }); } catch (e) {}
 }
 
-/* ============ PUSH (SAVE/DELETE) ============ */
+/* ============ PUSH ============ */
 async function pushSave(table, record) {
   const action = 'save' + table.charAt(0).toUpperCase() + table.slice(1);
   const pk = PRIMARY_KEY[table];
   const optimistic = { ...record, updatedAt: new Date().toISOString(), deletedAt: '' };
-
   const idx = Store.data[table].findIndex(r => r[pk] === record[pk]);
   if (idx >= 0) Store.data[table][idx] = optimistic;
   else Store.data[table].push(optimistic);
   Store.saveLocal();
   UI.renderActiveTab();
-
   if (!Store.isOnline) {
     Store.data._outbox.push({ action, table, data: record });
-    Store.saveLocal();
-    UI.updateSyncBar();
+    Store.saveLocal(); UI.updateSyncBar();
     return { ok: false, queued: true };
   }
-
   try {
     Status.set('saving');
     const res = await fetchGAS({ action, data: record });
@@ -885,11 +961,8 @@ async function pushSave(table, record) {
     return { ok: true };
   } catch (e) {
     if (e.message === 'PENDING' || e.message === 'SUSPENDED' || e.message === 'UNAUTHORIZED') return { ok: false };
-    console.warn('pushSave failed:', e);
     Store.data._outbox.push({ action, table, data: record });
-    Store.saveLocal();
-    Status.set('offline');
-    UI.updateSyncBar();
+    Store.saveLocal(); Status.set('offline'); UI.updateSyncBar();
     return { ok: false, queued: true };
   }
 }
@@ -899,16 +972,12 @@ async function pushDelete(table, pkValue) {
   const pk = PRIMARY_KEY[table];
   const oldItem = Store.data[table].find(r => r[pk] === pkValue);
   Store.data[table] = Store.data[table].filter(r => r[pk] !== pkValue);
-  Store.saveLocal();
-  UI.renderActiveTab();
-
+  Store.saveLocal(); UI.renderActiveTab();
   if (!Store.isOnline) {
     Store.data._outbox.push({ action, table, data: { [pk]: pkValue } });
-    Store.saveLocal();
-    UI.updateSyncBar();
+    Store.saveLocal(); UI.updateSyncBar();
     return { ok: false, queued: true };
   }
-
   try {
     Status.set('saving');
     const res = await fetchGAS({ action, data: { [pk]: pkValue } });
@@ -921,29 +990,21 @@ async function pushDelete(table, pkValue) {
     return { ok: true };
   } catch (e) {
     if (e.message === 'PENDING' || e.message === 'SUSPENDED' || e.message === 'UNAUTHORIZED') return { ok: false };
-    console.warn('pushDelete failed:', e);
     if (oldItem) Store.data[table].push(oldItem);
     Store.data._outbox.push({ action, table, data: { [pk]: pkValue } });
-    Store.saveLocal();
-    Status.set('offline');
-    UI.renderActiveTab();
+    Store.saveLocal(); Status.set('offline'); UI.renderActiveTab();
     return { ok: false, queued: true };
   }
 }
 
 async function pushSaveSetting(data) {
   Store.data.setting = { ...Store.data.setting, nama: data.nama, alamat: data.alamat, updatedAt: new Date().toISOString() };
-  Store.saveLocal();
-  UI.renderHeader();
-  UI.renderActiveTab();
-
+  Store.saveLocal(); UI.renderHeader(); UI.renderActiveTab();
   if (!Store.isOnline) {
     Store.data._outbox.push({ action: 'saveSetting', table: 'setting', data });
-    Store.saveLocal();
-    UI.updateSyncBar();
+    Store.saveLocal(); UI.updateSyncBar();
     return { ok: false, queued: true };
   }
-
   try {
     Status.set('saving');
     const res = await fetchGAS({ action: 'saveSetting', data });
@@ -952,17 +1013,13 @@ async function pushSaveSetting(data) {
     Store.data._lastMod = Store.data._lastMod || {};
     Store.data._lastMod.setting = res.serverTime;
     Store.lastSyncAt = Date.now();
-    Store.saveLocal();
-    Status.set('synced');
-    UI.renderHeader();
-    UI.renderActiveTab();
+    Store.saveLocal(); Status.set('synced');
+    UI.renderHeader(); UI.renderActiveTab();
     return { ok: true };
   } catch (e) {
     if (e.message === 'PENDING' || e.message === 'SUSPENDED' || e.message === 'UNAUTHORIZED') return { ok: false };
     Store.data._outbox.push({ action: 'saveSetting', table: 'setting', data });
-    Store.saveLocal();
-    Status.set('offline');
-    UI.updateSyncBar();
+    Store.saveLocal(); Status.set('offline'); UI.updateSyncBar();
     return { ok: false, queued: true };
   }
 }
@@ -976,13 +1033,10 @@ async function flushOutbox() {
     try {
       const res = await fetchGAS({ action: entry.action, data: entry.data });
       if (!res.ok) throw new Error(res.error);
-      // Merge echo
-      if (entry.table === 'setting') {
-        Store.data.setting = res.setting;
-      } else if (entry.table) {
+      if (entry.table === 'setting') Store.data.setting = res.setting;
+      else if (entry.table) {
         const pk = PRIMARY_KEY[entry.table];
-        if (entry.action.startsWith('delete')) { /* sudah dihapus lokal */ }
-        else {
+        if (!entry.action.startsWith('delete')) {
           for (const r of res.records || []) {
             const i = Store.data[entry.table].findIndex(x => x[pk] === r[pk]);
             if (i >= 0) Store.data[entry.table][i] = r;
@@ -996,13 +1050,9 @@ async function flushOutbox() {
       if (idx >= 0) Store.data._outbox.splice(idx, 1);
       Store.saveLocal();
       flushed++;
-    } catch (e) {
-      console.warn('Outbox entry failed:', e);
-      break;
-    }
+    } catch (e) { break; }
   }
-  UI.updateSyncBar();
-  UI.renderActiveTab();
+  UI.updateSyncBar(); UI.renderActiveTab();
   return flushed;
 }
 
@@ -1015,16 +1065,13 @@ function showPendingScreen() {
       <h2 style="margin:8px 0">Menunggu Persetujuan Admin</h2>
       <p>Perangkat ini sudah terdaftar tapi belum disetujui.</p>
       <p>Beri tahu admin deviceId berikut:</p>
-      <div style="background:#f0f4f8;padding:12px;border-radius:8px;font-family:monospace;font-size:16px;font-weight:700;margin:16px 0;user-select:all">
-        ${Fmt.escape(Store.deviceId || '-')}
-      </div>
+      <div style="background:#f0f4f8;padding:12px;border-radius:8px;font-family:monospace;font-size:16px;font-weight:700;margin:16px 0;user-select:all">${Fmt.escape(Store.deviceId || '-')}</div>
       <p class="text-muted">Admin membuka spreadsheet LOG → sheet <code>devices</code> → ubah kolom <b>status</b> menjadi <code>active</code>.</p>
       <div style="display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap">
         <button class="btn" onclick="location.reload()">🔄 Coba Lagi</button>
         <button class="btn btn-danger" onclick="resetDevice()">🗑️ Reset Perangkat</button>
       </div>
-    </div>
-  </div>`;
+    </div></div>`;
 }
 function showSuspendedScreen() {
   Status.set('suspended');
@@ -1036,8 +1083,7 @@ function showSuspendedScreen() {
       <p class="text-muted">Hubungi admin untuk aktivasi ulang.</p>
       <div style="background:#f0f4f8;padding:12px;border-radius:8px;font-family:monospace;font-size:14px;margin:16px 0">${Fmt.escape(Store.deviceId || '-')}</div>
       <button class="btn" onclick="location.reload()">🔄 Coba Lagi</button>
-    </div>
-  </div>`;
+    </div></div>`;
 }
 function showAlreadyRegisteredScreen() {
   document.body.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;text-align:center;background:#f0f2f5">
@@ -1046,10 +1092,8 @@ function showAlreadyRegisteredScreen() {
       <h2>Perangkat Sudah Terdaftar</h2>
       <p>Perangkat ini sebelumnya sudah terdaftar, tapi token tidak ditemukan.</p>
       <p class="text-muted">Kemungkinan: browser di-reset atau cache dibersihkan.</p>
-      <p>Solusi: admin hapus device dari spreadsheet LOG, atau reset perangkat ini (deviceId baru).</p>
       <div style="margin-top:16px"><button class="btn" onclick="resetDevice()">🔄 Reset Perangkat</button></div>
-    </div>
-  </div>`;
+    </div></div>`;
 }
 window.resetDevice = function() {
   if (!confirm('Reset perangkat? Anda perlu registrasi ulang.\n\nData lokal akan dihapus, tapi data dari server akan disinkron ulang.')) return;
@@ -1170,19 +1214,21 @@ const UI = {
   },
 
   petugas() {
-    const info = Pager.slice('petugas', Store.data.petugas);
+    const columns = [
+      { label: 'Kode', value: r => r.kode, primary: true },
+      { label: 'Nama', value: r => r.nama, primary: true },
+      { label: 'Status', value: r => r.aktif !== false ? '<span class="badge b-lunas">Aktif</span>' : '<span class="badge b-future">Nonaktif</span>', html: true, primary: true, sortValue: r => r.aktif === false ? 0 : 1 },
+      { label: 'Wilayah', value: r => r.wilayah || '-' },
+      { label: 'No HP', value: r => r.hp || '-' }
+    ];
+    const sorted = sortRows(Store.data.petugas, columns, UIState.sorts.petugas);
+    const info = Pager.slice('petugas', sorted);
     return `<div class="card">
       <div class="card-head"><h2>🧑‍💼 Master Petugas</h2><button class="btn" data-action="add-petugas">➕ Tambah Petugas</button></div>
       <div class="info-box auto">Kode otomatis <b>PTG001</b>. Petugas dengan jejak tidak bisa dihapus — nonaktifkan saja.</div>
       ${renderResponsiveTable({
-        rows: info.rows, rowKey: r => 'petugas:' + r.kode,
-        columns: [
-          { label: 'Kode', value: r => r.kode, primary: true },
-          { label: 'Nama', value: r => r.nama, primary: true },
-          { label: 'Status', value: r => r.aktif !== false ? '<span class="badge b-lunas">Aktif</span>' : '<span class="badge b-future">Nonaktif</span>', html: true, primary: true },
-          { label: 'Wilayah', value: r => r.wilayah || '-' },
-          { label: 'No HP', value: r => r.hp || '-' }
-        ],
+        tableKey: 'petugas', rows: info.rows, rowKey: r => 'petugas:' + r.kode,
+        columns,
         actions: [
           { icon: '✏️', label: 'Edit', action: 'edit-petugas', data: r => ({ id: r.kode }), title: 'Edit petugas' },
           { icon: '🗑️', label: 'Hapus', action: 'del-petugas', data: r => ({ id: r.kode }), danger: true, title: 'Hapus petugas' }
@@ -1193,22 +1239,24 @@ const UI = {
   },
 
   nasabah() {
-    const info = Pager.slice('nasabah', Store.data.nasabah);
+    const columns = [
+      { label: 'ID', value: r => r.id, primary: true },
+      { label: 'Nama', value: r => r.nama, primary: true },
+      { label: 'Kelompok', value: r => r.kelompok || '-', primary: true },
+      { label: 'NIK', value: r => r.nik || '-' },
+      { label: 'Alamat', value: r => r.alamat || '-' },
+      { label: 'No HP', value: r => r.hp || '-' },
+      { label: 'Tgl Daftar', value: r => Fmt.date(r.tglDaftar), sortValue: r => DT.parse(r.tglDaftar)?.getTime() || 0 },
+      { label: 'Petugas Daftar', value: r => { const pt = Calc.getPetugas(r.petugasDaftar); return pt ? pt.kode : '-'; } }
+    ];
+    const sorted = sortRows(Store.data.nasabah, columns, UIState.sorts.nasabah);
+    const info = Pager.slice('nasabah', sorted);
     return `<div class="card">
       <div class="card-head"><h2>👥 Data Nasabah</h2><button class="btn" data-action="add-nasabah">➕ Tambah Nasabah</button></div>
       <div class="info-box auto">ID otomatis <b>NS001</b>. Petugas pendaftar <b>wajib</b> untuk audit trail.</div>
       ${renderResponsiveTable({
-        rows: info.rows, rowKey: r => 'nasabah:' + r.id,
-        columns: [
-          { label: 'ID', value: r => r.id, primary: true },
-          { label: 'Nama', value: r => r.nama, primary: true },
-          { label: 'Kelompok', value: r => r.kelompok || '-', primary: true },
-          { label: 'NIK', value: r => r.nik || '-' },
-          { label: 'Alamat', value: r => r.alamat || '-' },
-          { label: 'No HP', value: r => r.hp || '-' },
-          { label: 'Tgl Daftar', value: r => Fmt.date(r.tglDaftar) },
-          { label: 'Petugas Daftar', value: r => { const pt = Calc.getPetugas(r.petugasDaftar); return pt ? pt.kode : '-'; } }
-        ],
+        tableKey: 'nasabah', rows: info.rows, rowKey: r => 'nasabah:' + r.id,
+        columns,
         actions: [
           { icon: '✏️', label: 'Edit', action: 'edit-nasabah', data: r => ({ id: r.id }) },
           { icon: '🗑️', label: 'Hapus', action: 'del-nasabah', data: r => ({ id: r.id }), danger: true }
@@ -1219,24 +1267,26 @@ const UI = {
   },
 
   pinjaman() {
-    const info = Pager.slice('pinjaman', Store.data.pinjaman);
+    const columns = [
+      { label: 'No', value: r => r.no, primary: true },
+      { label: 'Nasabah', value: r => { const ns = Calc.getNasabah(r.idNasabah); return ns ? ns.nama : r.idNasabah; }, primary: true },
+      { label: 'Plafon', value: r => Fmt.rp(r.plafon), primary: true, class: 'num', sortValue: r => r.plafon },
+      { label: 'Sisa Pokok', value: r => Fmt.rp(Calc.sisaPokokNow(r)), primary: true, class: 'num', sortValue: r => Calc.sisaPokokNow(r) },
+      { label: 'Status', value: r => { const sum = Calc.summary(r, DT.today()); const b = sum.sisaPokok === 0 && sum.totalTagihan === 0 ? 'b-lunas' : 'b-info'; return `<span class="badge ${b}">${r.status}</span>`; }, html: true, primary: true, sortValue: r => r.status },
+      { label: 'Tgl Pencairan', value: r => Fmt.date(r.tglPencairan), sortValue: r => DT.parse(r.tglPencairan)?.getTime() || 0 },
+      { label: 'Tenor', value: r => r.tenor + ' bulan', class: 'num', sortValue: r => r.tenor },
+      { label: 'Bunga', value: r => Fmt.dec(r.bunga) + '%/bulan', class: 'num', sortValue: r => r.bunga },
+      { label: 'Denda', value: r => Fmt.rp(r.denda) + '/bulan', class: 'num', sortValue: r => r.denda },
+      { label: 'PJ', value: r => r.petugasPJ || '-' }
+    ];
+    const sorted = sortRows(Store.data.pinjaman, columns, UIState.sorts.pinjaman);
+    const info = Pager.slice('pinjaman', sorted);
     return `<div class="card">
       <div class="card-head"><h2>📝 Pinjaman</h2><button class="btn" data-action="add-pinjaman">➕ Tambah Pinjaman</button></div>
       <div class="info-box auto">ID otomatis <b>PJ2026001</b> (tahun dari Tgl Pencairan). Langsung pencairan.<br>Setiap pinjaman mencatat <b>2 petugas</b>: pencairan dana & PJ.</div>
       ${renderResponsiveTable({
-        rows: info.rows, rowKey: r => 'pinjaman:' + r.no,
-        columns: [
-          { label: 'No', value: r => r.no, primary: true },
-          { label: 'Nasabah', value: r => { const ns = Calc.getNasabah(r.idNasabah); return ns ? ns.nama : r.idNasabah; }, primary: true },
-          { label: 'Plafon', value: r => Fmt.rp(r.plafon), primary: true, class: 'num' },
-          { label: 'Sisa Pokok', value: r => Fmt.rp(Calc.sisaPokokNow(r)), primary: true, class: 'num' },
-          { label: 'Status', value: r => { const sum = Calc.summary(r, DT.today()); const b = sum.sisaPokok === 0 && sum.totalTagihan === 0 ? 'b-lunas' : 'b-info'; return `<span class="badge ${b}">${r.status}</span>`; }, html: true, primary: true },
-          { label: 'Tgl Pencairan', value: r => Fmt.date(r.tglPencairan) },
-          { label: 'Tenor', value: r => r.tenor + ' bulan', class: 'num' },
-          { label: 'Bunga', value: r => Fmt.dec(r.bunga) + '%/bulan', class: 'num' },
-          { label: 'Denda', value: r => Fmt.rp(r.denda) + '/bulan', class: 'num' },
-          { label: 'PJ', value: r => r.petugasPJ || '-' }
-        ],
+        tableKey: 'pinjaman', rows: info.rows, rowKey: r => 'pinjaman:' + r.no,
+        columns,
         actions: [
           { icon: '✏️', label: 'Edit', action: 'edit-pinjaman', data: r => ({ id: r.no }) },
           { icon: '🗑️', label: 'Hapus', action: 'del-pinjaman', data: r => ({ id: r.no }), danger: true }
@@ -1256,21 +1306,23 @@ const UI = {
       const perBulan = Calc.statusPerBulan(p, today);
       const ns = Calc.getNasabah(p.idNasabah);
       const sum = Calc.summary(p, today);
-      const info = Pager.slice('siklus', perBulan);
-      const rowsWithSt = info.rows.map(b => ({ b }));
+      const columns = [
+        { label: 'Bulan', value: r => 'Bulan ke-' + r.b.siklus, primary: true, sortValue: r => r.b.siklus },
+        { label: 'Tgl JT', value: r => Fmt.date(r.b.tglJT), primary: true, sortValue: r => r.b.tglJT.getTime() },
+        { label: 'Wajib', value: r => Fmt.rp(r.b.wajib), class: 'num', sortValue: r => r.b.wajib },
+        { label: 'Dibayar', value: r => r.b.dibayar > 0 ? Fmt.rp(r.b.dibayar) : '-', class: 'num', sortValue: r => r.b.dibayar },
+        { label: 'Kurang', value: r => r.b.kurang > 0 ? Fmt.rp(r.b.kurang) : '-', class: 'num', sortValue: r => r.b.kurang },
+        { label: 'Status', value: r => `<span class="badge ${Calc.statusBadge(r.b.status)}">${r.b.status}</span>`, html: true, primary: true, sortValue: r => r.b.status },
+        { label: 'Info', value: r => r.b.tglLunas ? (r.b.telatHari > 0 ? `Telat ${r.b.telatHari} hari` : `Lunas ${Fmt.date(r.b.tglLunas)}`) : (r.b.status === 'Aktif' ? 'Grace period' : '-') },
+        { label: 'Denda', value: r => r.b.dendaAktif > 0 ? Fmt.rp(r.b.dendaAktif) : '-', class: 'num', sortValue: r => r.b.dendaAktif },
+        { label: 'Total', value: r => (r.b.bungaTerutang + r.b.dendaAktif) > 0 ? Fmt.rp(r.b.bungaTerutang + r.b.dendaAktif) : '-', class: 'num tagihan-col', primary: true, sortValue: r => r.b.bungaTerutang + r.b.dendaAktif }
+      ];
+      const rowsWithSt = perBulan.map(b => ({ b }));
+      const sorted = sortRows(rowsWithSt, columns, UIState.sorts.siklus);
+      const info = Pager.slice('siklus', sorted);
       const tableHtml = renderResponsiveTable({
-        rows: rowsWithSt, rowKey: r => `siklus:${p.no}:${r.b.siklus}`,
-        columns: [
-          { label: 'Bulan', value: r => 'Bulan ke-' + r.b.siklus, primary: true },
-          { label: 'Tgl JT', value: r => Fmt.date(r.b.tglJT), primary: true },
-          { label: 'Wajib', value: r => Fmt.rp(r.b.wajib), class: 'num' },
-          { label: 'Dibayar', value: r => r.b.dibayar > 0 ? Fmt.rp(r.b.dibayar) : '-', class: 'num' },
-          { label: 'Kurang', value: r => r.b.kurang > 0 ? Fmt.rp(r.b.kurang) : '-', class: 'num' },
-          { label: 'Status', value: r => `<span class="badge ${Calc.statusBadge(r.b.status)}">${r.b.status}</span>`, html: true, primary: true },
-          { label: 'Info', value: r => r.b.tglLunas ? (r.b.telatHari > 0 ? `Telat ${r.b.telatHari} hari` : `Lunas ${Fmt.date(r.b.tglLunas)}`) : (r.b.status === 'Aktif' ? 'Grace period' : '-') },
-          { label: 'Denda', value: r => r.b.dendaAktif > 0 ? Fmt.rp(r.b.dendaAktif) : '-', class: 'num' },
-          { label: 'Total', value: r => (r.b.bungaTerutang + r.b.dendaAktif) > 0 ? Fmt.rp(r.b.bungaTerutang + r.b.dendaAktif) : '-', class: 'num tagihan-col', primary: true }
-        ],
+        tableKey: 'siklus', rows: info.rows, rowKey: r => `siklus:${p.no}:${r.b.siklus}`,
+        columns,
         actions: [{ icon: '🧾', label: 'Riwayat', action: 'riwayat-bulan', data: r => ({ no: p.no, siklus: r.b.siklus }), title: 'Riwayat pembayaran' }],
         pagination: { key: 'siklus', info },
         rowClass: r => (r.b.status === 'Belum' || r.b.status === 'Sebagian' || r.b.status === 'Telat') ? 'current-row' : ''
@@ -1293,24 +1345,26 @@ const UI = {
   },
 
   pembayaran() {
-    const info = Pager.slice('pembayaran', Store.data.pembayaran);
+    const columns = [
+      { label: 'Tgl', value: r => Fmt.date(r.tgl), primary: true, sortValue: r => DT.parse(r.tgl)?.getTime() || 0 },
+      { label: 'No PJ', value: r => r.noPj, primary: true },
+      { label: 'Total', value: r => Fmt.rp((+r.pokok||0) + (+r.bunga||0) + (+r.denda||0)), primary: true, class: 'num tagihan-col', sortValue: r => (+r.pokok||0) + (+r.bunga||0) + (+r.denda||0) },
+      { label: 'Petugas', value: r => r.petugas, primary: true },
+      { label: 'Pokok', value: r => r.pokok > 0 ? Fmt.rp(r.pokok) : '-', class: 'num', sortValue: r => +r.pokok || 0 },
+      { label: 'Bunga', value: r => r.bunga > 0 ? Fmt.rp(r.bunga) : '-', class: 'num', sortValue: r => +r.bunga || 0 },
+      { label: 'Denda', value: r => r.denda > 0 ? Fmt.rp(r.denda) : '-', class: 'num', sortValue: r => +r.denda || 0 }
+    ];
+    const sorted = sortRows(Store.data.pembayaran, columns, UIState.sorts.pembayaran);
+    const info = Pager.slice('pembayaran', sorted);
     const tP = Store.data.pembayaran.reduce((s, p) => s + (+p.pokok || 0), 0);
     const tB = Store.data.pembayaran.reduce((s, p) => s + (+p.bunga || 0), 0);
     const tD = Store.data.pembayaran.reduce((s, p) => s + (+p.denda || 0), 0);
     return `<div class="card">
       <div class="card-head"><h2>💵 Pembayaran</h2><button class="btn btn-success" data-action="add-pembayaran">➕ Tambah Pembayaran</button></div>
-      <div class="info-box warn"><b>Otomatis:</b> Bunga & Denda terisi saat pilih pinjaman. <b>Manual:</b> Pokok bebas, Bunga/Denda boleh diubah.</div>
+      <div class="info-box warn"><b>Otomatis:</b> Bunga & Denda terisi saat pilih pinjaman (readonly). <b>Edit:</b> semua bisa diubah kecuali nasabah/pinjaman.</div>
       ${renderResponsiveTable({
-        rows: info.rows, rowKey: r => 'pembayaran:' + r.id,
-        columns: [
-          { label: 'Tgl', value: r => Fmt.date(r.tgl), primary: true },
-          { label: 'No PJ', value: r => r.noPj, primary: true },
-          { label: 'Total', value: r => Fmt.rp((+r.pokok||0) + (+r.bunga||0) + (+r.denda||0)), primary: true, class: 'num tagihan-col' },
-          { label: 'Petugas', value: r => r.petugas, primary: true },
-          { label: 'Pokok', value: r => r.pokok > 0 ? Fmt.rp(r.pokok) : '-', class: 'num' },
-          { label: 'Bunga', value: r => r.bunga > 0 ? Fmt.rp(r.bunga) : '-', class: 'num' },
-          { label: 'Denda', value: r => r.denda > 0 ? Fmt.rp(r.denda) : '-', class: 'num' }
-        ],
+        tableKey: 'pembayaran', rows: info.rows, rowKey: r => 'pembayaran:' + r.id,
+        columns,
         actions: [
           { icon: '✏️', label: 'Edit', action: 'edit-pembayaran', data: r => ({ id: r.id }) },
           { icon: '🗑️', label: 'Hapus', action: 'del-pembayaran', data: r => ({ id: r.id }), danger: true }
@@ -1328,10 +1382,11 @@ const UI = {
     const year = today.getFullYear();
     if (!UIState.penagihanStart) UIState.penagihanStart = `${year}-01-01`;
     if (!UIState.penagihanEnd) UIState.penagihanEnd = `${year}-12-31`;
-    const currentCount = this.getPenagihanList(today).length;
+    const groups = this.getPenagihanGroups(today);
+    const periodLabel = formatPeriodLabel(DT.parse(UIState.penagihanStart), DT.parse(UIState.penagihanEnd));
     return `<div class="card">
       <h2>📋 Kartu Penagihan</h2>
-      <div class="info-box">Kartu terbit otomatis <b>H-7</b> sebelum Tgl Tagihan. Grace period = akhir bulan.</div>
+      <div class="info-box">Kartu terbit otomatis <b>H-7</b> sebelum Tgl Tagihan. Grace = akhir bulan. Cetak massal <b>4 kartu/lembar landscape</b>. Per-nasabah <b>1 kartu portrait center</b>.</div>
       <div class="filter-tabs">
         <button class="${UIState.penagihanFilter === 'aktif' ? 'active' : ''}" data-action="filter-penagihan" data-filter="aktif">🔥 Aktif</button>
         <button class="${UIState.penagihanFilter === 'semua' ? 'active' : ''}" data-action="filter-penagihan" data-filter="semua">Semua</button>
@@ -1343,25 +1398,32 @@ const UI = {
         <div><label>🔍 Cari No PJ / Nasabah</label><input type="text" id="penagihan_search" placeholder="Ketik..." value="${Fmt.escape(UIState.penagihanSearch)}" data-input="search-penagihan"></div>
         <div><label>&nbsp;</label><button class="btn" data-action="reset-penagihan-periode">↺ Reset</button></div>
       </div>
-      <div class="mb-2"><button class="btn" data-action="print-current">🖨️ Cetak Tampilan (${currentCount})</button></div>
+      <div class="mb-2" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn" data-action="cetak-semua-penagihan">🖨️ Cetak Semua (${groups.length} kartu)</button>
+        <span class="text-muted">Periode: <b>${Fmt.escape(periodLabel)}</b> · Format: <b>4 kartu/lembar landscape</b></span>
+      </div>
       <div id="penagihan_results">${this.penagihanResults(today)}</div>
     </div>`;
   },
 
   getPenagihanList(today) {
     const all = [];
+    const pStart = UIState.penagihanStart ? DT.parse(UIState.penagihanStart) : null;
+    const pEnd = UIState.penagihanEnd ? DT.parse(UIState.penagihanEnd) : null;
     Store.data.pinjaman.filter(p => p.status === 'Disetujui').forEach(p => {
-      Calc.buildSiklus(p).forEach(s => {
+      const siklusFull = Calc.buildSiklus(p);
+      siklusFull.forEach(s => {
         const terbit = new Date(s.tglJT); terbit.setDate(terbit.getDate() - 7);
-        if (terbit <= today) all.push({ p, s, terbit });
+        if (terbit > today) return;
+        if (pStart && s.tglJT < pStart) return;
+        if (pEnd && s.tglJT > pEnd) return;
+        const st = Calc.status(p, s, siklusFull, today);
+        all.push({ p, s, terbit, st });
       });
     });
-    const pStart = DT.parse(UIState.penagihanStart), pEnd = DT.parse(UIState.penagihanEnd);
     let list = all;
-    if (pStart) list = list.filter(x => x.s.tglJT >= pStart);
-    if (pEnd) list = list.filter(x => x.s.tglJT <= pEnd);
-    if (UIState.penagihanFilter === 'aktif') list = list.filter(({ p, s }) => Calc.status(p, s, Calc.buildSiklus(p), today).totalTagihan > 0);
-    else if (UIState.penagihanFilter === 'lunas') list = list.filter(({ p, s }) => Calc.status(p, s, Calc.buildSiklus(p), today).statusSiklus === 'Lunas');
+    if (UIState.penagihanFilter === 'aktif') list = list.filter(x => x.st.totalTagihan > 0);
+    else if (UIState.penagihanFilter === 'lunas') list = list.filter(x => x.st.statusSiklus === 'Lunas');
     const q = (UIState.penagihanSearch || '').trim().toLowerCase();
     if (q) list = list.filter(({ p }) => {
       const ns = Calc.getNasabah(p.idNasabah);
@@ -1372,45 +1434,79 @@ const UI = {
     return list;
   },
 
+  getPenagihanGroups(today) {
+    const list = this.getPenagihanList(today);
+    const pStart = DT.parse(UIState.penagihanStart);
+    const pEnd = DT.parse(UIState.penagihanEnd);
+    const groups = new Map();
+    for (const { p, s, st } of list) {
+      if (!groups.has(p.no)) {
+        groups.set(p.no, {
+          p, ns: Calc.getNasabah(p.idNasabah),
+          periodStart: pStart, periodEnd: pEnd,
+          siklus: [], totalBunga: 0, totalDenda: 0, totalTagihan: 0
+        });
+      }
+      const g = groups.get(p.no);
+      g.siklus.push({ s, st });
+      g.totalBunga += st.bungaTerutang;
+      g.totalDenda += st.dendaAktif;
+      g.totalTagihan += st.totalTagihan;
+    }
+    return Array.from(groups.values()).sort((a, b) => b.totalTagihan - a.totalTagihan);
+  },
+
   penagihanResults(today) {
     const list = this.getPenagihanList(today);
-    const info = Pager.slice('penagihan', list);
+    const columns = [
+      { label: 'Pinjaman', value: r => r.p.no + ' · Bulan ke-' + r.s.siklus, primary: true, sortValue: r => r.p.no + ':' + String(r.s.siklus).padStart(3,'0') },
+      { label: 'Nasabah', value: r => { const ns = Calc.getNasabah(r.p.idNasabah); return ns ? ns.nama : '-'; }, primary: true },
+      { label: 'Total', value: r => r.st.isFuture ? '-' : Fmt.rp(r.st.totalTagihan), primary: true, class: 'num tagihan-col', sortValue: r => r.st.totalTagihan },
+      { label: 'Status', value: r => `<span class="badge ${Calc.statusBadge(r.st.statusSiklus)}">${r.st.statusSiklus}</span>`, html: true, primary: true, sortValue: r => r.st.statusSiklus },
+      { label: 'No Kartu', value: r => 'KP-' + Fmt.date(r.s.tglJT).replace(/\//g, '') + '-' + r.s.siklus },
+      { label: 'Tgl Terbit', value: r => Fmt.date(r.terbit), sortValue: r => r.terbit.getTime() },
+      { label: 'Tgl Tagihan', value: r => Fmt.date(r.s.tglJT), sortValue: r => r.s.tglJT.getTime() },
+      { label: 'Bunga/Bulan', value: r => Fmt.rp(r.s.bungaSiklus), class: 'num', sortValue: r => r.s.bungaSiklus },
+      { label: 'Bunga Tertunggak', value: r => r.st.isFuture ? '-' : Fmt.rp(r.st.bungaTerutang), class: 'num', sortValue: r => r.st.bungaTerutang },
+      { label: 'Denda Tertunggak', value: r => (!r.st.isFuture && r.st.dendaAktif > 0) ? Fmt.rp(r.st.dendaAktif) : '-', class: 'num', sortValue: r => r.st.dendaAktif }
+    ];
+    const sorted = sortRows(list, columns, UIState.sorts.penagihan);
+    const info = Pager.slice('penagihan', sorted);
     const pStart = DT.parse(UIState.penagihanStart), pEnd = DT.parse(UIState.penagihanEnd);
-    const rowsWithSt = info.rows.map(({ p, s, terbit }) => ({ p, s, terbit, st: Calc.status(p, s, Calc.buildSiklus(p), today) }));
     const infoPeriode = `<div class="info-box auto" style="margin-bottom:8px">
       📅 <b>Periode:</b> ${Fmt.date(pStart)} s/d ${Fmt.date(pEnd)} · Filter: <b>${UIState.penagihanFilter}</b>
       ${UIState.penagihanSearch ? `· Cari: "<b>${Fmt.escape(UIState.penagihanSearch)}</b>"` : ''}
-      · <b>${list.length}</b> kartu</div>`;
+      · <b>${list.length}</b> tagihan</div>`;
     return `${infoPeriode}${renderResponsiveTable({
-      rows: rowsWithSt, rowKey: r => `penagihan:${r.p.no}:${r.s.siklus}`,
-      columns: [
-        { label: 'Pinjaman', value: r => r.p.no + ' · Bulan ke-' + r.s.siklus, primary: true },
-        { label: 'Nasabah', value: r => { const ns = Calc.getNasabah(r.p.idNasabah); return ns ? ns.nama : '-'; }, primary: true },
-        { label: 'Total', value: r => r.st.isFuture ? '-' : Fmt.rp(r.st.totalTagihan), primary: true, class: 'num tagihan-col' },
-        { label: 'Status', value: r => `<span class="badge ${Calc.statusBadge(r.st.statusSiklus)}">${r.st.statusSiklus}</span>`, html: true, primary: true },
-        { label: 'No Kartu', value: r => 'KP-' + Fmt.date(r.s.tglJT).replace(/\//g, '') + '-' + r.s.siklus },
-        { label: 'Tgl Terbit', value: r => Fmt.date(r.terbit) },
-        { label: 'Tgl Tagihan', value: r => Fmt.date(r.s.tglJT) },
-        { label: 'Bunga/Bulan', value: r => Fmt.rp(r.s.bungaSiklus), class: 'num' },
-        { label: 'Bunga Tertunggak', value: r => r.st.isFuture ? '-' : Fmt.rp(r.st.bungaTerutang), class: 'num' },
-        { label: 'Denda Tertunggak', value: r => (!r.st.isFuture && r.st.dendaAktif > 0) ? Fmt.rp(r.st.dendaAktif) : '-', class: 'num' }
-      ],
-      actions: [{ icon: '🖨️', label: 'Cetak', action: 'cetak-kartu', data: r => ({ no: r.p.no, siklus: r.s.siklus }), conditional: r => !r.st.isFuture && r.st.statusSiklus !== 'Lunas' && r.st.statusSiklus !== 'Aktif' }],
+      tableKey: 'penagihan', rows: info.rows, rowKey: r => `penagihan:${r.p.no}:${r.s.siklus}`,
+      columns,
+      actions: [{ icon: '🖨️', label: 'Cetak Kartu', action: 'cetak-kartu-nasabah', data: r => ({ no: r.p.no }), conditional: r => !r.st.isFuture && r.st.statusSiklus !== 'Lunas' && r.st.statusSiklus !== 'Aktif' }],
       pagination: { key: 'penagihan', info },
       rowClass: r => (r.st.statusSiklus === 'Belum' || r.st.statusSiklus === 'Sebagian' || r.st.statusSiklus === 'Telat') ? 'current-row' : ''
     })}`;
   },
 
   tunggakan(today) {
+    const columns = [
+      { label: 'No PJ', value: r => r.p.no, primary: true },
+      { label: 'Nasabah', value: r => Calc.getNasabah(r.p.idNasabah)?.nama || '-', primary: true },
+      { label: 'Total', value: r => Fmt.rp(r.sum.totalTagihan), primary: true, class: 'num tagihan-col', sortValue: r => r.sum.totalTagihan },
+      { label: 'Bulan Telat', value: r => r.sum.bulanTelat + ' bulan', primary: true, class: 'num', sortValue: r => r.sum.bulanTelat },
+      { label: 'Plafon', value: r => Fmt.rp(r.p.plafon), class: 'num', sortValue: r => r.p.plafon },
+      { label: 'Sisa Pokok', value: r => Fmt.rp(r.sum.sisaPokok), class: 'num', sortValue: r => r.sum.sisaPokok },
+      { label: 'Bunga Tertunggak', value: r => Fmt.rp(r.sum.totalBungaTerutang), class: 'num', sortValue: r => r.sum.totalBungaTerutang },
+      { label: 'Denda Tertunggak', value: r => Fmt.rp(r.sum.totalDendaAktif), class: 'num', sortValue: r => r.sum.totalDendaAktif },
+      { label: 'Denda/Bulan', value: r => Fmt.rp(r.p.denda) + '/bulan', sortValue: r => r.p.denda }
+    ];
     const list = [];
     Store.data.pinjaman.filter(p => p.status === 'Disetujui').forEach(p => {
       const sum = Calc.summary(p, today);
       if (sum.totalTagihan > 0) list.push({ p, sum });
     });
-    list.sort((a, b) => b.sum.totalTagihan - a.sum.totalTagihan);
+    const sorted = sortRows(list, columns, UIState.sorts.tunggakan);
+    const info = Pager.slice('tunggakan', sorted);
     let totB = 0, totD = 0;
     list.forEach(({ sum }) => { totB += sum.totalBungaTerutang; totD += sum.totalDendaAktif; });
-    const info = Pager.slice('tunggakan', list);
     return `<div class="card"><h2>⚠️ Tunggakan per Pinjaman</h2>
       <div class="stat-grid mb-2">
         <div class="stat warn2"><div class="label">Total Bunga Tertunggak</div><div class="value">${Fmt.rp(totB)}</div></div>
@@ -1419,26 +1515,14 @@ const UI = {
         <div class="stat warn"><div class="label">Jumlah Pinjaman</div><div class="value">${list.length}</div></div>
       </div>
       ${renderResponsiveTable({
-        rows: info.rows, rowKey: r => 'tunggakan:' + r.p.no,
-        columns: [
-          { label: 'No PJ', value: r => r.p.no, primary: true },
-          { label: 'Nasabah', value: r => Calc.getNasabah(r.p.idNasabah)?.nama || '-', primary: true },
-          { label: 'Total', value: r => Fmt.rp(r.sum.totalTagihan), primary: true, class: 'num tagihan-col' },
-          { label: 'Bulan Telat', value: r => r.sum.bulanTelat + ' bulan', primary: true, class: 'num' },
-          { label: 'Plafon', value: r => Fmt.rp(r.p.plafon), class: 'num' },
-          { label: 'Sisa Pokok', value: r => Fmt.rp(r.sum.sisaPokok), class: 'num' },
-          { label: 'Bunga Tertunggak', value: r => Fmt.rp(r.sum.totalBungaTerutang), class: 'num' },
-          { label: 'Denda Tertunggak', value: r => Fmt.rp(r.sum.totalDendaAktif), class: 'num' },
-          { label: 'Denda/Bulan', value: r => Fmt.rp(r.p.denda) + '/bulan' }
-        ],
-        actions: [], pagination: { key: 'tunggakan', info }
+        tableKey: 'tunggakan', rows: info.rows, rowKey: r => 'tunggakan:' + r.p.no,
+        columns, actions: [], pagination: { key: 'tunggakan', info }
       })}
     </div>`;
   },
 
   rekap() {
-    const today = DT.today();
-    const year = today.getFullYear();
+    const today = DT.today(); const year = today.getFullYear();
     if (!UIState.rekapStart) UIState.rekapStart = `${year}-01-01`;
     if (!UIState.rekapEnd) UIState.rekapEnd = `${year}-12-31`;
     const start = DT.parse(UIState.rekapStart), end = DT.parse(UIState.rekapEnd);
@@ -1448,7 +1532,18 @@ const UI = {
       filtered.forEach(p => { totP += +p.pokok || 0; totB += +p.bunga || 0; totD += +p.denda || 0; });
       periodeInfo = `${Fmt.date(start)} s/d ${Fmt.date(end)}`;
     }
-    const info = Pager.slice('rekap', filtered);
+    const columns = [
+      { label: 'Tgl', value: r => Fmt.date(r.tgl), primary: true, sortValue: r => DT.parse(r.tgl)?.getTime() || 0 },
+      { label: 'No PJ', value: r => r.noPj, primary: true },
+      { label: 'Total', value: r => Fmt.rp((+r.pokok||0) + (+r.bunga||0) + (+r.denda||0)), primary: true, class: 'num tagihan-col', sortValue: r => (+r.pokok||0) + (+r.bunga||0) + (+r.denda||0) },
+      { label: 'Petugas', value: r => r.petugas, primary: true },
+      { label: 'Nasabah', value: r => Calc.getNasabah(Calc.getPinjaman(r.noPj)?.idNasabah)?.nama || '-' },
+      { label: 'Pokok', value: r => r.pokok > 0 ? Fmt.rp(r.pokok) : '-', class: 'num', sortValue: r => +r.pokok || 0 },
+      { label: 'Bunga', value: r => r.bunga > 0 ? Fmt.rp(r.bunga) : '-', class: 'num', sortValue: r => +r.bunga || 0 },
+      { label: 'Denda', value: r => r.denda > 0 ? Fmt.rp(r.denda) : '-', class: 'num', sortValue: r => +r.denda || 0 }
+    ];
+    const sorted = sortRows(filtered, columns, UIState.sorts.rekap);
+    const info = Pager.slice('rekap', sorted);
     return `<div class="card"><h2>📈 Rekap Periode</h2>
       <div class="form-row no-print">
         <div><label>Tgl Mulai</label><input id="rk_start" type="date" value="${UIState.rekapStart}" data-change="set-rekap"></div>
@@ -1459,18 +1554,8 @@ const UI = {
         📊 ${filtered.length} transaksi · Pokok: <b>${Fmt.rp(totP)}</b> · Bunga: <b>${Fmt.rp(totB)}</b> · Denda: <b>${Fmt.rp(totD)}</b><br>
         💰 <b>Total Penerimaan: ${Fmt.rp(totP + totB + totD)}</b></div>
       ${renderResponsiveTable({
-        rows: info.rows, rowKey: r => 'rekap:' + r.id,
-        columns: [
-          { label: 'Tgl', value: r => Fmt.date(r.tgl), primary: true },
-          { label: 'No PJ', value: r => r.noPj, primary: true },
-          { label: 'Total', value: r => Fmt.rp((+r.pokok||0) + (+r.bunga||0) + (+r.denda||0)), primary: true, class: 'num tagihan-col' },
-          { label: 'Petugas', value: r => r.petugas, primary: true },
-          { label: 'Nasabah', value: r => Calc.getNasabah(Calc.getPinjaman(r.noPj)?.idNasabah)?.nama || '-' },
-          { label: 'Pokok', value: r => r.pokok > 0 ? Fmt.rp(r.pokok) : '-', class: 'num' },
-          { label: 'Bunga', value: r => r.bunga > 0 ? Fmt.rp(r.bunga) : '-', class: 'num' },
-          { label: 'Denda', value: r => r.denda > 0 ? Fmt.rp(r.denda) : '-', class: 'num' }
-        ],
-        actions: [], pagination: { key: 'rekap', info }
+        tableKey: 'rekap', rows: info.rows, rowKey: r => 'rekap:' + r.id,
+        columns, actions: [], pagination: { key: 'rekap', info }
       })}
     </div>`;
   },
@@ -1541,6 +1626,16 @@ const UI = {
   },
 
   lapPetugasSummary(today) {
+    const columns = [
+      { label: 'Kode', value: r => r.pt.kode, primary: true },
+      { label: 'Nama', value: r => r.pt.nama, primary: true },
+      { label: 'Status', value: r => `<span class="badge ${r.pt.aktif === false ? 'b-future' : 'b-lunas'}">${r.pt.aktif === false ? 'Nonaktif' : 'Aktif'}</span>`, html: true, primary: true, sortValue: r => r.pt.aktif === false ? 0 : 1 },
+      { label: 'Kas Diterima', value: r => Fmt.rp(r.totalKasDiterima), class: 'num tagihan-col', primary: true, sortValue: r => r.totalKasDiterima },
+      { label: 'Nasabah Didaftar', value: r => String(r.nasabahDidaftar), class: 'num', sortValue: r => r.nasabahDidaftar },
+      { label: 'Pinjaman Dicairkan', value: r => String(r.jmlDicairkan), class: 'num', sortValue: r => r.jmlDicairkan },
+      { label: 'Dana Dicairkan', value: r => Fmt.rp(r.totalDanaDicairkan), class: 'num pokok-col', sortValue: r => r.totalDanaDicairkan },
+      { label: 'Tunggakan (PJ)', value: r => Fmt.rp(r.tunggakan), class: 'num', sortValue: r => r.tunggakan }
+    ];
     const rows = Store.data.petugas.map(pt => {
       const nasabahDidaftar = Store.data.nasabah.filter(n => n.petugasDaftar === pt.kode).length;
       const pinjamanDicairkan = Store.data.pinjaman.filter(p => p.petugasPencairan === pt.kode);
@@ -1551,6 +1646,7 @@ const UI = {
       const tunggakan = pinjamanPJ.reduce((s, p) => { const sum = Calc.summary(p, today); return s + sum.totalTagihan; }, 0);
       return { pt, nasabahDidaftar, jmlDicairkan: pinjamanDicairkan.length, totalDanaDicairkan, jmlBayarDiterima: pembayaranDiterima.length, totalKasDiterima, tunggakan };
     });
+    const sorted = sortRows(rows, columns, UIState.sorts.lapPetugasSummary);
     const totalPetugasAktif = Store.data.petugas.filter(p => p.aktif !== false).length;
     const totalNasabah = Store.data.nasabah.length;
     const totalDana = rows.reduce((s, r) => s + r.totalDanaDicairkan, 0);
@@ -1563,18 +1659,8 @@ const UI = {
     </div>
     <div class="mb-2 no-print"><button class="btn" data-action="print-current">🖨️ Cetak</button></div>
     ${renderResponsiveTable({
-      rows, rowKey: r => 'lap-petugas:' + r.pt.kode,
-      columns: [
-        { label: 'Kode', value: r => r.pt.kode, primary: true },
-        { label: 'Nama', value: r => r.pt.nama, primary: true },
-        { label: 'Status', value: r => `<span class="badge ${r.pt.aktif === false ? 'b-future' : 'b-lunas'}">${r.pt.aktif === false ? 'Nonaktif' : 'Aktif'}</span>`, html: true, primary: true },
-        { label: 'Kas Diterima', value: r => Fmt.rp(r.totalKasDiterima), class: 'num tagihan-col', primary: true },
-        { label: 'Nasabah Didaftar', value: r => String(r.nasabahDidaftar), class: 'num' },
-        { label: 'Pinjaman Dicairkan', value: r => String(r.jmlDicairkan), class: 'num' },
-        { label: 'Dana Dicairkan', value: r => Fmt.rp(r.totalDanaDicairkan), class: 'num pokok-col' },
-        { label: 'Tunggakan (PJ)', value: r => Fmt.rp(r.tunggakan), class: 'num' }
-      ],
-      actions: [], pagination: null
+      tableKey: 'lapPetugasSummary', rows: sorted, rowKey: r => 'lap-petugas:' + r.pt.kode,
+      columns, actions: [], pagination: null
     })}`;
   },
 
@@ -1589,45 +1675,43 @@ const UI = {
     const pembayaranDiterima = Store.data.pembayaran.filter(pp => pp.petugas === pt.kode);
     const totalDana = pinjamanDicairkan.reduce((s, p) => s + p.plafon, 0);
     const totalKas = pembayaranDiterima.reduce((s, pp) => s + (+pp.pokok||0) + (+pp.bunga||0) + (+pp.denda||0), 0);
+
+    const colsA = [
+      { label: 'ID', value: r => r.id, primary: true },
+      { label: 'Nama', value: r => r.nama, primary: true },
+      { label: 'Jml Pinjaman', value: r => String(Store.data.pinjaman.filter(p => p.idNasabah === r.id).length), class: 'num', primary: true, sortValue: r => Store.data.pinjaman.filter(p => p.idNasabah === r.id).length },
+      { label: 'Tgl Daftar', value: r => Fmt.date(r.tglDaftar), sortValue: r => DT.parse(r.tglDaftar)?.getTime() || 0 },
+      { label: 'Kelompok', value: r => r.kelompok || '-' }
+    ];
+    const sortedA = sortRows(nasabahDidaftar, colsA, UIState.sorts.lapPetDetailA);
     const secA = `<h3>👥 A. Nasabah Didaftarkan (${nasabahDidaftar.length})</h3>
-      ${renderResponsiveTable({
-        rows: nasabahDidaftar, rowKey: r => `lap-pet:nasabah:${r.id}`,
-        columns: [
-          { label: 'ID', value: r => r.id, primary: true },
-          { label: 'Nama', value: r => r.nama, primary: true },
-          { label: 'Jml Pinjaman', value: r => String(Store.data.pinjaman.filter(p => p.idNasabah === r.id).length), class: 'num', primary: true },
-          { label: 'Tgl Daftar', value: r => Fmt.date(r.tglDaftar) },
-          { label: 'Kelompok', value: r => r.kelompok || '-' }
-        ],
-        actions: [], pagination: null
-      })}`;
+      ${renderResponsiveTable({ tableKey: 'lapPetDetailA', rows: sortedA, rowKey: r => `lap-pet:nasabah:${r.id}`, columns: colsA, actions: [], pagination: null })}`;
+
+    const colsB = [
+      { label: 'No PJ', value: r => r.no, primary: true },
+      { label: 'Nasabah', value: r => Calc.getNasabah(r.idNasabah)?.nama || '-', primary: true },
+      { label: 'Nominal', value: r => Fmt.rp(r.plafon), class: 'num pokok-col', primary: true, sortValue: r => r.plafon },
+      { label: 'Tgl Cair', value: r => Fmt.date(r.tglPencairan), sortValue: r => DT.parse(r.tglPencairan)?.getTime() || 0 },
+      { label: 'PJ', value: r => r.petugasPJ || '-' }
+    ];
+    const sortedB = sortRows(pinjamanDicairkan, colsB, UIState.sorts.lapPetDetailB);
     const secB = `<h3>💸 B. Pinjaman Dicairkan (${pinjamanDicairkan.length}) — Total: ${Fmt.rp(totalDana)}</h3>
-      ${renderResponsiveTable({
-        rows: pinjamanDicairkan, rowKey: r => `lap-pet:pinj:${r.no}`,
-        columns: [
-          { label: 'No PJ', value: r => r.no, primary: true },
-          { label: 'Nasabah', value: r => Calc.getNasabah(r.idNasabah)?.nama || '-', primary: true },
-          { label: 'Nominal', value: r => Fmt.rp(r.plafon), class: 'num pokok-col', primary: true },
-          { label: 'Tgl Cair', value: r => Fmt.date(r.tglPencairan) },
-          { label: 'PJ', value: r => r.petugasPJ || '-' }
-        ],
-        actions: [], pagination: null
-      })}`;
+      ${renderResponsiveTable({ tableKey: 'lapPetDetailB', rows: sortedB, rowKey: r => `lap-pet:pinj:${r.no}`, columns: colsB, actions: [], pagination: null })}`;
+
+    const colsC = [
+      { label: 'Tgl', value: r => Fmt.date(r.tgl), primary: true, sortValue: r => DT.parse(r.tgl)?.getTime() || 0 },
+      { label: 'No PJ', value: r => r.noPj, primary: true },
+      { label: 'Total', value: r => Fmt.rp((+r.pokok||0) + (+r.bunga||0) + (+r.denda||0)), class: 'num tagihan-col', primary: true, sortValue: r => (+r.pokok||0) + (+r.bunga||0) + (+r.denda||0) },
+      { label: 'Nasabah', value: r => { const pj = Calc.getPinjaman(r.noPj); return pj ? Calc.getNasabah(pj.idNasabah)?.nama || '-' : '-'; } },
+      { label: 'Pokok', value: r => r.pokok > 0 ? Fmt.rp(r.pokok) : '-', class: 'num', sortValue: r => +r.pokok || 0 },
+      { label: 'Bunga', value: r => r.bunga > 0 ? Fmt.rp(r.bunga) : '-', class: 'num', sortValue: r => +r.bunga || 0 },
+      { label: 'Denda', value: r => r.denda > 0 ? Fmt.rp(r.denda) : '-', class: 'num', sortValue: r => +r.denda || 0 },
+      { label: 'PJ', value: r => Calc.getPinjaman(r.noPj)?.petugasPJ || '-' }
+    ];
+    const sortedC = sortRows(pembayaranDiterima, colsC, UIState.sorts.lapPetDetailC);
     const secC = `<h3>💰 C. Pembayaran Diterima (${pembayaranDiterima.length}) — Total: ${Fmt.rp(totalKas)}</h3>
-      ${renderResponsiveTable({
-        rows: pembayaranDiterima, rowKey: r => `lap-pet:bayar:${r.id}`,
-        columns: [
-          { label: 'Tgl', value: r => Fmt.date(r.tgl), primary: true },
-          { label: 'No PJ', value: r => r.noPj, primary: true },
-          { label: 'Total', value: r => Fmt.rp((+r.pokok||0) + (+r.bunga||0) + (+r.denda||0)), class: 'num tagihan-col', primary: true },
-          { label: 'Nasabah', value: r => { const pj = Calc.getPinjaman(r.noPj); return pj ? Calc.getNasabah(pj.idNasabah)?.nama || '-' : '-'; } },
-          { label: 'Pokok', value: r => r.pokok > 0 ? Fmt.rp(r.pokok) : '-', class: 'num' },
-          { label: 'Bunga', value: r => r.bunga > 0 ? Fmt.rp(r.bunga) : '-', class: 'num' },
-          { label: 'Denda', value: r => r.denda > 0 ? Fmt.rp(r.denda) : '-', class: 'num' },
-          { label: 'PJ', value: r => Calc.getPinjaman(r.noPj)?.petugasPJ || '-' }
-        ],
-        actions: [], pagination: null
-      })}`;
+      ${renderResponsiveTable({ tableKey: 'lapPetDetailC', rows: sortedC, rowKey: r => `lap-pet:bayar:${r.id}`, columns: colsC, actions: [], pagination: null })}`;
+
     return `<div class="form-row no-print">
       <div><label>Pilih Petugas</label><select data-change="set-lapPetugasKode">${optsPt}</select></div>
       <div><label>&nbsp;</label><button class="btn" data-action="print-current">🖨️ Cetak</button></div>
@@ -1722,109 +1806,163 @@ const UI = {
 
 /* ============ PRINT ============ */
 const Print = {
-  kartu(noPj, siklusNo) {
-    const p = Calc.getPinjaman(noPj); if (!p) return;
+  _openBlobTab(html) {
+    try {
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const w = window.open(url, '_blank');
+      if (!w) {
+        alert('Popup diblokir. Izinkan popup untuk mencetak.');
+        URL.revokeObjectURL(url);
+        return;
+      }
+      setTimeout(() => { try { w.print(); } catch(e) {} }, 600);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch(e) {} }, 60000);
+    } catch (e) {
+      console.error('openBlobTab:', e);
+      alert('Gagal membuka jendela cetak: ' + e.message);
+    }
+  },
+
+  _kartuCSS(isSingle) {
+    const base = `
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; font-family: Arial, 'Segoe UI', sans-serif; }
+      .kartu { border: 1.5px dashed #1e4d8f; border-radius: 2mm; padding: 3mm; display: flex; flex-direction: column; overflow: hidden; font-size: calc(8pt * var(--scale, 1)); }
+      .kh { text-align: center; margin-bottom: 2mm; }
+      .kh-title { font-size: calc(10pt * var(--scale, 1)); font-weight: 700; color: #1e4d8f; letter-spacing: 0.5px; }
+      .kh-sub { font-size: calc(7pt * var(--scale, 1)); color: #666; margin-top: 1mm; }
+      .kh-period { font-size: calc(8pt * var(--scale, 1)); color: #333; margin-top: 1mm; }
+      .kident { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 1mm 2mm; font-size: calc(7pt * var(--scale, 1)); border-top: 1px dotted #ccc; padding-top: 2mm; margin-bottom: 2mm; }
+      .kident > div { display: flex; gap: 4px; }
+      .kident span { color: #666; white-space: nowrap; }
+      .kident b { color: #333; }
+      .kident .span2 { grid-column: 1 / -1; }
+      .ktbl { width: 100%; border-collapse: collapse; font-size: calc(7.5pt * var(--scale, 1)); margin-bottom: 1mm; }
+      .ktbl th { background: #e7f3ff; padding: calc(1.5mm * var(--scale, 1)); border: 1px solid #1e4d8f; font-size: calc(6.5pt * var(--scale, 1)); text-transform: uppercase; text-align: center; }
+      .ktbl td { padding: calc(1.5mm * var(--scale, 1)); border: 1px solid #ccc; }
+      .ktbl td.num { text-align: right; font-variant-numeric: tabular-nums; }
+      .ktbl tfoot td { background: #fff3cd; font-weight: 700; }
+      .kpelunasan { background: #e8f5e9; padding: 2mm; border-left: 3px solid #28a745; border-radius: 1mm; margin-bottom: 1.5mm; }
+      .kpelunasan-label { font-size: calc(7pt * var(--scale, 1)); color: #155724; font-weight: 700; }
+      .kpelunasan-value { font-size: calc(10pt * var(--scale, 1)); font-weight: 700; color: #1e4d8f; }
+      .kttd { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2mm; font-size: calc(7pt * var(--scale, 1)); text-align: center; border-top: 1px dotted #ccc; padding-top: 2mm; margin-top: auto; }
+      .kttd-line { border-bottom: 1px solid #333; margin-top: calc(6mm * var(--scale, 1)); }
+      .no-print { position: fixed; top: 10px; right: 10px; z-index: 9999; display: flex; gap: 8px; }
+      .no-print button { padding: 8px 16px; font-size: 13px; cursor: pointer; background: #1e4d8f; color: #fff; border: none; border-radius: 6px; font-weight: 600; }
+      .no-print button.close { background: #6c757d; }
+      @media print { .no-print { display: none !important; } }
+    `;
+    if (isSingle) {
+      return base + `
+        @page { size: A4 portrait; margin: 20mm; }
+        body { display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        @media print { body { min-height: 257mm; height: 257mm; } }
+        .kartu { width: 165mm; }
+      `;
+    }
+    return base + `
+      @page { size: A4 landscape; margin: 5mm; }
+      .page { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 3mm; height: 200mm; page-break-after: always; }
+      .page:last-child { page-break-after: auto; }
+      .kartu { min-height: 0; }
+    `;
+  },
+
+  _kartuHTML(g, isSingle) {
+    const scale = isSingle ? 1.25 : 1;
+    const p = g.p, ns = g.ns;
+    const periodLabel = formatPeriodLabel(g.periodStart, g.periodEnd);
+    const periodCode = formatPeriodCode(g.periodStart, g.periodEnd);
+    const sisaNow = Calc.sisaPokokNow(p);
+    const pelunasan = sisaNow + g.totalTagihan;
+    const dendaPaidInfo = Calc.totalDendaPaid(p.no) > 0
+      ? `<div style="font-size:${6.5*scale}pt;color:#856404;font-style:italic;text-align:center">(Denda sudah ada pembayaran: Rp ${Fmt.num(Calc.totalDendaPaid(p.no))})</div>`
+      : '';
+    const siklusRows = g.siklus.map(({ s, st }) => `
+      <tr>
+        <td style="text-align:center">${Fmt.date(s.tglJT)}</td>
+        <td class="num">${st.bungaTerutang > 0 ? Fmt.rp(st.bungaTerutang) : '-'}</td>
+        <td class="num">${st.dendaAktif > 0 ? Fmt.rp(st.dendaAktif) : '-'}</td>
+        <td class="num"><b>${Fmt.rp(st.totalTagihan)}</b></td>
+      </tr>
+    `).join('');
+    return `
+      <div class="kartu" style="--scale:${scale}">
+        <div class="kh">
+          <div class="kh-title">KARTU PENAGIHAN</div>
+          <div class="kh-sub">${Fmt.escape(Store.data.setting.nama || 'BUMDes')}</div>
+          <div class="kh-period">Periode: <b>${Fmt.escape(periodLabel)}</b></div>
+        </div>
+        <div class="kident">
+          <div><span>No Kartu:</span><b>KP-${Fmt.escape(p.no)}-${Fmt.escape(periodCode)}</b></div>
+          <div><span>Tgl Cetak:</span><b>${Fmt.date(DT.today())}</b></div>
+          <div><span>Nama:</span><b>${Fmt.escape(ns?.nama || '-')}</b></div>
+          <div><span>Pinjaman:</span><b>${Fmt.escape(p.no)}</b></div>
+          <div class="span2"><span>Alamat:</span><b>${Fmt.escape(ns?.alamat || '-')}</b></div>
+          <div><span>Plafon:</span><b>${Fmt.rp(p.plafon)}</b></div>
+          <div><span>Sisa Pokok:</span><b style="color:#dc3545">${Fmt.rp(sisaNow)}</b></div>
+          <div><span>Tenor:</span><b>${p.tenor} bln</b></div>
+          <div><span>Bunga:</span><b>${Fmt.dec(p.bunga)}%/bln</b></div>
+        </div>
+        <table class="ktbl">
+          <thead><tr><th>Tgl JT</th><th>Bunga</th><th>Denda</th><th>Total</th></tr></thead>
+          <tbody>${siklusRows}</tbody>
+          <tfoot><tr><td colspan="3" style="text-align:right">TOTAL TAGIHAN</td><td class="num">${Fmt.rp(g.totalTagihan)}</td></tr></tfoot>
+        </table>
+        ${dendaPaidInfo}
+        <div class="kpelunasan">
+          <div class="kpelunasan-label">💰 PELUNASAN (Sisa Pokok + Tagihan)</div>
+          <div class="kpelunasan-value">${Fmt.rp(pelunasan)}</div>
+          <div style="font-size:${6*scale}pt;color:#856404;font-style:italic">Bayar nominal ini → pinjaman LUNAS</div>
+        </div>
+        <div class="kttd">
+          <div><div>Petugas</div><div class="kttd-line"></div></div>
+          <div><div>Tgl Kunjungan</div><div class="kttd-line"></div></div>
+          <div><div>TTD Nasabah</div><div class="kttd-line"></div></div>
+        </div>
+      </div>
+    `;
+  },
+
+  kartuMassal() {
     const today = DT.today();
-    const perBulan = Calc.statusPerBulan(p, today);
-    const b = perBulan.find(x => x.siklus === siklusNo); if (!b) return;
-    const sum = Calc.summary(p, today);
-    if (b.status === 'Lunas' || b.status === 'Belum JT' || (b.bungaTerutang === 0 && b.dendaAktif === 0)) {
-      if (b.status === 'Lunas') alert(`✅ Bulan ke-${siklusNo} sudah LUNAS.`);
-      else if (b.status === 'Belum JT') alert(`⏳ Bulan ke-${siklusNo} belum jatuh tempo.`);
-      else alert('Tidak ada tagihan.');
+    const groups = UI.getPenagihanGroups(today);
+    if (groups.length === 0) { alert('Tidak ada tagihan di periode ini.'); return; }
+    const PAGE_SIZE = 4;
+    const pages = [];
+    for (let i = 0; i < groups.length; i += PAGE_SIZE) pages.push(groups.slice(i, i + PAGE_SIZE));
+    const pagesHtml = pages.map(pageGroups => `<div class="page">${pageGroups.map(g => this._kartuHTML(g, false)).join('')}</div>`).join('');
+    const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Kartu Penagihan Massal</title><style>${this._kartuCSS(false)}</style></head><body>
+      ${pagesHtml}
+      <div class="no-print">
+        <button onclick="window.print()">🖨️ Cetak</button>
+        <button class="close" onclick="window.close()">✕ Tutup</button>
+      </div>
+    </body></html>`;
+    this._openBlobTab(html);
+  },
+
+  kartuSatu(noPj) {
+    const today = DT.today();
+    const groups = UI.getPenagihanGroups(today);
+    const g = groups.find(x => x.p.no === noPj);
+    if (!g) {
+      alert('Pinjaman ' + noPj + ' tidak punya tagihan di periode ini.');
       return;
     }
-    const ns = Calc.getNasabah(p.idNasabah);
-    const sisaPokok = Calc.sisaPokokNow(p);
-    const terbit = new Date(new Date(b.tglJT).getTime() - 7 * 86400000);
-    const nextBunga = Math.round(sisaPokok * p.bunga / 100);
-    const totalPelunasan = sisaPokok + sum.totalTagihan;
-    const bungaBreakdown = perBulan.filter(x => x.bungaTerutang > 0).map(x => {
-      let note;
-      if (x.tglLunas) note = x.telatHari > 0 ? `Lunas ${Fmt.date(x.tglLunas)} (telat ${x.telatHari} hr)` : `Lunas ${Fmt.date(x.tglLunas)}`;
-      else note = x.status === 'Aktif' ? 'Grace period' : 'Belum';
-      return `<div class="row sub">├ Bulan ke-${x.siklus}: ${Fmt.rp(x.bungaTerutang)} <i>(${note})</i></div>`;
-    }).join('');
-    const dendaBermasalah = perBulan.filter(x => x.dendaAktif > 0);
-    const dendaBreakdown = dendaBermasalah.map(x => {
-      const note = x.status === 'Telat' ? `Telat ${x.telatHari} hr` : x.status === 'Sebagian' ? 'Sebagian' : 'Belum bayar';
-      return `<div class="row sub">├ Bulan ke-${x.siklus}: ${Fmt.rp(x.dendaAktif)} <i>(${note})</i></div>`;
-    }).join('');
-    const dendaPaidInfo = Calc.totalDendaPaid(p.no) > 0 ? `<div class="row sub" style="color:#856404">(Denda bruto ${dendaBermasalah.length} bln × ${Fmt.rp(p.denda)}, sudah dibayar ${Fmt.rp(Calc.totalDendaPaid(p.no))})</div>` : '';
-    const html = `<html><head><title>Kartu ${noPj}</title><style>
-      body{font-family:Arial,sans-serif;padding:20px;max-width:520px;margin:auto;}
-      .kartu{border:2px dashed #1e4d8f;border-radius:8px;padding:20px;}
-      h2{color:#1e4d8f;margin:0 0 4px;font-size:16px;text-align:center;}
-      .sub{text-align:center;font-size:11px;color:#666;margin-bottom:12px;}
-      .sec{border-top:1px solid #eee;padding-top:8px;margin-top:8px;}
-      .sec h4{margin:0 0 6px;font-size:11px;color:#666;text-transform:uppercase;}
-      .row{display:flex;justify-content:space-between;padding:3px 0;font-size:12px;border-bottom:1px dotted #ddd;}
-      .row b{flex:0 0 170px;} .row span{text-align:right;flex:1;}
-      .row.sub{font-size:10px;color:#888;border:none;padding:1px 0 1px 12px;display:block;text-align:left;}
-      .row.total{font-weight:bold;border-top:2px solid #1e4d8f;margin-top:6px;padding-top:6px;font-size:13px;background:#e8f5e9;}
-      .pokok-info{background:#f0f7ff;padding:8px;border-radius:4px;margin:8px 0;font-size:12px;}
-      .warn-box{background:#fff3cd;border:1px solid #ffc107;padding:10px;border-radius:4px;margin:10px 0;font-size:11px;color:#664d03;}
-      .manual{margin-top:14px;padding-top:12px;border-top:1px dashed #999;font-size:12px;}
-      .manual .line{border-bottom:1px solid #333;display:inline-block;min-width:180px;}
-      .manual p{margin:8px 0;}
-      .ttd{display:flex;justify-content:space-between;margin-top:24px;font-size:11px;text-align:center;}
-      .info-lunas{font-size:10px;color:#856404;font-style:italic;margin-top:4px;}
-      @media print{.no-print{display:none;}}
-    </style></head><body>
-    <div class="kartu">
-      <h2>KARTU PENAGIHAN</h2>
-      <div class="sub">${Fmt.escape(Store.data.setting.nama)}</div>
-      <div class="row"><b>No Kartu</b><span>KP-${Fmt.date(b.tglJT).replace(/\//g,'')}-${siklusNo}</span></div>
-      <div class="row"><b>Tgl Terbit</b><span>${Fmt.date(terbit)}</span></div>
-      <div class="row"><b>Tgl Tagihan</b><span>${Fmt.date(b.tglJT)}</span></div>
-      <div class="row"><b>Nama</b><span>${ns ? Fmt.escape(ns.nama) : '-'}</span></div>
-      <div class="row"><b>Alamat</b><span>${ns ? Fmt.escape(ns.alamat) : '-'}</span></div>
-      <div class="row"><b>Pinjaman</b><span>${noPj} / Bulan ke-${siklusNo}</span></div>
-      <div class="sec"><h4>Ringkasan Pinjaman</h4>
-        <div class="pokok-info">
-          <div class="row" style="border:none"><b>Total Pokok</b><span><b>${Fmt.rp(p.plafon)}</b></span></div>
-          <div class="row" style="border:none"><b>Sisa Pokok</b><span style="color:#dc3545"><b>${Fmt.rp(sisaPokok)}</b></span></div>
-        </div>
+    const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Kartu ${Fmt.escape(noPj)}</title><style>${this._kartuCSS(true)}</style></head><body>
+      ${this._kartuHTML(g, true)}
+      <div class="no-print">
+        <button onclick="window.print()">🖨️ Cetak</button>
+        <button class="close" onclick="window.close()">✕ Tutup</button>
       </div>
-      <div class="sec"><h4>Rincian Tagihan (grace: akhir bulan)</h4>
-        <div class="row"><b>Bunga Tertunggak</b><span><b>${Fmt.rp(sum.totalBungaTerutang)}</b></span></div>
-        ${bungaBreakdown}
-        <div class="row" style="margin-top:6px"><b>Denda Tertunggak</b><span style="color:#dc3545"><b>${Fmt.rp(sum.totalDendaAktif)}</b></span></div>
-        ${dendaBreakdown}
-        ${dendaPaidInfo}
-        <div class="row total"><b>TAGIHAN BULAN INI</b><span>${Fmt.rp(sum.totalTagihan)}</span></div>
-      </div>
-      <div class="sec" style="background:#fff8e1;padding:10px;border-radius:4px;margin-top:10px;border-top:none">
-        <div style="font-size:11px;font-weight:bold;color:#664d03;margin-bottom:6px">💰 PELUNASAN</div>
-        <div class="row" style="border:none;font-size:13px"><b>Sisa Pokok + Tagihan</b><span><b>${Fmt.rp(totalPelunasan)}</b></span></div>
-        <div class="info-lunas">Bayar nominal ini → pinjaman LUNAS</div>
-      </div>
-      <div class="warn-box"><b>⚠️ INFO KE NASABAH:</b><br>
-        Jika bulan ini tidak dibayar sampai <b>akhir bulan</b>, bulan depan (bulan ke-${siklusNo + 1}) akan timbul:
-        <br>• Bunga baru: <b>Rp ${Fmt.num(nextBunga)}</b> | Denda baru: <b>Rp ${Fmt.num(p.denda)}</b>
-      </div>
-      <div class="manual">
-        <p><b>Petugas</b> : <span class="line"></span></p>
-        <p><b>Tgl Kunjungan</b> : <span class="line"></span></p>
-        <p><b>Tanda Tangan</b> :</p>
-        <div class="ttd">
-          <div>Petugas<br><br><br>(________________)</div>
-          <div>Nasabah<br><br><br>(________________)</div>
-        </div>
-      </div>
-    </div>
-    <div class="no-print" style="text-align:center;margin-top:16px">
-      <button onclick="window.print()" style="padding:8px 20px;font-size:14px;cursor:pointer;background:#1e4d8f;color:#fff;border:none;border-radius:6px">🖨️ Cetak</button>
-      <button onclick="window.close()" style="padding:8px 20px;font-size:14px;cursor:pointer;background:#6c757d;color:#fff;border:none;border-radius:6px;margin-left:8px">Tutup</button>
-    </div>
     </body></html>`;
-    const w = window.open('', '_blank');
-    if (w) { w.document.write(html); w.document.close(); }
-    else alert('Popup diblokir. Izinkan popup untuk mencetak.');
+    this._openBlobTab(html);
   }
 };
 
-/* ============ MODAL FORMS (v24: uses pushSave/pushDelete) ============ */
+/* ============ MODAL FORMS ============ */
 function showModalFormPetugas(kode) {
   const isEdit = !!kode;
   const p = isEdit ? Store.data.petugas.find(x => x.kode === kode) : null;
@@ -1896,10 +2034,10 @@ function showModalFormPinjaman(no) {
   const body = `<div class="form-grid">
     ${fld('No Pinjaman', `<input id="m_pj_no" value="${Fmt.escape(p ? p.no : nextNo)}" readonly>`)}
     ${fld('Nasabah', `<select id="m_pj_nasabah"><option value="">-- Pilih --</option>${nsOpts}</select>`)}
-    ${fld('Plafon', `<input type="number" id="m_pj_plafon" value="${p ? p.plafon : 0}" min="0">`)}
+    ${fld('Plafon', `<input type="text" id="m_pj_plafon" inputmode="numeric" value="${p ? Fmt.num(p.plafon) : '0'}">`)}
     ${fld('Tenor (bulan)', `<input type="number" id="m_pj_tenor" value="${p ? p.tenor : 12}" min="1">`)}
     ${fld('Bunga (%/bulan)', `<input type="number" id="m_pj_bunga" value="${p ? p.bunga : 1.5}" step="0.01" min="0">`)}
-    ${fld('Denda (/bulan)', `<input type="number" id="m_pj_denda" value="${p ? p.denda : 10000}" min="0">`)}
+    ${fld('Denda (/bulan)', `<input type="text" id="m_pj_denda" inputmode="numeric" value="${p ? Fmt.num(p.denda) : '10.000'}">`)}
     ${fld('Tgl Pencairan', `<input type="date" id="m_pj_tglPencairan" value="${p ? p.tglPencairan : DT.todayISO()}">`)}
     ${fld('Status', `<select id="m_pj_status"><option value="Disetujui" ${(!p || p.status === 'Disetujui') ? 'selected' : ''}>Disetujui</option><option value="Lunas" ${(p && p.status === 'Lunas') ? 'selected' : ''}>Lunas</option></select>`)}
     ${fld('Petugas Pencairan', `<select id="m_pj_petugasPencairan"><option value="">-- Pilih --</option>${ptgOpts1}</select>`)}
@@ -1919,10 +2057,10 @@ function showModalFormPinjaman(no) {
       const data = {
         no: p ? p.no : IDGen.pinjaman(new Date(tglPencairan).getFullYear()),
         idNasabah,
-        plafon: +document.getElementById('m_pj_plafon').value || 0,
+        plafon: readCurrency('m_pj_plafon'),
         tenor: +document.getElementById('m_pj_tenor').value || 12,
         bunga: +document.getElementById('m_pj_bunga').value || 0,
-        denda: +document.getElementById('m_pj_denda').value || 0,
+        denda: readCurrency('m_pj_denda'),
         tglPencairan,
         status: document.getElementById('m_pj_status').value,
         petugasPencairan, petugasPJ
@@ -1932,27 +2070,88 @@ function showModalFormPinjaman(no) {
       return true;
     }
   });
+  setTimeout(() => {
+    setupCurrencyInput(document.getElementById('m_pj_plafon'));
+    setupCurrencyInput(document.getElementById('m_pj_denda'));
+  }, 50);
+}
+
+function updatePaymentInfo(noPj) {
+  const infoEl = document.getElementById('m_pb_info');
+  if (!infoEl) return;
+  if (!noPj) { infoEl.style.display = 'none'; return; }
+  const pj = Calc.getPinjaman(noPj);
+  if (!pj) { infoEl.style.display = 'none'; return; }
+  const ns = Calc.getNasabah(pj.idNasabah);
+  const sum = Calc.summary(pj, DT.today());
+  const sisaPokok = Calc.sisaPokokNow(pj);
+  const bungaBulanan = Math.round(sisaPokok * pj.bunga / 100);
+  const pelunasan = sisaPokok + sum.totalTagihan;
+  const warnColor = sum.totalTagihan > 0 ? '#dc3545' : '#28a745';
+
+  infoEl.style.display = 'block';
+  infoEl.innerHTML = `
+    <div style="background:#f0f8ff;border-left:4px solid #0d6efd;border-radius:6px;padding:12px;font-size:12px;margin-bottom:12px">
+      <div style="font-weight:700;color:#1e4d8f;margin-bottom:8px;font-size:13px">📋 INFO PINJAMAN</div>
+      <div class="info-row"><span>Nasabah</span><b>${Fmt.escape(ns?.nama || '-')} (${pj.idNasabah})</b></div>
+      <div class="info-row"><span>Kelompok</span><b>${Fmt.escape(ns?.kelompok || '-')}</b></div>
+      <hr style="border:none;border-top:1px dotted #ccc;margin:6px 0">
+      <div class="info-row"><span>Plafon</span><b>${Fmt.rp(pj.plafon)}</b></div>
+      <div class="info-row"><span>Tenor</span><b>${pj.tenor} bulan</b></div>
+      <div class="info-row"><span>Bunga</span><b>${Fmt.dec(pj.bunga)}%/bulan (${Fmt.rp(bungaBulanan)}/bulan)</b></div>
+      <div class="info-row"><span>Denda</span><b>${Fmt.rp(pj.denda)}/bulan</b></div>
+      <div class="info-row"><span>Tgl Cair</span><b>${Fmt.date(pj.tglPencairan)}</b></div>
+      <hr style="border:none;border-top:1px dotted #ccc;margin:6px 0">
+      <div class="info-row"><span>Sisa Pokok</span><b style="color:#dc3545">${Fmt.rp(sisaPokok)}</b></div>
+      <div class="info-row"><span>Bunga Outst.</span><b>${Fmt.rp(sum.totalBungaTerutang)} (${sum.bulanBermasalah} bln)</b></div>
+      <div class="info-row"><span>Denda Outst.</span><b>${Fmt.rp(sum.totalDendaAktif)}</b></div>
+      <div class="info-row" style="background:#fff3cd;padding:5px 8px;margin:4px -8px;border-radius:4px;font-weight:700">
+        <span>TAGIHAN</span><b>${Fmt.rp(sum.totalTagihan)}</b>
+      </div>
+      <hr style="border:none;border-top:1px dotted #ccc;margin:6px 0">
+      <div class="info-row"><span>💰 PELUNASAN</span><b style="color:${warnColor};font-size:14px">${Fmt.rp(pelunasan)}</b></div>
+    </div>
+  `;
+  const bungaEl = document.getElementById('m_pb_bunga');
+  const dendaEl = document.getElementById('m_pb_denda');
+  if (bungaEl && bungaEl.readOnly) bungaEl.value = Fmt.num(sum.totalBungaTerutang);
+  if (dendaEl && dendaEl.readOnly) dendaEl.value = Fmt.num(sum.totalDendaAktif);
 }
 
 function showModalFormPembayaran(id) {
   const isEdit = !!id;
   const pb = isEdit ? Store.data.pembayaran.find(x => x.id === id) : null;
-  const pjOpts = Store.data.pinjaman.filter(p => p.status === 'Disetujui' || (pb && p.no === pb.noPj))
-    .map(p => `<option value="${Fmt.escape(p.no)}" ${pb && pb.noPj === p.no ? 'selected' : ''}>${Fmt.escape(p.no)} - ${Fmt.escape(Calc.getNasabah(p.idNasabah)?.nama || '')}</option>`).join('');
+  const pjOpts = isEdit
+    ? `<option value="${Fmt.escape(pb.noPj)}" selected>${Fmt.escape(pb.noPj + ' - ' + (Calc.getNasabah(Calc.getPinjaman(pb.noPj)?.idNasabah)?.nama || '-'))}</option>`
+    : Store.data.pinjaman.filter(p => p.status === 'Disetujui')
+        .map(p => `<option value="${Fmt.escape(p.no)}">${Fmt.escape(p.no + ' - ' + (Calc.getNasabah(p.idNasabah)?.nama || '-'))}</option>`).join('');
   const ptgOpts = petugasOptions(pb ? pb.petugas : '');
-  const body = `<div class="form-grid">
-    ${fld('No Pinjaman', `<select id="m_pb_noPj"><option value="">-- Pilih --</option>${pjOpts}</select>`)}
-    ${fld('Tanggal', `<input type="date" id="m_pb_tgl" value="${pb ? pb.tgl : DT.todayISO()}">`)}
-    ${fld('Petugas', `<select id="m_pb_petugas"><option value="">-- Pilih --</option>${ptgOpts}</select>`)}
-    ${fld('Pokok', `<input type="number" id="m_pb_pokok" value="${pb ? pb.pokok : 0}" min="0">`)}
-    ${fld('Bunga', `<input type="number" id="m_pb_bunga" value="${pb ? pb.bunga : 0}" min="0">`)}
-    ${fld('Denda', `<input type="number" id="m_pb_denda" value="${pb ? pb.denda : 0}" min="0">`)}
-  </div>
-  <div class="info-box auto" style="margin-top:12px">ℹ️ Pilih pinjaman → Bunga & Denda otomatis terisi. Bisa diubah manual.</div>`;
+  const bungaAttrs = isEdit ? '' : 'readonly';
+  const bungaStyle = isEdit ? '' : 'background:#f5f5f5;cursor:not-allowed;color:#1e4d8f;font-weight:700;';
+  const dendaAttrs = isEdit ? '' : 'readonly';
+  const dendaStyle = isEdit ? '' : 'background:#f5f5f5;cursor:not-allowed;color:#dc3545;font-weight:700;';
+  const body = `
+    <div class="form-grid">
+      <div class="fld" style="grid-column:1 / -1">
+        <label>No Pinjaman</label>
+        <select id="m_pb_noPj" ${isEdit ? 'disabled style="background:#f5f5f5;cursor:not-allowed"' : ''}>
+          ${isEdit ? pjOpts : `<option value="">-- Pilih --</option>${pjOpts}`}
+        </select>
+      </div>
+    </div>
+    <div id="m_pb_info" style="display:none"></div>
+    <div class="form-grid">
+      ${fld('Tanggal', `<input type="date" id="m_pb_tgl" value="${pb ? pb.tgl : DT.todayISO()}">`)}
+      ${fld('Petugas', `<select id="m_pb_petugas"><option value="">-- Pilih --</option>${ptgOpts}</select>`)}
+      ${fld('Pokok', `<input type="text" id="m_pb_pokok" inputmode="numeric" value="${pb ? Fmt.num(pb.pokok) : '0'}">`)}
+      ${fld('Bunga', `<input type="text" id="m_pb_bunga" inputmode="numeric" ${bungaAttrs} style="${bungaStyle}" value="${pb ? Fmt.num(pb.bunga) : '0'}"><small style="font-size:9px;color:#666">${isEdit ? 'Nilai asli (bisa diubah)' : 'Auto dari outstanding'}</small>`)}
+      ${fld('Denda', `<input type="text" id="m_pb_denda" inputmode="numeric" ${dendaAttrs} style="${dendaStyle}" value="${pb ? Fmt.num(pb.denda) : '0'}"><small style="font-size:9px;color:#666">${isEdit ? 'Nilai asli (bisa diubah)' : 'Auto dari outstanding'}</small>`)}
+    </div>
+  `;
   Modal.open({
     title: isEdit ? '✏️ Edit Pembayaran' : '➕ Tambah Pembayaran', body,
     onSubmit: () => {
-      const noPj = document.getElementById('m_pb_noPj').value;
+      const noPj = isEdit ? pb.noPj : document.getElementById('m_pb_noPj').value;
       if (!noPj) { alert('Pilih pinjaman.'); return false; }
       const tgl = document.getElementById('m_pb_tgl').value;
       if (!tgl) { alert('Tanggal wajib diisi.'); return false; }
@@ -1961,9 +2160,9 @@ function showModalFormPembayaran(id) {
       const data = {
         id: pb ? pb.id : IDGen.pembayaran(),
         noPj, tgl, petugas,
-        pokok: +document.getElementById('m_pb_pokok').value || 0,
-        bunga: +document.getElementById('m_pb_bunga').value || 0,
-        denda: +document.getElementById('m_pb_denda').value || 0
+        pokok: readCurrency('m_pb_pokok'),
+        bunga: readCurrency('m_pb_bunga'),
+        denda: readCurrency('m_pb_denda')
       };
       if (data.pokok + data.bunga + data.denda <= 0) { alert('Total pembayaran harus > 0.'); return false; }
       pushSave('pembayaran', data);
@@ -1971,15 +2170,20 @@ function showModalFormPembayaran(id) {
     }
   });
   setTimeout(() => {
-    const sel = document.getElementById('m_pb_noPj');
-    if (!sel) return;
-    sel.addEventListener('change', () => {
-      const no = sel.value; if (!no) return;
-      const pj = Calc.getPinjaman(no); if (!pj) return;
-      const sum = Calc.summary(pj, DT.today());
-      document.getElementById('m_pb_bunga').value = sum.totalBungaTerutang;
-      document.getElementById('m_pb_denda').value = sum.totalDendaAktif;
-    });
+    setupCurrencyInput(document.getElementById('m_pb_pokok'));
+    if (!isEdit) {
+      // Bunga & denda readonly - no currency setup
+      const sel = document.getElementById('m_pb_noPj');
+      if (sel) {
+        sel.addEventListener('change', () => updatePaymentInfo(sel.value));
+        if (sel.value) sel.dispatchEvent(new Event('change'));
+      }
+    } else {
+      // Edit mode - bunga & denda editable with currency format
+      setupCurrencyInput(document.getElementById('m_pb_bunga'));
+      setupCurrencyInput(document.getElementById('m_pb_denda'));
+      updatePaymentInfo(pb.noPj);
+    }
   }, 50);
 }
 
@@ -2015,9 +2219,23 @@ function bindEvents() {
   });
 
   document.addEventListener('click', (e) => {
+    // Sort header click
+    const th = e.target.closest('th[data-sort]');
+    if (th) {
+      const tableKey = th.dataset.sort;
+      const col = th.dataset.col;
+      const cur = UIState.sorts[tableKey];
+      if (!cur || cur.col !== col) UIState.sorts[tableKey] = { col, dir: 'asc' };
+      else if (cur.dir === 'asc') UIState.sorts[tableKey] = { col, dir: 'desc' };
+      else UIState.sorts[tableKey] = null;
+      UI.renderActiveTab();
+      return;
+    }
+
     const el = e.target.closest('[data-action]');
     if (!el) return;
     const action = el.dataset.action, d = el.dataset;
+
     if (action === 'switch-tab') { UIState.activeTab = d.tab; Menu.close(); UI.render(); }
     else if (action === 'reset-device') { resetDevice(); }
     else if (action === 'sync-now') { syncNow(); }
@@ -2069,7 +2287,8 @@ function bindEvents() {
       UIState.penagihanStart = `${year}-01-01`; UIState.penagihanEnd = `${year}-12-31`; UIState.penagihanSearch = '';
       UI.renderActiveTab();
     }
-    else if (action === 'cetak-kartu') { Print.kartu(d.no, +d.siklus); }
+    else if (action === 'cetak-semua-penagihan') { Print.kartuMassal(); }
+    else if (action === 'cetak-kartu-nasabah') { Print.kartuSatu(d.no); }
     else if (action === 'print-current') { window.print(); }
     else if (action === 'set-lapPetugasTab') { UIState.lapPetugasTab = d.tab; UI.renderActiveTab(); }
     else if (action === 'riwayat-bulan') { showRiwayatBulan(d.no, +d.siklus); }
@@ -2084,7 +2303,7 @@ function bindEvents() {
     else if (change === 'set-penagihan-periode') {
       UIState.penagihanStart = document.getElementById('pg_start').value;
       UIState.penagihanEnd = document.getElementById('pg_end').value;
-      document.getElementById('penagihan_results').innerHTML = UI.penagihanResults(DT.today());
+      UI.renderActiveTab();
     }
     else if (change === 'set-rekap') {
       UIState.rekapStart = document.getElementById('rk_start').value;
@@ -2099,6 +2318,15 @@ function bindEvents() {
     else if (change === 'set-lapPetugasKode') { UIState.lapPetugasKode = el.value; UI.renderActiveTab(); }
     else if (change === 'set-lapPetugasNasabah') { UIState.lapPetugasNasabahId = el.value; UI.renderActiveTab(); }
     else if (change === 'set-lapPetugasPinjaman') { UIState.lapPetugasPinjamanNo = el.value; UI.renderActiveTab(); }
+    else if (change === 'mobile-sort') {
+      const tableKey = el.dataset.table;
+      if (!el.value) { UIState.sorts[tableKey] = null; }
+      else {
+        const parts = el.value.split(':');
+        UIState.sorts[tableKey] = { col: parts[0], dir: parts[1] };
+      }
+      UI.renderActiveTab();
+    }
   });
 
   document.addEventListener('input', (e) => {
@@ -2114,21 +2342,15 @@ function bindEvents() {
     }
   });
 
-  // Online/Offline
   window.addEventListener('online', () => {
     Store.isOnline = true;
-    Status.set('synced');
-    UI.updateSyncBar();
+    Status.set('synced'); UI.updateSyncBar();
     if (Store.data._outbox.length > 0) flushOutbox();
     syncNow();
   });
   window.addEventListener('offline', () => {
-    Store.isOnline = false;
-    Status.set('offline');
-    UI.updateSyncBar();
+    Store.isOnline = false; Status.set('offline'); UI.updateSyncBar();
   });
-
-  // Before unload warning if outbox pending
   window.addEventListener('beforeunload', (e) => {
     if (Store.data && Store.data._outbox && Store.data._outbox.length > 0) {
       e.preventDefault(); e.returnValue = '';
@@ -2139,7 +2361,7 @@ function bindEvents() {
 /* ============ BOOT ============ */
 async function boot() {
   Store.init();
-  UI.render();  // instant render dari localStorage
+  UI.render();
 
   try {
     await ensureDeviceToken();
@@ -2155,21 +2377,15 @@ async function boot() {
     if (e.message === 'SUSPENDED') { showSuspendedScreen(); return; }
     if (e.message === 'ALREADY_REGISTERED') { showAlreadyRegisteredScreen(); return; }
     console.warn('Boot failed:', e);
-    Store.isOnline = false;
-    Status.set('offline');
+    Store.isOnline = false; Status.set('offline');
     UI.render();
   }
 
-  // Timers
   setInterval(() => { if (Store.isOnline && Store.bootDone) syncNow(); }, SYNC_INTERVAL);
   setInterval(() => { if (Store.deviceToken) heartbeat(); }, HEARTBEAT_INTERVAL);
-
-  // Visibility change — sync saat kembali ke tab
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && Store.isOnline && Store.bootDone) syncNow();
   });
-
-  // Update "x menit lalu" display every 60s
   setInterval(() => { if (Store.bootDone) UI.updateSyncBar(); }, 60000);
 }
 
