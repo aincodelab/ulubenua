@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BUMDes - Sistem Pinjaman v24.2</title>
+<title>BUMDes - Sistem Pinjaman v24.3</title>
 <style>
 :root{--primary:#1e4d8f;--primary-dark:#163a6b;--primary-light:#2c5fa3;--danger:#dc3545;--success:#28a745;--warning:#fd7e14;--info:#0d6efd;--bg:#f0f2f5;--card:#fff;--text:#333;--text-muted:#6c757d;--border:#ddd;--border-light:#eee;--sidebar-width:260px;--header-height:56px;--radius:8px;--shadow:0 1px 3px rgba(0,0,0,0.08);}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -40,7 +40,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .sidebar nav button .icon{font-size:18px;width:24px;text-align:center;flex-shrink:0;}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);opacity:0;pointer-events:none;transition:opacity 0.25s;z-index:850;}
 .overlay.open{opacity:1;pointer-events:auto;}
-.content{padding:12px;margin-top:var(--header-height);transition:margin-left 0.25s;min-height:calc(100vh - var(--header-height));}
+.content{padding:12px;margin-top:var(--header-height);transition:margin-left 0.25s;min-height:calc(100vh - var(--header-height) - 60px);}
 .card{background:var(--card);border-radius:var(--radius);padding:14px;margin-bottom:14px;box-shadow:var(--shadow);}
 .card h2{margin:0 0 12px;font-size:16px;color:var(--primary);}
 .card h3{margin:14px 0 8px;font-size:13px;color:#444;}
@@ -130,13 +130,14 @@ td.aksi-col .btn{margin:0 2px;}
 .timeline-date{font-size:10px;color:var(--text-muted);font-weight:600;}
 .timeline-title{font-weight:700;color:var(--primary);margin:4px 0;font-size:12px;}
 .timeline-body{font-size:12px;line-height:1.6;color:#444;}
-.app-footer{margin-top:24px;padding:16px 0;border-top:1px solid var(--border);color:var(--text-muted);font-size:11px;}
-.footer-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+.app-footer{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--border);z-index:800;padding:6px 12px 8px;box-shadow:0 -2px 8px rgba(0,0,0,0.06);margin:24px -12px -12px;}
+.footer-sync-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;background:#f8fafc;border-radius:6px;font-size:11px;color:var(--text-muted);flex-wrap:wrap;margin-bottom:6px;}
+.footer-sync-bar button{background:#fff;border:1px solid var(--border);padding:4px 10px;border-radius:4px;font-size:11px;cursor:pointer;font-weight:600;color:var(--primary);}
+.footer-sync-bar button:hover{background:#eef4fb;}
+.footer-sync-bar button:disabled{opacity:0.5;cursor:not-allowed;}
+.footer-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:11px;color:var(--text-muted);}
 .footer-brand{color:var(--primary);font-weight:600;}
-.footer-version{background:#f0f4f8;padding:3px 10px;border-radius:10px;font-weight:600;}
-.sync-bar{background:#f8fafc;padding:6px 14px;font-size:11px;color:var(--text-muted);display:flex;justify-content:space-between;align-items:center;border-radius:6px;margin-bottom:12px;flex-wrap:wrap;gap:8px;}
-.sync-bar button{background:transparent;border:1px solid var(--border);padding:3px 8px;border-radius:4px;font-size:11px;cursor:pointer;}
-.sync-bar button:hover{background:#eef4fb;}
+.footer-version{background:#f0f4f8;padding:2px 8px;border-radius:8px;font-weight:600;}
 .info-row{display:flex;justify-content:space-between;padding:3px 0;font-size:12px;gap:10px}
 .info-row span{color:#666}
 .info-row b{color:#333;text-align:right}
@@ -167,7 +168,7 @@ td.aksi-col .btn{margin:0 2px;}
 .m-row .m-value.success{color:var(--success);}
 .m-actions{display:flex;gap:8px;padding:10px 14px;background:#fafbfc;border-top:1px solid var(--border-light);flex-wrap:wrap;}
 .m-actions .btn{flex:1;min-height:40px;font-size:13px;padding:8px 12px;}
-@media (min-width:1024px){.sidebar{transform:translateX(0);}.content{margin-left:var(--sidebar-width);padding:24px;}.overlay{display:none !important;}.hamburger{display:none;}.table-wrap{margin:0;padding:0;}}
+@media (min-width:1024px){.sidebar{transform:translateX(0);}.content{margin-left:var(--sidebar-width);padding:24px;padding-bottom:80px;}.overlay{display:none !important;}.hamburger{display:none;}.table-wrap{margin:0;padding:0;}.app-footer{margin:24px -24px -24px;padding:8px 24px;}}
 @media (max-width:768px){
   .desktop-table{display:none !important;}
   .topbar-info .badge-info.d-none-mobile{display:none;}
@@ -178,7 +179,7 @@ td.aksi-col .btn{margin:0 2px;}
 @media (min-width:769px){.mobile-list{display:none !important;}}
 @media (max-width:640px){.topbar h1{font-size:13px;}.stat-grid{grid-template-columns:repeat(2,1fr);}.form-row{grid-template-columns:1fr 1fr;}.table-wrap{margin:0 -14px;padding:0 14px;}}
 @media (max-width:380px){.stat-grid{grid-template-columns:1fr;}.form-row{grid-template-columns:1fr;}.form-grid{grid-template-columns:1fr;}}
-@media print{.topbar,.sidebar,.overlay,.no-print,.pager,.modal-overlay,.app-footer,.sync-bar,.m-card-chevron,.m-actions{display:none !important;}.content{margin-left:0 !important;margin-top:0 !important;padding:0;}.card{box-shadow:none;border:1px solid #ddd;page-break-inside:avoid;}body{background:#fff;}tbody tr:nth-child(even){background:#f8fafc !important;}table{min-width:0 !important;font-size:9pt;}th,td{padding:4px 6px;}.desktop-table{display:block !important;}.mobile-list{display:none !important;}}
+@media print{.topbar,.sidebar,.overlay,.no-print,.pager,.modal-overlay,.app-footer,.m-card-chevron,.m-actions{display:none !important;}.content{margin-left:0 !important;margin-top:0 !important;padding:0;}.card{box-shadow:none;border:1px solid #ddd;page-break-inside:avoid;}body{background:#fff;}tbody tr:nth-child(even){background:#f8fafc !important;}table{min-width:0 !important;font-size:9pt;}th,td{padding:4px 6px;}.desktop-table{display:block !important;}.mobile-list{display:none !important;}}
 </style>
 </head>
 <body>
@@ -188,7 +189,7 @@ td.aksi-col .btn{margin:0 2px;}
   <h1 id="appTitle">🏦 BUMDes</h1>
   <div class="topbar-info">
     <span class="badge-info d-none-mobile" id="hdrNama">–</span>
-    <span class="badge-info" id="hdrInfo">–</span>
+    <span class="badge-info" id="hdrInfo">🗃️ –</span>
     <span class="badge-status syncing" id="hdrStatus">⏳ Memuat</span>
     <button class="btn-refresh" id="hdrRefresh" title="Sinkron dari server">🔄</button>
     <button class="btn-reset" data-action="reset-device" title="Reset perangkat">🗑️</button>
@@ -199,10 +200,6 @@ td.aksi-col .btn{margin:0 2px;}
 <div class="overlay" id="overlay"></div>
 
 <main class="content" id="content">
-  <div class="sync-bar no-print" id="syncBar">
-    <span id="syncInfo">Memuat data...</span>
-    <button data-action="sync-now">🔄 Sinkron Sekarang</button>
-  </div>
   <div id="tab-dashboard" class="section"></div>
   <div id="tab-setting" class="section"></div>
   <div id="tab-petugas" class="section"></div>
@@ -216,9 +213,13 @@ td.aksi-col .btn{margin:0 2px;}
   <div id="tab-laporan" class="section"></div>
   <div id="tab-lap-petugas" class="section"></div>
   <footer class="app-footer no-print">
+    <div class="footer-sync-bar" id="footerSyncBar">
+      <span id="syncInfo">⏳ Memuat...</span>
+      <button id="btnSyncNow" data-action="sync-now">🔄 Sinkron Sekarang</button>
+    </div>
     <div class="footer-inner">
       <span class="footer-brand">🏦 BUMDes · Sistem Pinjaman</span>
-      <span class="footer-version">Versi 24.2 · © 2026</span>
+      <span class="footer-version">Versi 24.3 · © 2026</span>
     </div>
   </footer>
 </main>
@@ -234,19 +235,18 @@ td.aksi-col .btn{margin:0 2px;}
 <script>
 'use strict';
 
-const GAS_URL = 'https://script.google.com/macros/s/AKfycbz7AYUxt5TShiMG4owyRXhPt8EBT07W_5JHdJje4MN2xuOy1r9yWwcUXRtDqVvje-NJ/exec';
-const APP_VERSION = '24.2';
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzbQ33-HKBniSHPc8YdFr9j4CgmmuHvyDQvO35xRmTqNPAoZE1A90UVVPv6CJMqPqwh/exec';
+const APP_VERSION = '24.3';
 
-const STORAGE_KEY       = 'bumdes_v24_data';
-const DEVICE_TOKEN_KEY  = 'bumdes_device_token';
 const DEVICE_ID_KEY     = 'bumdes_device_id';
 const DEVICE_UUID_KEY   = 'bumdes_device_uuid';
-const OLD_STORAGE_KEYS  = ['bumdes_v23_data', 'bumdes_v22_data', 'bumdes_v21_data'];
+const OLD_STORAGE_KEY   = 'bumdes_v24_data';
+const OLD_TOKEN_KEY     = 'bumdes_device_token';
+const OLD_MIGRATION_KEYS = ['bumdes_v23_data', 'bumdes_v22_data', 'bumdes_v21_data'];
 
-const SYNC_INTERVAL     = 30000;
-const HEARTBEAT_INTERVAL = 600000;
 const REQUEST_TIMEOUT   = 15000;
 const MOBILE_BREAKPOINT = 768;
+const SAVE_DEBOUNCE_MS  = 300;
 
 const PRIMARY_KEY = { petugas: 'kode', nasabah: 'id', pinjaman: 'no', pembayaran: 'id' };
 
@@ -283,6 +283,11 @@ const Fmt = {
     if (typeof d === 'string') d = DT.parse(d);
     if (!d || isNaN(d)) return '-';
     return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+  },
+  dateTime: ts => {
+    if (!ts) return '-';
+    const d = new Date(ts);
+    return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
   },
   escape: s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]))
 };
@@ -344,37 +349,337 @@ function formatPeriodCode(start, end) {
 const trim = v => v === null || v === undefined ? '' : (typeof v === 'string' ? v.trim() : v);
 const isMobile = () => window.innerWidth <= MOBILE_BREAKPOINT;
 
-/* ============ STORE ============ */
+/* ============ TOKEN STORE (obfuscated localStorage) ============ */
+const TokenStore = {
+  KEY_A: 'bumdes_dt_a',
+  KEY_B: 'bumdes_dt_b',
+  KEY_H: 'bumdes_dt_h',
+
+  async sha256Hex(str) {
+    try {
+      if (typeof crypto !== 'undefined' && crypto.subtle && crypto.subtle.digest) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+    } catch (e) { /* fall through */ }
+    // Fallback simple hash (non-crypto)
+    let h1 = 0x12345678, h2 = 0x9abcdef0;
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 2654435761);
+      h2 = Math.imul(h2 ^ c, 1597334677);
+    }
+    return ((h1 >>> 0).toString(16).padStart(8, '0')) + ((h2 >>> 0).toString(16).padStart(8, '0'));
+  },
+
+  async save(token) {
+    if (!token) return;
+    try {
+      const half = Math.ceil(token.length / 2);
+      const a = btoa(token.slice(0, half));
+      const b = btoa(token.slice(half));
+      const h = await this.sha256Hex(token);
+      localStorage.setItem(this.KEY_A, a);
+      localStorage.setItem(this.KEY_B, b);
+      localStorage.setItem(this.KEY_H, h);
+      localStorage.removeItem(OLD_TOKEN_KEY);
+    } catch (e) {
+      console.error('TokenStore.save:', e);
+    }
+  },
+
+  async load() {
+    const a = localStorage.getItem(this.KEY_A);
+    const b = localStorage.getItem(this.KEY_B);
+    const h = localStorage.getItem(this.KEY_H);
+    if (a && b && h) {
+      try {
+        const token = atob(a) + atob(b);
+        const computed = await this.sha256Hex(token);
+        if (computed === h) return token;
+        console.warn('Token integrity check failed — clearing');
+        this.clear();
+        return null;
+      } catch (e) {
+        console.error('Token decode failed:', e);
+        this.clear();
+        return null;
+      }
+    }
+    // Migration from old format
+    const old = localStorage.getItem(OLD_TOKEN_KEY);
+    if (old) {
+      await this.save(old);
+      return old;
+    }
+    return null;
+  },
+
+  clear() {
+    localStorage.removeItem(this.KEY_A);
+    localStorage.removeItem(this.KEY_B);
+    localStorage.removeItem(this.KEY_H);
+    localStorage.removeItem(OLD_TOKEN_KEY);
+  }
+};
+
+/* ============ INDEXEDDB WRAPPER ============ */
+const IDB = {
+  db: null,
+  DB_NAME: 'bumdes_v24_db',
+  DB_VERSION: 1,
+  STORES: ['setting', 'petugas', 'nasabah', 'pinjaman', 'pembayaran', 'meta'],
+
+  async open() {
+    return new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) return reject(new Error('IndexedDB not supported'));
+      const req = indexedDB.open(this.DB_NAME, this.DB_VERSION);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('setting')) db.createObjectStore('setting');
+        if (!db.objectStoreNames.contains('petugas')) db.createObjectStore('petugas', { keyPath: 'kode' });
+        if (!db.objectStoreNames.contains('nasabah')) db.createObjectStore('nasabah', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('pinjaman')) db.createObjectStore('pinjaman', { keyPath: 'no' });
+        if (!db.objectStoreNames.contains('pembayaran')) db.createObjectStore('pembayaran', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta');
+      };
+      req.onsuccess = (e) => { this.db = e.target.result; resolve(this.db); };
+      req.onerror = (e) => reject(e.target.error || new Error('IDB open error'));
+      req.onblocked = () => reject(new Error('IDB blocked'));
+    });
+  },
+
+  async get(storeName, key) {
+    return new Promise((resolve, reject) => {
+      const tx = this.db.transaction(storeName, 'readonly');
+      const req = tx.objectStore(storeName).get(key);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  },
+
+  async getAll(storeName) {
+    return new Promise((resolve, reject) => {
+      const tx = this.db.transaction(storeName, 'readonly');
+      const req = tx.objectStore(storeName).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+  },
+
+  async put(storeName, value, key) {
+    return new Promise((resolve, reject) => {
+      const tx = this.db.transaction(storeName, 'readwrite');
+      const store = tx.objectStore(storeName);
+      const req = key !== undefined ? store.put(value, key) : store.put(value);
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+  },
+
+  async saveTable(storeName, rows) {
+    return new Promise((resolve, reject) => {
+      const tx = this.db.transaction(storeName, 'readwrite');
+      const store = tx.objectStore(storeName);
+      store.clear();
+      for (const row of rows || []) {
+        try { store.put(row); } catch (e) { /* skip invalid */ }
+      }
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  },
+
+  async clearAll() {
+    for (const storeName of this.STORES) {
+      await new Promise((resolve, reject) => {
+        const tx = this.db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+  },
+
+  async loadAll() {
+    const data = { setting: { nama: '', alamat: '' }, petugas: [], nasabah: [], pinjaman: [], pembayaran: [], _lastMod: {}, _outbox: [], _idSeen: {} };
+    try {
+      const setting = await this.get('setting', 'current');
+      if (setting) data.setting = setting;
+      data.petugas = await this.getAll('petugas');
+      data.nasabah = await this.getAll('nasabah');
+      data.pinjaman = await this.getAll('pinjaman');
+      data.pembayaran = await this.getAll('pembayaran');
+      const lastMod = await this.get('meta', 'lastMod');
+      if (lastMod) data._lastMod = lastMod;
+      const outbox = await this.get('meta', 'outbox');
+      if (outbox) data._outbox = outbox;
+      const idSeen = await this.get('meta', 'idSeen');
+      if (idSeen) data._idSeen = idSeen;
+    } catch (e) { console.error('IDB.loadAll:', e); }
+    return data;
+  },
+
+  async saveAll(data) {
+    await this.put('setting', data.setting || { nama: '', alamat: '' }, 'current');
+    await this.put('meta', data._lastMod || {}, 'lastMod');
+    await this.put('meta', data._outbox || [], 'outbox');
+    await this.put('meta', data._idSeen || {}, 'idSeen');
+    await this.saveTable('petugas', data.petugas || []);
+    await this.saveTable('nasabah', data.nasabah || []);
+    await this.saveTable('pinjaman', data.pinjaman || []);
+    await this.saveTable('pembayaran', data.pembayaran || []);
+  },
+
+  async saveMeta(data) {
+    await this.put('meta', data._lastMod || {}, 'lastMod');
+    await this.put('meta', data._outbox || [], 'outbox');
+    await this.put('meta', data._idSeen || {}, 'idSeen');
+  },
+
+  async saveSetting(data) {
+    await this.put('setting', data.setting || { nama: '', alamat: '' }, 'current');
+  }
+};
+
+/* ============ STORE (IndexedDB-backed + debounce) ============ */
 const Store = {
   data: null, isOnline: false, deviceToken: null, deviceId: null, lastSyncAt: 0, bootDone: false,
-  init() {
-    this.deviceToken = localStorage.getItem(DEVICE_TOKEN_KEY);
+  usingIDB: true,
+  _dirtyTables: new Set(),
+  _saveTimer: null,
+
+  async init() {
+    // Token first (localStorage)
+    this.deviceToken = await TokenStore.load();
     this.deviceId = localStorage.getItem(DEVICE_ID_KEY);
-    this.loadLocal();
-  },
-  loadLocal() {
+
+    // Try IDB
     try {
-      let raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        for (const key of OLD_STORAGE_KEYS) {
-          const old = localStorage.getItem(key);
-          if (old) { raw = old; localStorage.removeItem(key); break; }
+      await IDB.open();
+      this.usingIDB = true;
+    } catch (e) {
+      console.warn('IDB failed, fallback to localStorage:', e);
+      this.usingIDB = false;
+    }
+
+    // Load data
+    if (this.usingIDB) {
+      const idbData = await IDB.loadAll();
+      if (this._hasData(idbData)) {
+        this.data = this._normalize(idbData);
+        // Cleanup old localStorage if exists
+        localStorage.removeItem(OLD_STORAGE_KEY);
+        for (const k of OLD_MIGRATION_KEYS) localStorage.removeItem(k);
+      } else {
+        const migrated = this._migrateFromLocalStorage();
+        if (migrated) {
+          this.data = migrated;
+          try { await IDB.saveAll(this.data); } catch (e) { console.error('migrate save:', e); }
+          localStorage.removeItem(OLD_STORAGE_KEY);
+          for (const k of OLD_MIGRATION_KEYS) localStorage.removeItem(k);
+          console.log('✅ Migrasi localStorage v24.2 → IndexedDB selesai');
+        } else {
+          this.data = EMPTY_DATA();
         }
       }
-      let data = raw ? JSON.parse(raw) : null;
-      if (!data) data = EMPTY_DATA();
-      if (!data._lastMod) data._lastMod = {};
-      if (!data._outbox) data._outbox = [];
-      if (!data._idSeen) data._idSeen = {};
-      if (!data.setting) data.setting = { nama: '', alamat: '' };
-      ['petugas','nasabah','pinjaman','pembayaran'].forEach(k => { if (!Array.isArray(data[k])) data[k] = []; });
-      this.data = data;
-    } catch (e) { console.error('loadLocal:', e); this.data = EMPTY_DATA(); }
+    } else {
+      this.data = this._loadFromLocalStorage() || EMPTY_DATA();
+    }
   },
+
+  _hasData(data) {
+    if (!data) return false;
+    if (data.petugas && data.petugas.length > 0) return true;
+    if (data.nasabah && data.nasabah.length > 0) return true;
+    if (data.pinjaman && data.pinjaman.length > 0) return true;
+    if (data.pembayaran && data.pembayaran.length > 0) return true;
+    if (data.setting && (data.setting.nama || data.setting.alamat)) return true;
+    return false;
+  },
+
+  _normalize(data) {
+    if (!data) return EMPTY_DATA();
+    if (!data._lastMod) data._lastMod = {};
+    if (!data._outbox) data._outbox = [];
+    if (!data._idSeen) data._idSeen = {};
+    if (!data.setting) data.setting = { nama: '', alamat: '' };
+    ['petugas','nasabah','pinjaman','pembayaran'].forEach(k => { if (!Array.isArray(data[k])) data[k] = []; });
+    return data;
+  },
+
+  _migrateFromLocalStorage() {
+    let raw = localStorage.getItem(OLD_STORAGE_KEY);
+    if (!raw) {
+      for (const key of OLD_MIGRATION_KEYS) {
+        const old = localStorage.getItem(key);
+        if (old) { raw = old; break; }
+      }
+    }
+    if (!raw) return null;
+    try {
+      return this._normalize(JSON.parse(raw));
+    } catch (e) {
+      console.error('migrate parse:', e);
+      return null;
+    }
+  },
+
+  _loadFromLocalStorage() {
+    const raw = localStorage.getItem(OLD_STORAGE_KEY);
+    if (!raw) return null;
+    try { return this._normalize(JSON.parse(raw)); }
+    catch (e) { return null; }
+  },
+
+  markDirty(table) {
+    this._dirtyTables.add(table);
+    this.scheduleSave();
+  },
+
+  scheduleSave() {
+    if (this._saveTimer) clearTimeout(this._saveTimer);
+    this._saveTimer = setTimeout(() => this._flushDirty(), SAVE_DEBOUNCE_MS);
+  },
+
+  async _flushDirty() {
+    const tables = Array.from(this._dirtyTables);
+    this._dirtyTables.clear();
+    if (tables.length === 0) return;
+    try {
+      if (this.usingIDB) {
+        for (const table of tables) {
+          if (table === 'meta') await IDB.saveMeta(this.data);
+          else if (table === 'setting') await IDB.saveSetting(this.data);
+          else await IDB.saveTable(table, this.data[table] || []);
+        }
+      } else {
+        localStorage.setItem(OLD_STORAGE_KEY, JSON.stringify(this.data));
+      }
+    } catch (e) { console.error('_flushDirty:', e); }
+  },
+
+  async saveAllNow() {
+    this._dirtyTables.clear();
+    if (this._saveTimer) { clearTimeout(this._saveTimer); this._saveTimer = null; }
+    try {
+      if (this.usingIDB) await IDB.saveAll(this.data);
+      else localStorage.setItem(OLD_STORAGE_KEY, JSON.stringify(this.data));
+    } catch (e) { console.error('saveAllNow:', e); }
+  },
+
+  // Backward compat: many call sites call saveLocal() — route to markDirty('all')
   saveLocal() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data)); }
-    catch (e) { console.error('saveLocal:', e); }
+    // Mark all tables dirty (safe, simpler)
+    this._dirtyTables.add('setting');
+    this._dirtyTables.add('petugas');
+    this._dirtyTables.add('nasabah');
+    this._dirtyTables.add('pinjaman');
+    this._dirtyTables.add('pembayaran');
+    this._dirtyTables.add('meta');
+    this.scheduleSave();
   },
+
   hasBootstrap() {
     const lm = this.data._lastMod || {};
     return Object.keys(lm).length > 0;
@@ -426,7 +731,7 @@ const IDGen = {
   pembayaran() { return 'PB' + Date.now() + String(Math.floor(Math.random() * 1000)).padStart(3, '0'); }
 };
 
-/* ============ CALC (v24.2 — siklus direct allocation + siklus 1 exempt) ============ */
+/* ============ CALC (sama seperti v24.2) ============ */
 const Calc = {
   getPinjaman(no) { return Store.data.pinjaman.find(p => p.no === no); },
   getNasabah(id) { return Store.data.nasabah.find(n => n.id === id); },
@@ -456,65 +761,37 @@ const Calc = {
     }
     return rows;
   },
-  /**
-   * v24.2: Direct allocation berdasarkan payment.siklus.
-   * - payment.siklus > 0: langsung ke siklus itu
-   * - payment.siklus = 0/undefined: FIFO fallback (v24.1 compatible)
-   * - excess dari direct payment spill ke FIFO
-   */
   alokasiBunga(p) {
     const siklus = this.buildSiklus(p);
     if (!siklus.length) return [];
-
     const payments = Store.data.pembayaran
       .filter(pp => pp.noPj === p.no && (+pp.bunga || 0) > 0)
-      .map(pp => ({
-        tgl: DT.parse(pp.tgl),
-        bunga: +pp.bunga || 0,
-        petugas: pp.petugas,
-        id: pp.id,
-        siklus: +(pp.siklus) || 0
-      }))
-      .filter(pp => pp.tgl)
-      .sort((a, b) => a.tgl - b.tgl);
-
-    const result = siklus.map(s => ({
-      siklus: s.siklus, tglJT: s.tglJT, sisaPokok: s.sisaPokok,
-      wajib: s.bungaSiklus, dibayar: 0, kurang: s.bungaSiklus,
-      tglLunas: null, payments: []
-    }));
-
+      .map(pp => ({ tgl: DT.parse(pp.tgl), bunga: +pp.bunga || 0, petugas: pp.petugas, id: pp.id, siklus: +(pp.siklus) || 0 }))
+      .filter(pp => pp.tgl).sort((a, b) => a.tgl - b.tgl);
+    const result = siklus.map(s => ({ siklus: s.siklus, tglJT: s.tglJT, sisaPokok: s.sisaPokok,
+      wajib: s.bungaSiklus, dibayar: 0, kurang: s.bungaSiklus, tglLunas: null, payments: [] }));
     for (const pay of payments) {
       let remaining = pay.bunga;
-
-      // Step 1: Direct allocation (jika siklus > 0 dan valid)
       if (pay.siklus > 0 && pay.siklus <= result.length) {
         const r = result[pay.siklus - 1];
         if (r.kurang > 0) {
           const alloc = Math.min(remaining, r.kurang);
-          r.dibayar += alloc;
-          r.kurang -= alloc;
-          remaining -= alloc;
+          r.dibayar += alloc; r.kurang -= alloc; remaining -= alloc;
           r.payments.push({ tgl: pay.tgl, nominal: alloc, petugas: pay.petugas, id: pay.id, direct: true });
           if (r.kurang === 0 && !r.tglLunas) r.tglLunas = pay.tgl;
         }
       }
-
-      // Step 2: FIFO spill untuk sisa (atau semua jika siklus = 0)
       if (remaining > 0) {
         for (const r of result) {
           if (remaining <= 0) break;
           if (r.kurang <= 0) continue;
           const alloc = Math.min(remaining, r.kurang);
-          r.dibayar += alloc;
-          r.kurang -= alloc;
-          remaining -= alloc;
+          r.dibayar += alloc; r.kurang -= alloc; remaining -= alloc;
           r.payments.push({ tgl: pay.tgl, nominal: alloc, petugas: pay.petugas, id: pay.id });
           if (r.kurang === 0 && !r.tglLunas) r.tglLunas = pay.tgl;
         }
       }
     }
-
     return result;
   },
   statusPerBulan(p, today) {
@@ -533,14 +810,11 @@ const Calc = {
       } else if (inGrace) status = 'Aktif';
       else if (pastGrace) { status = a.dibayar > 0 ? 'Sebagian' : 'Belum'; dendaAktif = p.denda; }
       else status = 'Belum JT';
-      // ⭐ v24.2: Siklus 1 exempt denda
       if (a.siklus === 1) { dendaAktif = 0; }
-      return {
-        siklus: a.siklus, tglJT: a.tglJT, endOfMonth: endOfM, sisaPokok: a.sisaPokok,
+      return { siklus: a.siklus, tglJT: a.tglJT, endOfMonth: endOfM, sisaPokok: a.sisaPokok,
         wajib: a.wajib, dibayar: a.dibayar, kurang: a.kurang, tglLunas: a.tglLunas,
         status, telatHari, dendaAktif, bungaTerutang: isFuture ? 0 : a.kurang,
-        isFuture, inGrace, pastGrace, payments: a.payments
-      };
+        isFuture, inGrace, pastGrace, payments: a.payments };
     });
     let dendaPaidRemaining = dendaPaidTotal;
     for (const b of result) {
@@ -559,22 +833,18 @@ const Calc = {
       totalDendaAktif += b.dendaAktif;
       if (b.status === 'Telat' || b.status === 'Sebagian' || b.status === 'Belum') bulanBermasalah++;
     }
-    return {
-      totalBungaTerutang, totalDendaAktif, totalTagihan: totalBungaTerutang + totalDendaAktif,
+    return { totalBungaTerutang, totalDendaAktif, totalTagihan: totalBungaTerutang + totalDendaAktif,
       sisaPokok: this.sisaPokokNow(p), bulanTelat: bulanBermasalah, bulanBermasalah,
-      overdueCount: bulanBermasalah, perBulan
-    };
+      overdueCount: bulanBermasalah, perBulan };
   },
   status(p, row, all, today) {
     const perBulan = this.statusPerBulan(p, today);
     const b = perBulan.find(x => x.siklus === row.siklus);
     if (!b) return { bungaTerutang: 0, dendaAktif: 0, totalTagihan: 0, bulanTelat: 0, firstUnpaid: null, isFuture: true, statusSiklus: 'Belum JT', overdueCount: 0 };
     const firstUnpaid = perBulan.find(x => x.dendaAktif > 0 || x.bungaTerutang > 0) || null;
-    return {
-      bungaTerutang: b.bungaTerutang, dendaAktif: b.dendaAktif, totalTagihan: b.bungaTerutang + b.dendaAktif,
+    return { bungaTerutang: b.bungaTerutang, dendaAktif: b.dendaAktif, totalTagihan: b.bungaTerutang + b.dendaAktif,
       bulanTelat: perBulan.filter(x => x.dendaAktif > 0).length, firstUnpaid, isFuture: b.isFuture,
-      statusSiklus: b.status, overdueCount: perBulan.filter(x => x.dendaAktif > 0).length
-    };
+      statusSiklus: b.status, overdueCount: perBulan.filter(x => x.dendaAktif > 0).length };
   },
   statusBadge(s) {
     return { 'Lunas':'b-lunas','Telat':'b-warn','Aktif':'b-info','Sebagian':'b-sebagian','Belum':'b-belum','Belum JT':'b-future' }[s] || 'b-info';
@@ -829,7 +1099,7 @@ function readCurrency(id) {
 function computeFingerprint() {
   let uuid = localStorage.getItem(DEVICE_UUID_KEY);
   if (!uuid) {
-    uuid = crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    uuid = (crypto.randomUUID && crypto.randomUUID()) || 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
       const r = Math.random() * 16 | 0;
       return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
     });
@@ -855,12 +1125,13 @@ async function registerDevice() {
   }
   Store.deviceToken = res.token;
   Store.deviceId = res.deviceId;
-  localStorage.setItem(DEVICE_TOKEN_KEY, res.token);
+  await TokenStore.save(res.token);
   localStorage.setItem(DEVICE_ID_KEY, res.deviceId);
   if (res.status === 'pending') throw new Error('PENDING');
   return res.token;
 }
 async function ensureDeviceToken() {
+  if (!Store.deviceToken) Store.deviceToken = await TokenStore.load();
   if (Store.deviceToken) return Store.deviceToken;
   return registerDevice();
 }
@@ -879,9 +1150,9 @@ async function fetchGAS(payload, opts = {}) {
     const json = await res.json();
     if (!json.ok && json.error) {
       const err = json.error;
-      if (err.includes('pending')) { localStorage.removeItem(DEVICE_TOKEN_KEY); Store.deviceToken = null; showPendingScreen(); throw new Error('PENDING'); }
-      if (err.includes('suspended')) { localStorage.removeItem(DEVICE_TOKEN_KEY); Store.deviceToken = null; showSuspendedScreen(); throw new Error('SUSPENDED'); }
-      if (err.includes('Unauthorized')) { localStorage.removeItem(DEVICE_TOKEN_KEY); Store.deviceToken = null; throw new Error('UNAUTHORIZED'); }
+      if (err.includes('pending')) { TokenStore.clear(); Store.deviceToken = null; showPendingScreen(); throw new Error('PENDING'); }
+      if (err.includes('suspended')) { TokenStore.clear(); Store.deviceToken = null; showSuspendedScreen(); throw new Error('SUSPENDED'); }
+      if (err.includes('Unauthorized')) { TokenStore.clear(); Store.deviceToken = null; throw new Error('UNAUTHORIZED'); }
     }
     return json;
   } catch (e) {
@@ -903,7 +1174,7 @@ async function loadAll() {
   Store.data._lastMod = res.lastMod || {};
   Store.lastSyncAt = Date.now();
   Store.isOnline = true;
-  Store.saveLocal();
+  await Store.saveAllNow();
   Status.set('synced');
 }
 
@@ -918,7 +1189,12 @@ async function syncDelta() {
   for (const t of tables) Store.data._lastMod[t] = res.serverTime;
   Store.lastSyncAt = Date.now();
   Store.isOnline = true;
-  Store.saveLocal();
+  Store.markDirty('meta');
+  Store.markDirty('setting');
+  Store.markDirty('petugas');
+  Store.markDirty('nasabah');
+  Store.markDirty('pinjaman');
+  Store.markDirty('pembayaran');
   Status.set('synced');
 }
 
@@ -941,21 +1217,22 @@ function mergeDelta(delta) {
 }
 
 async function syncNow() {
-  if (!Store.isOnline && !navigator.onLine) { Status.set('offline'); return; }
+  if (!navigator.onLine) { Status.set('offline'); UI.updateSyncBar(); return; }
   try {
     Status.set('syncing');
-    await syncDelta();
-    UI.renderActiveTab(); UI.renderHeader(); UI.updateSyncBar();
+    UI.updateSyncBar();
     if (Store.data._outbox.length > 0) await flushOutbox();
+    await syncDelta();
+    UI.renderActiveTab();
+    UI.renderHeader();
+    UI.updateSyncBar();
   } catch (e) {
     if (e.message === 'PENDING' || e.message === 'SUSPENDED') return;
-    Store.isOnline = false; Status.set('offline'); UI.updateSyncBar();
+    console.warn('syncNow failed:', e);
+    Store.isOnline = false;
+    Status.set('offline');
+    UI.updateSyncBar();
   }
-}
-
-async function heartbeat() {
-  if (!Store.deviceToken) return;
-  try { await fetchGAS({ action: 'heartbeat' }, { timeout: 5000 }); } catch (e) {}
 }
 
 /* ============ PUSH ============ */
@@ -966,11 +1243,12 @@ async function pushSave(table, record) {
   const idx = Store.data[table].findIndex(r => r[pk] === record[pk]);
   if (idx >= 0) Store.data[table][idx] = optimistic;
   else Store.data[table].push(optimistic);
-  Store.saveLocal();
+  Store.markDirty(table);
   UI.renderActiveTab();
-  if (!Store.isOnline) {
+  if (!navigator.onLine) {
     Store.data._outbox.push({ action, table, data: record });
-    Store.saveLocal(); UI.updateSyncBar();
+    Store.markDirty('meta');
+    UI.updateSyncBar();
     return { ok: false, queued: true };
   }
   try {
@@ -985,14 +1263,17 @@ async function pushSave(table, record) {
     Store.data._lastMod = Store.data._lastMod || {};
     Store.data._lastMod[table] = res.serverTime;
     Store.lastSyncAt = Date.now();
-    Store.saveLocal();
+    Store.markDirty(table);
+    Store.markDirty('meta');
     Status.set('synced');
     UI.renderActiveTab();
+    UI.updateSyncBar();
     return { ok: true };
   } catch (e) {
     if (e.message === 'PENDING' || e.message === 'SUSPENDED' || e.message === 'UNAUTHORIZED') return { ok: false };
     Store.data._outbox.push({ action, table, data: record });
-    Store.saveLocal(); Status.set('offline'); UI.updateSyncBar();
+    Store.markDirty('meta');
+    Store.isOnline = false; Status.set('offline'); UI.updateSyncBar();
     return { ok: false, queued: true };
   }
 }
@@ -1002,10 +1283,12 @@ async function pushDelete(table, pkValue) {
   const pk = PRIMARY_KEY[table];
   const oldItem = Store.data[table].find(r => r[pk] === pkValue);
   Store.data[table] = Store.data[table].filter(r => r[pk] !== pkValue);
-  Store.saveLocal(); UI.renderActiveTab();
-  if (!Store.isOnline) {
+  Store.markDirty(table);
+  UI.renderActiveTab();
+  if (!navigator.onLine) {
     Store.data._outbox.push({ action, table, data: { [pk]: pkValue } });
-    Store.saveLocal(); UI.updateSyncBar();
+    Store.markDirty('meta');
+    UI.updateSyncBar();
     return { ok: false, queued: true };
   }
   try {
@@ -1015,23 +1298,29 @@ async function pushDelete(table, pkValue) {
     Store.data._lastMod = Store.data._lastMod || {};
     Store.data._lastMod[table] = res.serverTime;
     Store.lastSyncAt = Date.now();
-    Store.saveLocal(); Status.set('synced');
+    Store.markDirty('meta');
+    Status.set('synced');
+    UI.updateSyncBar();
     return { ok: true };
   } catch (e) {
     if (e.message === 'PENDING' || e.message === 'SUSPENDED' || e.message === 'UNAUTHORIZED') return { ok: false };
     if (oldItem) Store.data[table].push(oldItem);
     Store.data._outbox.push({ action, table, data: { [pk]: pkValue } });
-    Store.saveLocal(); Status.set('offline'); UI.renderActiveTab();
+    Store.markDirty('meta');
+    Store.markDirty(table);
+    Store.isOnline = false; Status.set('offline'); UI.renderActiveTab(); UI.updateSyncBar();
     return { ok: false, queued: true };
   }
 }
 
 async function pushSaveSetting(data) {
   Store.data.setting = { ...Store.data.setting, nama: data.nama, alamat: data.alamat, updatedAt: new Date().toISOString() };
-  Store.saveLocal(); UI.renderHeader(); UI.renderActiveTab();
-  if (!Store.isOnline) {
+  Store.markDirty('setting');
+  UI.renderHeader(); UI.renderActiveTab();
+  if (!navigator.onLine) {
     Store.data._outbox.push({ action: 'saveSetting', table: 'setting', data });
-    Store.saveLocal(); UI.updateSyncBar();
+    Store.markDirty('meta');
+    UI.updateSyncBar();
     return { ok: false, queued: true };
   }
   try {
@@ -1042,20 +1331,23 @@ async function pushSaveSetting(data) {
     Store.data._lastMod = Store.data._lastMod || {};
     Store.data._lastMod.setting = res.serverTime;
     Store.lastSyncAt = Date.now();
-    Store.saveLocal(); Status.set('synced');
-    UI.renderHeader(); UI.renderActiveTab();
+    Store.markDirty('setting');
+    Store.markDirty('meta');
+    Status.set('synced');
+    UI.renderHeader(); UI.renderActiveTab(); UI.updateSyncBar();
     return { ok: true };
   } catch (e) {
     if (e.message === 'PENDING' || e.message === 'SUSPENDED' || e.message === 'UNAUTHORIZED') return { ok: false };
     Store.data._outbox.push({ action: 'saveSetting', table: 'setting', data });
-    Store.saveLocal(); Status.set('offline'); UI.updateSyncBar();
+    Store.markDirty('meta');
+    Store.isOnline = false; Status.set('offline'); UI.updateSyncBar();
     return { ok: false, queued: true };
   }
 }
 
 /* ============ OUTBOX ============ */
 async function flushOutbox() {
-  if (!Store.isOnline || !Store.data._outbox.length) return 0;
+  if (!Store.data._outbox.length) return 0;
   let flushed = 0;
   const queue = [...Store.data._outbox];
   for (const entry of queue) {
@@ -1074,10 +1366,11 @@ async function flushOutbox() {
         }
         Store.data._lastMod = Store.data._lastMod || {};
         Store.data._lastMod[entry.table] = res.serverTime;
+        Store.markDirty(entry.table);
       }
       const idx = Store.data._outbox.indexOf(entry);
       if (idx >= 0) Store.data._outbox.splice(idx, 1);
-      Store.saveLocal();
+      Store.markDirty('meta');
       flushed++;
     } catch (e) { break; }
   }
@@ -1122,12 +1415,14 @@ function showAlreadyRegisteredScreen() {
       <div style="margin-top:16px"><button class="btn" onclick="resetDevice()">🔄 Reset Perangkat</button></div>
     </div></div>`;
 }
-window.resetDevice = function() {
+window.resetDevice = async function() {
   if (!confirm('Reset perangkat? Anda perlu registrasi ulang.\n\nData lokal akan dihapus, tapi data dari server akan disinkron ulang.')) return;
-  localStorage.removeItem(DEVICE_TOKEN_KEY);
+  TokenStore.clear();
   localStorage.removeItem(DEVICE_ID_KEY);
   localStorage.removeItem(DEVICE_UUID_KEY);
-  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(OLD_STORAGE_KEY);
+  for (const k of OLD_MIGRATION_KEYS) localStorage.removeItem(k);
+  try { if (IDB.db) await IDB.clearAll(); } catch (e) {}
   location.reload();
 };
 
@@ -1136,20 +1431,20 @@ const UI = {
   render() { this.renderHeader(); this.renderMenu(); this.renderActiveTab(); this.updateSectionVisibility(); this.updateSyncBar(); },
   renderHeader() {
     const s = Store.data?.setting || { nama: '-' };
-    const activeCount = (Store.data?.pinjaman || []).filter(p => p.status === 'Disetujui').length;
     document.getElementById('hdrNama').textContent = s.nama || 'BUMDes';
     document.getElementById('appTitle').textContent = '🏦 ' + (s.nama || 'BUMDes');
-    document.getElementById('hdrInfo').textContent = '📋 ' + activeCount + ' pinjaman' + (Store.deviceId ? ' · ' + Store.deviceId : '');
+    document.getElementById('hdrInfo').textContent = '🗃️ ' + (Store.deviceId || 'DEV???');
   },
   updateSyncBar() {
     const el = document.getElementById('syncInfo');
     if (!el) return;
     const parts = [];
-    parts.push(Store.isOnline ? '🟢 Online' : '🔴 Offline');
+    parts.push(Store.isOnline || navigator.onLine ? '🟢 Online' : '🔴 Offline');
     if (Store.lastSyncAt) {
-      const ago = Math.round((Date.now() - Store.lastSyncAt) / 60000);
-      parts.push(ago < 1 ? 'baru sync' : ago + 'm lalu');
-    } else parts.push('belum sync');
+      parts.push('Terakhir sync: ' + Fmt.dateTime(Store.lastSyncAt));
+    } else {
+      parts.push('Belum pernah sync');
+    }
     const outbox = Store.data?._outbox?.length || 0;
     if (outbox > 0) parts.push('⚠️ ' + outbox + ' tertunda');
     el.textContent = parts.join(' · ');
@@ -1220,7 +1515,7 @@ const UI = {
     const outbox = Store.data._outbox?.length || 0;
     const lastMod = Store.data._lastMod || {};
     return `<div class="card"><h2>⚙️ Setting</h2>
-      <div class="info-box">Profil BUMDes. Data tersinkron ke Google Sheets via delta sync.</div>
+      <div class="info-box">Profil BUMDes. Sync manual via tombol 🔄 di footer. Data tersimpan di IndexedDB (lokal).</div>
       <div class="form-row">
         <div><label>Nama BUMDes</label><input id="s_nama" value="${Fmt.escape(s.nama || '')}"></div>
         <div><label>Alamat</label><input id="s_alamat" value="${Fmt.escape(s.alamat || '')}"></div>
@@ -1231,12 +1526,14 @@ const UI = {
         <tr><td>Device ID</td><td><code>${Fmt.escape(Store.deviceId || '-')}</code></td></tr>
         <tr><td>App Version</td><td>v${APP_VERSION}</td></tr>
         <tr><td>Status Device</td><td><span class="badge ${Store.deviceToken ? 'b-lunas' : 'b-future'}">${Store.deviceToken ? 'Terdaftar' : 'Belum terdaftar'}</span></td></tr>
-        <tr><td>Terakhir Sync</td><td>${Store.lastSyncAt ? new Date(Store.lastSyncAt).toLocaleString('id-ID') : '-'}</td></tr>
+        <tr><td>Terakhir Sync</td><td>${Store.lastSyncAt ? Fmt.dateTime(Store.lastSyncAt) : '-'}</td></tr>
         <tr><td>Outbox Tertunda</td><td>${outbox > 0 ? `<b style="color:#fd7e14">${outbox} item</b>` : '0'}</td></tr>
+        <tr><td>Storage</td><td>${Store.usingIDB ? '✅ IndexedDB' : '⚠️ localStorage (fallback)'}</td></tr>
+        <tr><td>Token Storage</td><td>localStorage (obfuscated base64 split + hash)</td></tr>
         <tr><td>Mode</td><td>${isMobile() ? 'Mobile' : 'Desktop'}</td></tr>
       </table></div>
-      <div class="info-box auto"><b>ℹ️</b> Auto-sync: 30 detik · Heartbeat: 10 menit<br>
-        <b>Storage:</b> <code>${STORAGE_KEY}</code> · <b>LastMod:</b> ${Object.keys(lastMod).length ? Object.keys(lastMod).join(', ') : '(belum sync)'}</div>
+      <div class="info-box auto"><b>ℹ️</b> Sync: <b>manual only</b> (klik 🔄) · Load pertama: <b>auto</b> · Push: <b>auto</b> saat save/delete<br>
+        <b>LastMod:</b> ${Object.keys(lastMod).length ? Object.keys(lastMod).join(', ') : '(belum sync)'}</div>
     </div>`;
   },
 
@@ -2113,7 +2410,6 @@ function showModalFormPinjaman(no) {
   }, 50);
 }
 
-/* ============ PAYMENT INFO + SIKLUS SELECTION (v24.2) ============ */
 function updatePaymentInfo(noPj) {
   const infoEl = document.getElementById('m_pb_info');
   if (!infoEl) return;
@@ -2165,20 +2461,15 @@ function updateSiklusDropdown(noPj, isEdit, currentSiklus) {
   const sum = Calc.summary(pj, DT.today());
   let opts = '';
   const selected = currentSiklus === undefined ? 0 : currentSiklus;
-
-  // Option "Bayar Semua"
   const disabledAll = sum.totalTagihan === 0 ? 'disabled' : '';
   opts += `<option value="0" data-bunga="${sum.totalBungaTerutang}" data-denda="${sum.totalDendaAktif}" ${selected === 0 ? 'selected' : ''} ${disabledAll}>Bayar Semua Outstanding (Bunga ${Fmt.rp(sum.totalBungaTerutang)} + Denda ${Fmt.rp(sum.totalDendaAktif)})</option>`;
-
-  // Per-siklus options
   for (const b of perBulan) {
     const bunga = b.bungaTerutang;
     const denda = b.dendaAktif;
     const isSel = (b.siklus === selected) ? 'selected' : '';
     const disabled = (b.status === 'Lunas') ? 'disabled' : '';
-    const statusLabel = b.status;
     const extra = b.siklus === 1 ? ' (no denda)' : '';
-    opts += `<option value="${b.siklus}" data-bunga="${bunga}" data-denda="${denda}" ${isSel} ${disabled}>Bulan ke-${b.siklus} (${Fmt.date(b.tglJT)}) — ${statusLabel}${extra} — Bunga ${Fmt.rp(bunga)} + Denda ${Fmt.rp(denda)}</option>`;
+    opts += `<option value="${b.siklus}" data-bunga="${bunga}" data-denda="${denda}" ${isSel} ${disabled}>Bulan ke-${b.siklus} (${Fmt.date(b.tglJT)}) — ${b.status}${extra} — Bunga ${Fmt.rp(bunga)} + Denda ${Fmt.rp(denda)}</option>`;
   }
   sel.innerHTML = opts;
   sel.disabled = isEdit ? true : false;
@@ -2263,7 +2554,6 @@ function showModalFormPembayaran(id) {
   setTimeout(() => {
     setupCurrencyInput(document.getElementById('m_pb_pokok'));
     if (!isEdit) {
-      // Add mode: noPj & siklus change handlers
       const selPj = document.getElementById('m_pb_noPj');
       const selSiklus = document.getElementById('m_pb_siklus');
       if (selPj) {
@@ -2282,7 +2572,6 @@ function showModalFormPembayaran(id) {
         selSiklus.addEventListener('change', autoFillFromSiklus);
       }
     } else {
-      // Edit mode: semua editable kecuali noPj & siklus
       setupCurrencyInput(document.getElementById('m_pb_bunga'));
       setupCurrencyInput(document.getElementById('m_pb_denda'));
       updatePaymentInfo(pb.noPj);
@@ -2342,7 +2631,16 @@ function bindEvents() {
 
     if (action === 'switch-tab') { UIState.activeTab = d.tab; Menu.close(); UI.render(); }
     else if (action === 'reset-device') { resetDevice(); }
-    else if (action === 'sync-now') { syncNow(); }
+    else if (action === 'sync-now') {
+      const btn = document.getElementById('btnSyncNow');
+      const hdrBtn = document.getElementById('hdrRefresh');
+      if (btn) btn.disabled = true;
+      if (hdrBtn) hdrBtn.disabled = true;
+      syncNow().finally(() => {
+        if (btn) btn.disabled = false;
+        if (hdrBtn) hdrBtn.disabled = false;
+      });
+    }
     else if (action === 'goto-page') { const st = Pager.get(d.key); st.page = +d.page; UI.renderActiveTab(); }
     else if (action === 'toggle-card') {
       UIState.expandedRows[d.key] = !UIState.expandedRows[d.key];
@@ -2446,14 +2744,14 @@ function bindEvents() {
     }
   });
 
+  // Only update badge, NO auto-sync
   window.addEventListener('online', () => {
     Store.isOnline = true;
-    Status.set('synced'); UI.updateSyncBar();
-    if (Store.data._outbox.length > 0) flushOutbox();
-    syncNow();
+    UI.updateSyncBar();
   });
   window.addEventListener('offline', () => {
-    Store.isOnline = false; Status.set('offline'); UI.updateSyncBar();
+    Store.isOnline = false;
+    UI.updateSyncBar();
   });
   window.addEventListener('beforeunload', (e) => {
     if (Store.data && Store.data._outbox && Store.data._outbox.length > 0) {
@@ -2464,31 +2762,44 @@ function bindEvents() {
 
 /* ============ BOOT ============ */
 async function boot() {
-  Store.init();
+  // Loading state
+  const dashEl = document.getElementById('tab-dashboard');
+  if (dashEl) {
+    dashEl.innerHTML = '<div class="card"><div class="info-box">⏳ Memuat data...</div></div>';
+    dashEl.classList.add('active');
+  }
+  Status.set('syncing');
+
+  // Init store (IDB + token)
+  try {
+    await Store.init();
+  } catch (e) {
+    console.error('Store.init failed:', e);
+    Store.data = EMPTY_DATA();
+  }
   UI.render();
+
+  // Device token + first load
   try {
     await ensureDeviceToken();
-    Status.set('syncing');
-    if (!Store.hasBootstrap()) await loadAll();
-    else await syncDelta();
+    if (!Store.hasBootstrap()) {
+      await loadAll();
+    } else {
+      // Warm start — no network call
+      Store.isOnline = navigator.onLine;
+      Status.set(Store.isOnline ? 'synced' : 'offline');
+    }
     Store.bootDone = true;
-    Store.isOnline = true;
-    Status.set('synced');
     UI.render();
   } catch (e) {
     if (e.message === 'PENDING') { showPendingScreen(); return; }
     if (e.message === 'SUSPENDED') { showSuspendedScreen(); return; }
     if (e.message === 'ALREADY_REGISTERED') { showAlreadyRegisteredScreen(); return; }
-    console.warn('Boot failed:', e);
-    Store.isOnline = false; Status.set('offline');
+    console.warn('Boot network failed:', e);
+    Store.isOnline = navigator.onLine;
+    Status.set(Store.isOnline ? 'synced' : 'offline');
     UI.render();
   }
-  setInterval(() => { if (Store.isOnline && Store.bootDone) syncNow(); }, SYNC_INTERVAL);
-  setInterval(() => { if (Store.deviceToken) heartbeat(); }, HEARTBEAT_INTERVAL);
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && Store.isOnline && Store.bootDone) syncNow();
-  });
-  setInterval(() => { if (Store.bootDone) UI.updateSyncBar(); }, 60000);
 }
 
 document.addEventListener('DOMContentLoaded', () => { bindEvents(); boot(); });
