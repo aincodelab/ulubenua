@@ -2,73 +2,2131 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BUMDes - Sistem Pinjaman v24.5</title>
-<link rel="stylesheet" href="style.css?v=24.5">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BUMDes App</title>
+<style>
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body { font-family: system-ui,-apple-system,Segoe UI,Roboto,sans-serif; margin:0; background:#f1f5f9; color:#0f172a; overflow-x:hidden; }
+  .hidden { display:none !important; }
+  .center { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px; }
+  .card { background:#fff; border-radius:12px; padding:24px; box-shadow:0 4px 20px rgba(0,0,0,.08); width:100%; max-width:420px; }
+  h1 { font-size:22px; margin:0 0 12px; }
+  h2 { font-size:18px; margin:0 0 12px; }
+  h3 { font-size:15px; margin:0; }
+  label { display:block; font-size:13px; margin:10px 0 4px; color:#475569; }
+  input, select, textarea { width:100%; padding:9px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; background:#fff; }
+  button { margin-top:14px; padding:10px 14px; border:0; border-radius:8px; background:#2563eb; color:#fff; font-weight:600; cursor:pointer; font-size:14px; }
+  button:hover { background:#1d4ed8; }
+  button:disabled { opacity:.6; cursor:not-allowed; }
+  button.secondary { background:#64748b; }
+  button.danger { background:#dc2626; }
+  button.small { padding:6px 10px; font-size:12px; margin:0 4px 0 0; }
+  .err { color:#dc2626; font-size:13px; margin-top:10px; }
+  .ok { color:#16a34a; font-size:13px; margin-top:10px; }
+  .hint { font-size:12px; color:#64748b; margin:6px 0 10px; }
+  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .row > * { flex:1; min-width:140px; }
+  .row .grow { flex:2; }
+  .row button { flex:0 0 auto; min-width:auto; margin-top:0; }
+  .app { display:flex; min-height:100vh; }
+  .sidebar { width:230px; background:#1e293b; color:#e2e8f0; padding:18px 14px; display:flex; flex-direction:column; gap:6px; }
+  .sidebar .brand { font-weight:700; font-size:15px; margin-bottom:4px; }
+  .sidebar .user { font-size:12px; color:#94a3b8; margin-bottom:8px; line-height:1.6; }
+  .sidebar nav { display:flex; flex-direction:column; gap:4px; flex:1; overflow-y:auto; }
+  .sidebar nav .nav-section { font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:#64748b; margin:12px 0 4px; padding:0 10px; font-weight:600; }
+  .sidebar nav .nav-section:first-child { margin-top:0; }
+  .sidebar nav button { text-align:left; background:transparent; color:#e2e8f0; padding:9px 10px; margin:0; font-weight:500; border-radius:8px; cursor:pointer; }
+  .sidebar nav button:hover { background:#334155; }
+  .sidebar nav button.active { background:#2563eb; }
+  .sidebar .logout { margin-top:10px; }
+  .main { flex:1; padding:24px; overflow:auto; }
+  .panel { background:#fff; border-radius:12px; padding:18px 20px; box-shadow:0 2px 10px rgba(0,0,0,.05); margin-bottom:16px; }
+  .table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  table { width:100%; border-collapse:collapse; font-size:13px; min-width:640px; }
+  th, td { text-align:left; padding:8px; border-bottom:1px solid #e2e8f0; vertical-align:top; }
+  th { color:#475569; font-size:11px; text-transform:uppercase; letter-spacing:.03em; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600; }
+  .badge.ok { background:#dcfce7; color:#166534; }
+  .badge.warn { background:#fef3c7; color:#92400e; }
+  .badge.role { background:#e0e7ff; color:#3730a3; }
+  .actions { white-space:nowrap; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; }
+  .kode { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; background:#f1f5f9; padding:1px 6px; border-radius:4px; }
+  .scope-locked { font-size:13px; padding:9px 10px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:8px; color:#334155; }
+  .modal-overlay { position:fixed; inset:0; background:rgba(15,23,42,.55); display:none; align-items:center; justify-content:center; z-index:1000; padding:16px; }
+  .modal-overlay.show { display:flex; }
+  .modal { background:#fff; border-radius:12px; width:100%; max-width:600px; max-height:92vh; display:flex; flex-direction:column; }
+  .modal-header { display:flex; justify-content:space-between; align-items:center; padding:14px 20px; border-bottom:1px solid #e2e8f0; }
+  .modal-close { background:none; border:0; font-size:22px; cursor:pointer; color:#64748b; padding:0 6px; margin:0; width:auto; }
+  .modal-body { padding:16px 20px; overflow:auto; flex:1; }
+  .modal-footer { padding:12px 20px; border-top:1px solid #e2e8f0; display:flex; justify-content:flex-end; gap:8px; }
+  .modal-footer button { margin:0; }
+  .kartu { border:1.5px dashed #64748b; padding:9px 11px; border-radius:6px; font-family:Arial,Helvetica,sans-serif; background:#fff; font-size:11.5px; line-height:1.35; }
+  .kartu-header { display:flex; justify-content:space-between; align-items:baseline; border-bottom:1px solid #94a3b8; padding-bottom:4px; margin-bottom:6px; }
+  .kartu-header .bumdes { font-weight:700; font-size:11.5px; }
+  .kartu-header .judul { font-weight:700; font-size:11px; letter-spacing:.05em; }
+  .kartu-table { width:100%; border-collapse:collapse; }
+  .kartu-table td { border:0; padding:2px 4px; font-size:11px; vertical-align:top; }
+  .kartu-table td:first-child { width:46%; color:#334155; }
+  .kartu-footer { margin-top:6px; font-size:10px; color:#475569; display:flex; justify-content:space-between; gap:8px; }
+  .kartu-note { font-style:italic; }
+  .kt-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:12px; }
+  .ss-wrap { position: relative; }
+  .ss-input { width:100%; padding:9px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; background:#fff; }
+  .ss-input:focus { outline:none; border-color:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,.12); }
+  .ss-list { position:absolute; top:calc(100% + 2px); left:0; right:0; background:#fff; border:1px solid #cbd5e1; border-radius:8px; box-shadow:0 8px 20px rgba(0,0,0,.12); max-height:220px; overflow:auto; z-index:400; }
+  .ss-item { padding:8px 10px; cursor:pointer; font-size:13px; border-bottom:1px solid #f1f5f9; }
+  .ss-item:last-child { border-bottom:0; }
+  .ss-item:hover { background:#f1f5f9; }
+  .ss-empty { color:#94a3b8; font-style:italic; cursor:default; }
+  .ss-empty:hover { background:transparent; }
+  /* Pagination */
+  .pagination { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; font-size: 12px; flex-wrap: wrap; gap: 8px; }
+  .pg-info { color: #64748b; }
+  .pg-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+  .pg-btn { padding: 6px 10px; font-size: 12px; margin: 0; background: #fff; color: #334155; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer; min-width: 34px; }
+  .pg-btn:hover:not(:disabled) { background: #f1f5f9; }
+  .pg-btn:disabled { opacity: .4; cursor: not-allowed; }
+  .pg-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+  /* Hamburger + mobile */
+  .hamburger-btn { display: none; position: fixed; top: 12px; left: 12px; z-index: 900; width: 40px; height: 40px; border-radius: 8px; background: #1e293b; color: #fff; border: 0; cursor: pointer; font-size: 20px; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,.15); padding: 0; margin: 0; }
+  .sidebar-overlay { display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner { display:inline-block; width:14px; height:14px; border:2px solid #cbd5e1; border-top-color:#2563eb; border-radius:50%; animation:spin .8s linear infinite; vertical-align:middle; margin-right:6px; }
+  .busy-toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#1e293b; color:#fff; padding:10px 20px; border-radius:8px; font-size:13px; z-index:2000; box-shadow:0 4px 20px rgba(0,0,0,.2); display:none; }
+  #printArea { display:none; }
+  @media (max-width: 768px) {
+    .hamburger-btn { display: flex; }
+    .sidebar { position: fixed; left: -260px; top: 0; bottom: 0; width: 250px; transition: left .3s ease; z-index: 850; overflow-y: auto; }
+    .sidebar.open { left: 0; box-shadow: 4px 0 20px rgba(0,0,0,.25); }
+    .main { padding: 60px 12px 12px 12px; margin-left: 0 !important; }
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.5); z-index: 800; }
+    .sidebar-overlay.show { display: block; }
+    .row > * { min-width: 100%; flex: 1 1 100%; }
+    .grid2 { grid-template-columns: 1fr; }
+    .kt-grid { grid-template-columns: 1fr; }
+    .panel { padding: 14px 12px; }
+    h1 { font-size: 19px; } h2 { font-size: 16px; }
+    .pagination { flex-direction: column; align-items: flex-start; }
+  }
+  @media print {
+    body > *:not(#printArea) { display:none !important; }
+    #printArea { display:block !important; padding:0; margin:0; }
+    #printArea .print-grid { display:grid !important; grid-template-columns:1fr 1fr 1fr !important; column-gap:4mm; row-gap:4mm; }
+    #printArea .kartu { page-break-inside:avoid; break-inside:avoid; padding:4mm 5mm; font-size:9.5px; border:1px solid #333; line-height:1.3; }
+    #printArea .kartu-header { padding-bottom:2mm; margin-bottom:2mm; }
+    #printArea .kartu-header .bumdes { font-size:11px; }
+    #printArea .kartu-header .judul { font-size:9.5px; }
+    #printArea .kartu-table td { padding:1mm 1.5mm; font-size:9.5px; }
+    #printArea .kartu-footer { margin-top:2mm; font-size:9px; }
+    #printArea .laporan-header { text-align:center; margin-bottom:6mm; border-bottom:2px solid #333; padding-bottom:3mm; }
+    #printArea .laporan-header .bumdes { font-weight:700; font-size:14px; }
+    #printArea .laporan-header h2 { font-size:13px; margin:2px 0; }
+    #printArea .laporan-header .meta { font-size:10px; color:#333; margin-top:2mm; }
+    #printArea .laporan-table { width:100%; border-collapse:collapse; font-size:10.5px; }
+    #printArea .laporan-table th { background:#f1f5f9; border:1px solid #94a3b8; padding:3px 5px; text-align:left; font-weight:600; }
+    #printArea .laporan-table td { border:1px solid #cbd5e1; padding:2.5px 5px; }
+    #printArea .laporan-table tbody tr:nth-child(even) { background:#f8fafc; }
+    #printArea .laporan-total { margin-top:5mm; font-size:11px; }
+    #printArea .laporan-total table { width:100%; border-collapse:collapse; }
+    #printArea .laporan-total td { padding:2px 6px; }
+    #printArea .laporan-total td:first-child { font-weight:600; width:45%; }
+    #printArea .laporan-footer { margin-top:5mm; font-size:9px; color:#64748b; text-align:right; font-style:italic; }
+  }
+</style>
 </head>
 <body>
 
-<header class="topbar">
-  <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
-  <h1 id="appTitle">🏦 BUMDes</h1>
-  <div class="topbar-info">
-    <span class="badge-info d-none-mobile" id="hdrNama">–</span>
-    <span class="badge-info" id="hdrInfo">🗃️ –</span>
-    <span class="badge-status syncing" id="hdrStatus">⏳ Memuat</span>
-    <button class="btn-refresh" id="hdrRefresh" title="Sinkron dari server">🔄</button>
-    <button class="btn-reset" data-action="reset-device" title="Reset perangkat">🗑️</button>
-  </div>
-</header>
+<button class="hamburger-btn" id="hamburgerBtn" onclick="toggleSidebar()">☰</button>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
-<aside class="sidebar" id="sidebar"><nav id="navMenu"></nav></aside>
-<div class="overlay" id="overlay"></div>
-
-<main class="content" id="content">
-  <div id="tab-dashboard" class="section"></div>
-  <div id="tab-setting" class="section"></div>
-  <div id="tab-petugas" class="section"></div>
-  <div id="tab-nasabah" class="section"></div>
-  <div id="tab-pinjaman" class="section"></div>
-  <div id="tab-siklus" class="section"></div>
-  <div id="tab-pembayaran" class="section"></div>
-  <div id="tab-penagihan" class="section"></div>
-  <div id="tab-tunggakan" class="section"></div>
-  <div id="tab-rekap" class="section"></div>
-  <div id="tab-laporan" class="section"></div>
-  <div id="tab-lap-petugas" class="section"></div>
-  <footer class="app-footer no-print">
-    <div class="footer-sync-bar" id="footerSyncBar">
-      <span id="syncInfo">⏳ Memuat...</span>
-      <button id="btnSyncNow" data-action="sync-now">🔄 Sinkron Sekarang</button>
-    </div>
-    <div class="footer-inner">
-      <span class="footer-brand">🏦 BUMDes · Sistem Pinjaman</span>
-      <span class="footer-version">Versi 24.5 · © 2026</span>
-    </div>
-  </footer>
-</main>
-
-<div class="modal-overlay" id="modalOverlay">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-head"><h3 id="modalTitle">Form</h3><button class="modal-x" id="modalClose" aria-label="Tutup">✕</button></div>
-    <div class="modal-body" id="modalBody"></div>
-    <div class="modal-foot"><button class="btn btn-ghost" id="modalCancel">Batal</button><button class="btn btn-success" id="modalSubmit">💾 Simpan</button></div>
+<div id="loginView" class="center">
+  <div class="card">
+    <h1>BUMDes — Login</h1>
+    <label>Username</label>
+    <input id="loginUser" autocomplete="username">
+    <label>Password</label>
+    <input id="loginPass" type="password" autocomplete="current-password">
+    <button id="loginBtn" onclick="doLogin()">Masuk</button>
+    <div id="loginErr" class="err"></div>
   </div>
 </div>
 
-<!-- v24.5: 5 ES Modules + import map (cache busting terpusat) -->
-<script type="importmap">
-{
-  "imports": {
-    "./js/core.js":  "./js/core.js?v=24.5",
-    "./js/api.js":   "./js/api.js?v=24.5",
-    "./js/ui.js":    "./js/ui.js?v=24.5",
-    "./js/forms.js": "./js/forms.js?v=24.5",
-    "./js/app.js":   "./js/app.js?v=24.5"
+<div id="appView" class="app hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">BUMDes App</div>
+    <div class="user" id="sidebarUser"></div>
+    <nav id="navMenu"></nav>
+    <button class="logout secondary" onclick="doLogout()">Keluar</button>
+  </aside>
+  <main class="main">
+    <section id="page-profil" class="hidden"></section>
+    <section id="page-nasabah" class="hidden"></section>
+    <section id="page-petugas" class="hidden"></section>
+    <section id="page-peminjaman" class="hidden"></section>
+    <section id="page-pembayaran" class="hidden"></section>
+    <section id="page-kartu" class="hidden"></section>
+    <section id="page-laporan" class="hidden"></section>
+    <section id="page-pendapatan" class="hidden"></section>
+    <section id="page-lapkeu" class="hidden"></section>
+    <section id="page-history" class="hidden"></section>
+    <section id="page-saya" class="hidden"></section>
+  </main>
+</div>
+
+<div id="modalOverlay" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle"></h3>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="secondary" onclick="closeModal()">Batal</button>
+      <button id="modalSaveBtn">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div id="busyToast" class="busy-toast"></div>
+<div id="printArea"></div>
+
+<script>
+/* ============================================================
+ * KONFIGURASI
+ * ============================================================ */
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbw3NhO7bqMCuIWSvGzoppTITkCUyacMuqpoEXB6y3a9LOT1W-IA0oPFbavB6id_URT_/exec';
+
+/* ============================================================
+ * STATE
+ * ============================================================ */
+const state = { token: null, user: null, loaded: {} };
+let currentUser = null;
+let currentPage = null;
+let db = { profil:{}, petugas:[], nasabah:[], peminjaman:[], pembayaran:[], pendapatan:[], history:[] };
+const paging = {};
+
+/* ============================================================
+ * HELPERS
+ * ============================================================ */
+function pad(n, len){ len = len||2; return String(n).padStart(len,'0'); }
+function yymmdd(dateStr) {
+  if (!dateStr) { const d=new Date(); return String(d.getFullYear()).slice(2)+pad(d.getMonth()+1,2)+pad(d.getDate(),2); }
+  const [y,m,d] = dateStr.split('-');
+  return y.slice(2) + m + d;
+}
+function todayStr() { const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1,2)+'-'+pad(d.getDate(),2); }
+function addMonths(p, n) {
+  const [y,m] = p.split('-').map(Number);
+  const d = new Date(y, m-1+n, 1);
+  return d.getFullYear()+'-'+pad(d.getMonth()+1,2);
+}
+function prevPeriode(p){ return addMonths(p, -1); }
+function periodeRange(start, end) { const r=[]; let c=start; while (c <= end) { r.push(c); c = addMonths(c, 1); } return r; }
+function currentPeriode() { const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1,2); }
+function nextMonthFromDate(dateStr) {
+  if (!dateStr) return currentPeriode();
+  const [y,m] = dateStr.split('-').map(Number);
+  const d = new Date(y, m, 1);
+  return d.getFullYear()+'-'+pad(d.getMonth()+1,2);
+}
+function fmtRp(n){ return 'Rp' + Number(n||0).toLocaleString('id-ID'); }
+function numVal(id) {
+  const el = document.getElementById(id);
+  if (!el) return 0;
+  const digits = String(el.value||'').replace(/[^\d]/g,'');
+  return digits === '' ? 0 : parseInt(digits, 10);
+}
+function initRupiahInputs(ids) {
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el || el._rupiahInit) return;
+    el._rupiahInit = true;
+    const raw = String(el.value||'').replace(/[^\d]/g,'');
+    if (raw !== '') el.value = parseInt(raw, 10).toLocaleString('id-ID');
+    el.addEventListener('input', () => {
+      const digits = el.value.replace(/[^\d]/g,'');
+      if (digits === '') { el.value = ''; return; }
+      el.value = parseInt(digits, 10).toLocaleString('id-ID');
+    });
+  });
+}
+function loadingPanel(msg) {
+  return '<div class="panel"><div style="padding:40px 20px;text-align:center;color:#64748b;font-size:13px">' +
+    '<span class="spinner"></span>' + (msg||'Memuat data...') + '</div></div>';
+}
+function showBusyToast(ms) {
+  const el = document.getElementById('busyToast');
+  el.textContent = 'Sistem sibuk, mencoba lagi... (' + Math.round(ms/1000) + 's)';
+  el.style.display = 'block';
+  clearTimeout(el._hideTimer);
+  el._hideTimer = setTimeout(() => { el.style.display = 'none'; }, ms + 500);
+}
+
+/* ============================================================
+ * SIDEBAR TOGGLE (mobile)
+ * ============================================================ */
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  const btn = document.getElementById('hamburgerBtn');
+  const isOpen = sidebar.classList.toggle('open');
+  overlay.classList.toggle('show', isOpen);
+  btn.textContent = isOpen ? '✕' : '☰';
+  document.body.style.overflow = isOpen ? 'hidden' : '';
+}
+function closeSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  if (sidebar.classList.contains('open')) toggleSidebar();
+}
+
+/* ============================================================
+ * PAGINATION
+ * ============================================================ */
+function pgHtml(key, total, perPage, currentPage, fnName) {
+  const totalPages = Math.max(1, Math.ceil(total / perPage));
+  if (totalPages <= 1) return total > 0 ? `<div class="pagination"><span class="pg-info">Menampilkan ${total} data</span></div>` : '';
+  fnName = fnName || 'changePage';
+  const b = (label, p, disabled, active) =>
+    `<button class="pg-btn ${active?'active':''}" ${disabled?'disabled':''} onclick="${fnName}('${key}', ${p})">${label}</button>`;
+  let html = `<div class="pagination"><span class="pg-info">Menampilkan ${Math.min((currentPage-1)*perPage+1,total)}–${Math.min(currentPage*perPage,total)} dari ${total}</span><div class="pg-btns">`;
+  html += b('«', 1, currentPage===1, false);
+  html += b('‹', currentPage-1, currentPage===1, false);
+  let start = Math.max(1, currentPage - 2);
+  let end = Math.min(totalPages, start + 4);
+  start = Math.max(1, end - 4);
+  for (let i = start; i <= end; i++) html += b(i, i, false, i===currentPage);
+  html += b('›', currentPage+1, currentPage===totalPages, false);
+  html += b('»', totalPages, currentPage===totalPages, false);
+  html += '</div></div>';
+  return html;
+}
+function paginate(items, key, perPage, fnName) {
+  perPage = perPage || 10;
+  const total = items.length;
+  const totalPages = Math.max(1, Math.ceil(total / perPage));
+  let page = paging[key] || 1;
+  if (page > totalPages) page = totalPages;
+  if (page < 1) page = 1;
+  paging[key] = page;
+  const start = (page - 1) * perPage;
+  return {
+    items: items.slice(start, start + perPage),
+    page, perPage, total, totalPages,
+    html: pgHtml(key, total, perPage, page, fnName)
+  };
+}
+function changePage(key, page) {
+  paging[key] = page;
+  rerenderCurrentPage();
+}
+function changeLaporanPage(key, page) {
+  paging[key] = page;
+  if (lastLaporan) {
+    document.getElementById('lp_preview').innerHTML = '<div class="panel" style="margin:0">' + renderLaporanPreview(lastLaporan) + '</div>';
   }
 }
-</script>
-<script type="module" src="./js/app.js?v=24.5"></script>
+function changeLapkeuPage(key, page) {
+  paging[key] = page;
+  if (lastLapkeu) {
+    document.getElementById('lk_preview').innerHTML = '<div class="panel" style="margin:0">' + renderLapkeuPreview(lastLapkeu) + '</div>';
+  }
+}
 
+/* ============================================================
+ * SEARCHABLE SELECT
+ * ============================================================ */
+function ssCreate(wrapId, cfg) {
+  const wrap = document.getElementById(wrapId);
+  if (!wrap) return;
+  const opts = cfg.options || [];
+  const curVal = cfg.value || '';
+  const curOpt = opts.find(o => String(o.value) === String(curVal));
+  wrap.classList.add('ss-wrap');
+  wrap.innerHTML = `
+    <input type="text" class="ss-input" placeholder="${cfg.placeholder||'Cari...'}" value="${curOpt ? curOpt.label : ''}" autocomplete="off">
+    <div class="ss-list hidden"></div>
+    <input type="hidden" class="ss-val" value="${curVal}">
+  `;
+  const inputEl = wrap.querySelector('.ss-input');
+  const listEl = wrap.querySelector('.ss-list');
+  const valEl = wrap.querySelector('.ss-val');
+  function renderList(filter) {
+    const q = String(filter||'').toLowerCase().trim();
+    const filtered = opts.filter(o =>
+      !q || String(o.label).toLowerCase().includes(q) || String(o.value).toLowerCase().includes(q)
+    );
+    if (!filtered.length) listEl.innerHTML = '<div class="ss-item ss-empty">Tidak ditemukan</div>';
+    else listEl.innerHTML = filtered.map(o => `<div class="ss-item" data-value="${o.value}">${o.label}</div>`).join('');
+  }
+  function openList() { renderList(''); listEl.classList.remove('hidden'); }
+  function closeList() {
+    listEl.classList.add('hidden');
+    const sel = opts.find(o => String(o.value) === String(valEl.value));
+    inputEl.value = sel ? sel.label : '';
+  }
+  inputEl.addEventListener('focus', () => { openList(); inputEl.select(); });
+  inputEl.addEventListener('input', () => { renderList(inputEl.value); listEl.classList.remove('hidden'); });
+  listEl.addEventListener('mousedown', (e) => {
+    const item = e.target.closest('.ss-item[data-value]');
+    if (!item) return;
+    e.preventDefault();
+    valEl.value = item.dataset.value;
+    const sel = opts.find(o => String(o.value) === String(item.dataset.value));
+    inputEl.value = sel ? sel.label : '';
+    listEl.classList.add('hidden');
+    if (cfg.onChange) cfg.onChange(valEl.value);
+  });
+  inputEl.addEventListener('blur', () => { setTimeout(closeList, 120); });
+  inputEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeList(); inputEl.blur(); }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const first = listEl.querySelector('.ss-item[data-value]');
+      if (first) first.dispatchEvent(new MouseEvent('mousedown', {bubbles:true}));
+    }
+  });
+}
+function ssGet(wrapId) {
+  const wrap = document.getElementById(wrapId);
+  if (!wrap) return '';
+  const val = wrap.querySelector('.ss-val');
+  return val ? val.value : '';
+}
+
+/* ============================================================
+ * API CLIENT
+ * ============================================================ */
+async function api(action, payload) {
+  payload = payload || {};
+  const bodyObj = Object.assign({ action, token: state.token || '' }, payload);
+  const body = JSON.stringify(bodyObj);
+  const MAX_RETRY = 3;
+  for (let attempt = 0; attempt <= MAX_RETRY; attempt++) {
+    let res;
+    try {
+      res = await fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body
+      });
+    } catch (e) { throw new Error('Koneksi gagal. Periksa internet / URL GAS.'); }
+    let data;
+    try { data = await res.json(); }
+    catch (e) { throw new Error('Respon tidak valid dari server'); }
+    if (data.busy) {
+      const wait = data.retryAfter || 3000;
+      if (attempt < MAX_RETRY) { showBusyToast(wait); await new Promise(r => setTimeout(r, wait)); continue; }
+      throw new Error('Server sibuk. Coba lagi beberapa saat.');
+    }
+    if (data.needLogin) { handleNeedLogin(); throw new Error('Sesi berakhir. Silakan login kembali.'); }
+    if (!data.ok) throw new Error(data.error || 'Terjadi kesalahan');
+    return data.data || {};
+  }
+  throw new Error('Gagal setelah beberapa percobaan');
+}
+
+/* ============================================================
+ * AUTH FLOW
+ * ============================================================ */
+async function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const errEl = document.getElementById('loginErr');
+  errEl.textContent = '';
+  if (!u || !p) { errEl.textContent = 'Username dan password wajib diisi.'; return; }
+  const btn = document.getElementById('loginBtn');
+  const orig = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Memeriksa...';
+  try {
+    const data = await api('login', { username: u, password: p });
+    state.token = data.token;
+    currentUser = data.user;
+    localStorage.setItem('bumdes_token', data.token);
+    localStorage.setItem('bumdes_user', JSON.stringify(data.user));
+    document.getElementById('loginUser').value = '';
+    document.getElementById('loginPass').value = '';
+    showApp(); loadAll();
+  } catch (e) {
+    let msg = e.message || 'Login gagal';
+    if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) msg = 'Server tidak dapat dihubungi. Periksa koneksi atau URL GAS.';
+    errEl.textContent = msg;
+  } finally { btn.disabled = false; btn.textContent = orig; }
+}
+function handleNeedLogin() {
+  localStorage.removeItem('bumdes_token');
+  localStorage.removeItem('bumdes_user');
+  state.token = null; state.user = null;
+  currentUser = null; currentPage = null;
+  state.loaded = {};
+  for (const k in paging) delete paging[k];
+  document.getElementById('appView').classList.add('hidden');
+  document.getElementById('loginView').classList.remove('hidden');
+  const errEl = document.getElementById('loginErr');
+  if (errEl) errEl.textContent = 'Sesi berakhir, silakan login kembali.';
+}
+function doLogout() {
+  if (state.token) {
+    fetch(GAS_URL, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'logout', token: state.token })
+    }).catch(() => {});
+  }
+  handleNeedLogin();
+}
+
+/* ============================================================
+ * APP SHELL + NAV (Grouped)
+ * ============================================================ */
+function showApp() {
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('appView').classList.remove('hidden');
+  document.getElementById('sidebarUser').innerHTML =
+    `<b>${currentUser.nama}</b><br><span class="badge role">${currentUser.role}</span>`;
+  buildNav();
+  const initial = currentUser.role === 'nasabah' ? 'saya' : 'profil';
+  showPage(initial);
+}
+function buildNav() {
+  const nav = document.getElementById('navMenu'); nav.innerHTML='';
+  const role = currentUser.role;
+  const groups = [];
+
+  // MASTER DATA
+  const masterItems = [{ id:'profil', label:'Profil BUMDes' }];
+  if (role === 'admin' || role === 'petugas') masterItems.push({ id:'nasabah', label:'Nasabah' });
+  if (role === 'admin') masterItems.push({ id:'petugas', label:'Petugas' });
+  groups.push({ title: 'Master Data', items: masterItems });
+
+  // TRANSAKSI
+  if (role === 'admin' || role === 'petugas') {
+    groups.push({ title: 'Transaksi', items: [
+      { id:'peminjaman', label:'Peminjaman' },
+      { id:'pembayaran', label:'Pembayaran' },
+      { id:'kartu', label:'Kartu Penagihan' }
+    ]});
+  }
+
+  // LAPORAN
+  if (role === 'admin' || role === 'petugas') {
+    const lapItems = [{ id:'laporan', label:'Laporan Operasional' }];
+    if (role === 'admin') lapItems.push({ id:'lapkeu', label:'Laporan Keuangan' });
+    groups.push({ title: 'Laporan', items: lapItems });
+  }
+
+  // KEUANGAN
+  if (role === 'admin') {
+    groups.push({ title: 'Keuangan', items: [{ id:'pendapatan', label:'Pendapatan BUMDes' }]});
+  }
+
+  // SISTEM
+  const systemItems = [];
+  if (role === 'admin' || role === 'petugas') systemItems.push({ id:'history', label: role === 'admin' ? 'Semua History' : 'History Saya' });
+  if (role === 'nasabah') systemItems.push({ id:'saya', label:'Data Saya' });
+  if (systemItems.length) groups.push({ title: 'Sistem', items: systemItems });
+
+  groups.forEach(g => {
+    const sec = document.createElement('div');
+    sec.className = 'nav-section';
+    sec.textContent = g.title;
+    nav.appendChild(sec);
+    g.items.forEach(it => {
+      const b = document.createElement('button');
+      b.textContent = it.label; b.dataset.page = it.id;
+      b.onclick = () => { showPage(it.id); closeSidebar(); };
+      nav.appendChild(b);
+    });
+  });
+}
+function showPage(id) {
+  ['profil','nasabah','petugas','peminjaman','pembayaran','kartu','laporan','pendapatan','lapkeu','history','saya']
+    .forEach(p => document.getElementById('page-'+p).classList.add('hidden'));
+  const el = document.getElementById('page-'+id);
+  if (el) el.classList.remove('hidden');
+  document.querySelectorAll('#navMenu button').forEach(b =>
+    b.classList.toggle('active', b.dataset.page===id));
+  currentPage = id;
+  const fn = RENDER_MAP[id];
+  if (fn) fn();
+}
+function rerenderCurrentPage() {
+  if (!currentUser || !currentPage) return;
+  const fn = RENDER_MAP[currentPage];
+  if (fn) fn();
+}
+
+/* ============================================================
+ * PROGRESSIVE LOADING
+ * ============================================================ */
+async function loadAll() {
+  if (currentUser.role === 'nasabah') {
+    try {
+      const data = await api('bootstrap_saya');
+      db.profil = data.profil || {};
+      db.nasabah = Array.isArray(data.nasabah) ? data.nasabah : (data.nasabah ? [data.nasabah] : []);
+      db.peminjaman = data.peminjaman || [];
+      db.pembayaran = data.pembayaran || [];
+      state.loaded.profil = true; state.loaded.nasabah = true;
+      state.loaded.peminjaman = true; state.loaded.pembayaran = true;
+      rerenderCurrentPage();
+    } catch(e) { console.error('bootstrap_saya', e); }
+    return;
+  }
+  try {
+    const data = await api('bootstrap_profil');
+    db.profil = data.profil || {};
+    state.loaded.profil = true;
+    rerenderCurrentPage();
+  } catch(e) { console.warn('profil', e); }
+  Promise.all([
+    api('bootstrap_petugas').then(d => { db.petugas = d.petugas || []; state.loaded.petugas = true; }).catch(e => console.warn(e)),
+    api('bootstrap_nasabah').then(d => { db.nasabah = d.nasabah || []; state.loaded.nasabah = true; }).catch(e => console.warn(e))
+  ]).then(() => rerenderCurrentPage());
+  Promise.all([
+    api('bootstrap_peminjaman').then(d => { db.peminjaman = d.peminjaman || []; state.loaded.peminjaman = true; }).catch(e => console.warn(e)),
+    api('bootstrap_pembayaran').then(d => { db.pembayaran = d.pembayaran || []; state.loaded.pembayaran = true; }).catch(e => console.warn(e))
+  ]).then(() => rerenderCurrentPage());
+  const stage4 = [];
+  if (currentUser.role === 'admin') {
+    stage4.push(api('bootstrap_pendapatan').then(d => { db.pendapatan = d.pendapatan || []; state.loaded.pendapatan = true; }).catch(e => console.warn(e)));
+  }
+  stage4.push(api('bootstrap_history').then(d => { db.history = d.history || []; state.loaded.history = true; }).catch(e => console.warn(e)));
+  Promise.all(stage4).then(() => rerenderCurrentPage());
+}
+async function refreshAfterSave(sections) {
+  const tasks = sections.map(sec => {
+    const action = 'bootstrap_' + sec;
+    return api(action).then(d => {
+      if (sec === 'profil') db.profil = d.profil || {};
+      else db[sec] = d[sec] || [];
+      state.loaded[sec] = true;
+    }).catch(e => console.warn('refresh ' + sec, e));
+  });
+  await Promise.all(tasks);
+  if (currentUser && currentUser.role !== 'nasabah') {
+    try { const d = await api('bootstrap_history'); db.history = d.history || []; state.loaded.history = true; } catch(e) {}
+  }
+  rerenderCurrentPage();
+}
+
+/* ============================================================
+ * LOOKUP & COMPUTE
+ * ============================================================ */
+function getNasabah(kode){ return db.nasabah.find(x=>x.kode===kode); }
+function getPetugas(kode){ return db.petugas.find(x=>x.kode===kode); }
+function getPeminjaman(kode){ return db.peminjaman.find(x=>x.kode===kode); }
+function totalPendapatan() { return (db.pendapatan||[]).reduce((s,p) => s + Number(p.jumlah||0), 0); }
+function hitungSisaPokok(kode) {
+  const pj = getPeminjaman(kode); if (!pj) return 0;
+  const paid = db.pembayaran.filter(b => b.peminjamanKode === kode)
+    .reduce((s,b) => s + (Number(b.angsuranPokokDibayar)||0), 0);
+  return Math.max(0, pj.plafon - paid);
+}
+function totalOutstandingPokok(excludeKode) {
+  return db.peminjaman
+    .filter(pj => pj.status === 'aktif' && pj.kode !== excludeKode)
+    .reduce((s,pj) => s + hitungSisaPokok(pj.kode), 0);
+}
+function nasabahPunyaPinjamanAktif(nasabahKode, excludeKode) {
+  return db.peminjaman.some(pj =>
+    pj.nasabahKode === nasabahKode && pj.status === 'aktif' &&
+    pj.kode !== excludeKode && hitungSisaPokok(pj.kode) > 0);
+}
+function getBungaAcuanAtPeriod(pjKode, periode) {
+  const pj = getPeminjaman(pjKode); if (!pj) return 0;
+  const paidPokok = db.pembayaran
+    .filter(b => b.peminjamanKode === pjKode && b.periode < periode)
+    .reduce((s,b) => s + (Number(b.angsuranPokokDibayar)||0), 0);
+  const sisaPokok = Math.max(0, pj.plafon - paidPokok);
+  return Math.round(sisaPokok * (pj.bungaPersen||0) / 100);
+}
+function periodIsBungaPaid(pjKode, targetPeriode) {
+  const pj = getPeminjaman(pjKode); if (!pj) return false;
+  const allPay = db.pembayaran.filter(b => b.peminjamanKode === pjKode);
+  for (const pay of allPay) {
+    if (pay.periode < targetPeriode) continue;
+    if (!pay.bungaDibayar || pay.bungaDibayar <= 0) continue;
+    const bungaAtPay = getBungaAcuanAtPeriod(pjKode, pay.periode);
+    if (bungaAtPay <= 0) continue;
+    const kali = Math.floor(pay.bungaDibayar / bungaAtPay);
+    if (kali <= 0) continue;
+    const oldestSettled = addMonths(pay.periode, -(kali - 1));
+    if (targetPeriode >= oldestSettled) return true;
+  }
+  return false;
+}
+function periodIsBungaPaidBefore(pjKode, targetPeriode, beforePeriode) {
+  const pj = getPeminjaman(pjKode); if (!pj) return false;
+  const allPay = db.pembayaran.filter(b => b.peminjamanKode === pjKode && b.periode < beforePeriode);
+  for (const pay of allPay) {
+    if (pay.periode < targetPeriode) continue;
+    if (!pay.bungaDibayar || pay.bungaDibayar <= 0) continue;
+    const bungaAtPay = getBungaAcuanAtPeriod(pjKode, pay.periode);
+    if (bungaAtPay <= 0) continue;
+    const kali = Math.floor(pay.bungaDibayar / bungaAtPay);
+    if (kali <= 0) continue;
+    const oldestSettled = addMonths(pay.periode, -(kali - 1));
+    if (targetPeriode >= oldestSettled) return true;
+  }
+  return false;
+}
+function findNearestUnpaidPeriode(pjKode) {
+  const pj = getPeminjaman(pjKode); if (!pj) return currentPeriode();
+  const mulai = pj.mulaiPembayaran || pj.mulaiPeriode || currentPeriode();
+  const cur = currentPeriode();
+  let per = mulai;
+  for (let i = 0; i < 240; i++) {
+    if (!periodIsBungaPaid(pjKode, per)) return per;
+    if (per >= cur) return addMonths(per, 1);
+    per = addMonths(per, 1);
+  }
+  return cur;
+}
+function computeKartu(peminjamanKode, periode, petugasNama) {
+  const pj = getPeminjaman(peminjamanKode); if (!pj) return null;
+  const allPay = db.pembayaran.filter(b => b.peminjamanKode === peminjamanKode);
+  const paidPokokBefore = allPay.filter(b => b.periode < periode).reduce((s,b) => s + (Number(b.angsuranPokokDibayar)||0), 0);
+  const sisaPokok = Math.max(0, pj.plafon - paidPokokBefore);
+  const bungaAcuan = Math.round(sisaPokok * (pj.bungaPersen||0) / 100);
+  const mulai = pj.mulaiPembayaran || pj.mulaiPeriode || currentPeriode();
+  const pp = prevPeriode(periode);
+  const periodsBefore = periodeRange(mulai, pp);
+  const allPeriodsUpToCurrent = periodeRange(mulai, periode);
+  let tunggakan = 0;
+  for (const p of periodsBefore) if (!periodIsBungaPaid(peminjamanKode, p)) tunggakan++;
+  const bungaKali = 1 + tunggakan;
+  const bungaHarusBayar = bungaKali * bungaAcuan;
+  let statusBungaLalu = '-';
+  if (periodsBefore.length > 0) statusBungaLalu = periodIsBungaPaid(peminjamanKode, pp) ? 'Lunas' : 'Belum dibayar';
+  const dendaPerBulan = Number(pj.denda || 0);
+  let totalDendaObligations = 0;
+  if (dendaPerBulan > 0) {
+    for (const Q of allPeriodsUpToCurrent) {
+      const beforeQ = periodeRange(mulai, prevPeriode(Q));
+      let hasTunggakanAtQ = false;
+      for (const B of beforeQ) {
+        if (!periodIsBungaPaidBefore(peminjamanKode, B, Q)) { hasTunggakanAtQ = true; break; }
+      }
+      if (hasTunggakanAtQ) totalDendaObligations += dendaPerBulan;
+    }
+  }
+  const totalDendaPaid = allPay.filter(b => b.periode < periode).reduce((s,b) => s + (Number(b.dendaDibayar)||0), 0);
+  const denda = Math.max(0, totalDendaObligations - totalDendaPaid);
+  return { peminjaman: pj, nasabah: getNasabah(pj.nasabahKode), periode, sisaPokok,
+    statusBungaLalu, tunggakan, bungaKali, bungaHarusBayar,
+    totalDendaPaid, totalDendaObligations, denda, dendaPerBulan,
+    bungaAcuan, petugas: petugasNama||'—' };
+}
+function activePeminjamanAtPeriode(periode) {
+  return db.peminjaman.filter(pj => {
+    if (pj.status !== 'aktif') return false;
+    const mulai = pj.mulaiPembayaran || pj.mulaiPeriode || currentPeriode();
+    if (mulai > periode) return false;
+    const paidPokok = db.pembayaran.filter(b => b.peminjamanKode === pj.kode && b.periode < periode)
+      .reduce((s,b) => s + (Number(b.angsuranPokokDibayar)||0), 0);
+    return (pj.plafon - paidPokok) > 0;
+  });
+}
+// Helper for tenor-aware periods
+function getTenorPeriods(pj) {
+  const mulai = pj.mulaiPembayaran || currentPeriode();
+  const tenor = Number(pj.tenorBulan) || 0;
+  if (tenor <= 0) return null; // no limit
+  const periods = [];
+  for (let i = 0; i < tenor; i++) periods.push(addMonths(mulai, i));
+  return periods;
+}
+
+/* ============================================================
+ * MODAL HELPERS
+ * ============================================================ */
+function openModal(title, bodyHtml, saveFn) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = bodyHtml;
+  const btn = document.getElementById('modalSaveBtn');
+  btn.disabled = false; btn.textContent = 'Simpan';
+  btn.onclick = async () => {
+    if (btn.disabled) return;
+    btn.disabled = true; btn.textContent = 'Menyimpan...';
+    try { await saveFn(); }
+    catch (e) {
+      const errDiv = document.querySelector('.modal-body .err');
+      if (errDiv) errDiv.textContent = e.message || 'Gagal menyimpan';
+      else alert('Gagal menyimpan: ' + e.message);
+    } finally { btn.disabled = false; btn.textContent = 'Simpan'; }
+  };
+  document.getElementById('modalOverlay').classList.add('show');
+}
+function closeModal() { document.getElementById('modalOverlay').classList.remove('show'); }
+
+/* ============================================================
+ * RENDER: PROFIL
+ * ============================================================ */
+function renderProfil() {
+  const el = document.getElementById('page-profil');
+  if (!state.loaded.profil) { el.innerHTML = loadingPanel('Memuat profil BUMDes...'); return; }
+  const p = db.profil || {};
+  const editable = currentUser.role === 'admin';
+  el.innerHTML = `
+    <div class="panel">
+      <h2>Profil BUMDes</h2>
+      <div class="grid2">
+        <div><label>Nama BUMDes</label><input id="pf_nama" value="${p.nama||''}" ${editable?'':'disabled'}></div>
+        <div><label>Desa</label><input id="pf_desa" value="${p.desa||''}" ${editable?'':'disabled'}></div>
+        <div><label>Kecamatan</label><input id="pf_kec" value="${p.kec||''}" ${editable?'':'disabled'}></div>
+        <div><label>Kabupaten</label><input id="pf_kab" value="${p.kab||''}" ${editable?'':'disabled'}></div>
+        <div><label>Ketua</label><input id="pf_ketua" value="${p.ketua||''}" ${editable?'':'disabled'}></div>
+        <div><label>Sekretaris</label><input id="pf_sek" value="${p.sek||''}" ${editable?'':'disabled'}></div>
+        <div><label>Bendahara</label><input id="pf_bend" value="${p.bend||''}" ${editable?'':'disabled'}></div>
+        <div><label>Telepon</label><input id="pf_telp" value="${p.telp||''}" ${editable?'':'disabled'}></div>
+      </div>
+      <label>Alamat</label>
+      <textarea id="pf_alamat" rows="2" ${editable?'':'disabled'}>${p.alamat||''}</textarea>
+      <div id="profilMsg"></div>
+      <button onclick="saveProfil()" ${editable?'':'disabled'}>${editable?'Simpan Profil':'Hanya Admin yang Dapat Mengubah'}</button>
+    </div>`;
+}
+async function saveProfil() {
+  const msg = document.getElementById('profilMsg');
+  msg.textContent = '';
+  const data = {
+    nama: document.getElementById('pf_nama').value, desa: document.getElementById('pf_desa').value,
+    kec: document.getElementById('pf_kec').value, kab: document.getElementById('pf_kab').value,
+    ketua: document.getElementById('pf_ketua').value, sek: document.getElementById('pf_sek').value,
+    bend: document.getElementById('pf_bend').value, telp: document.getElementById('pf_telp').value,
+    alamat: document.getElementById('pf_alamat').value
+  };
+  try {
+    await api('save_profil', data);
+    msg.innerHTML = '<div class="ok">Profil BUMDes disimpan.</div>';
+    await refreshAfterSave(['profil']);
+  } catch (e) { msg.innerHTML = '<div class="err">' + (e.message || 'Gagal') + '</div>'; }
+}
+
+/* ============================================================
+ * RENDER: NASABAH
+ * ============================================================ */
+function renderNasabah() {
+  const el = document.getElementById('page-nasabah');
+  if (!state.loaded.nasabah) { el.innerHTML = loadingPanel('Memuat data nasabah...'); return; }
+  const pg = paginate(db.nasabah, 'nasabah', 10);
+  const rows = pg.items.map(n => `
+    <tr>
+      <td><span class="kode">${n.kode}</span></td><td>${n.nama}</td>
+      <td>${n.alamat||'-'}</td><td>${n.telp||'-'}</td><td>${n.username}</td><td>${n.status}</td>
+      <td class="actions">
+        <button class="small" onclick="openNasabahModal('${n.kode}')">Edit</button>
+        <button class="small danger" onclick="deleteNasabah('${n.kode}')">Hapus</button>
+      </td>
+    </tr>`).join('');
+  el.innerHTML = `
+    <div class="panel">
+      <div class="row" style="margin-bottom:10px">
+        <h2 style="flex:1;margin:0">Data Nasabah</h2>
+        <button onclick="openNasabahModal()">+ Tambah Nasabah</button>
+      </div>
+      <p class="hint">Format ID: <code>NS-xxx</code>. Semua petugas berwenang boleh melayani semua nasabah.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Kode</th><th>Nama</th><th>Alamat</th><th>Telp</th><th>Username</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="7">Belum ada data.</td></tr>'}</tbody>
+        </table>
+      </div>
+      ${pg.html}
+    </div>`;
+}
+function openNasabahModal(kode) {
+  const n = kode ? getNasabah(kode) : { nama:'', alamat:'', telp:'', username:'', password:'', status:'aktif' };
+  openModal(kode ? 'Edit Nasabah' : 'Tambah Nasabah', `
+    <div class="grid2">
+      <div><label>Nama</label><input id="ns_nama" value="${n.nama}"></div>
+      <div><label>Telepon</label><input id="ns_telp" value="${n.telp||''}"></div>
+      <div><label>Username</label><input id="ns_username" value="${n.username}"></div>
+      <div><label>Password</label><input id="ns_password" value="${n.password||''}" placeholder="${kode?'(kosongkan jika tidak ubah)':''}"></div>
+      <div><label>Status</label>
+        <select id="ns_status">
+          <option value="aktif" ${n.status==='aktif'?'selected':''}>Aktif</option>
+          <option value="nonaktif" ${n.status==='nonaktif'?'selected':''}>Nonaktif</option>
+        </select>
+      </div>
+    </div>
+    <label>Alamat</label>
+    <textarea id="ns_alamat" rows="2">${n.alamat||''}</textarea>
+    <div id="ns_err" class="err"></div>
+  `, () => saveNasabah(kode));
+}
+async function saveNasabah(kode) {
+  const errEl = document.getElementById('ns_err'); errEl.textContent = '';
+  const data = {
+    kode: kode || '',
+    nama: document.getElementById('ns_nama').value.trim(),
+    alamat: document.getElementById('ns_alamat').value.trim(),
+    telp: document.getElementById('ns_telp').value.trim(),
+    username: document.getElementById('ns_username').value.trim(),
+    password: document.getElementById('ns_password').value,
+    status: document.getElementById('ns_status').value
+  };
+  if (!data.nama || !data.username) { errEl.textContent = 'Nama & username wajib.'; return; }
+  if (!kode && !data.password) { errEl.textContent = 'Password wajib untuk nasabah baru.'; return; }
+  try { await api('nasabah_save', data); closeModal(); await refreshAfterSave(['nasabah']); }
+  catch (e) { errEl.textContent = e.message || 'Gagal menyimpan'; }
+}
+async function deleteNasabah(kode) {
+  const n = getNasabah(kode); if (!n) return;
+  if (nasabahPunyaPinjamanAktif(kode)) { alert('Nasabah masih punya pinjaman aktif.'); return; }
+  if (!confirm(`Hapus nasabah "${n.nama}"?`)) return;
+  try { await api('nasabah_delete', { kode }); await refreshAfterSave(['nasabah']); }
+  catch (e) { alert('Gagal: ' + e.message); }
+}
+
+/* ============================================================
+ * RENDER: PETUGAS
+ * ============================================================ */
+function renderPetugas() {
+  const el = document.getElementById('page-petugas');
+  if (!state.loaded.petugas) { el.innerHTML = loadingPanel('Memuat data petugas...'); return; }
+  const pg = paginate(db.petugas, 'petugas', 10);
+  const rows = pg.items.map(p => `
+    <tr>
+      <td><span class="kode">${p.kode}</span></td><td>${p.nama}</td><td>${p.username}</td><td>${p.status}</td>
+      <td class="actions">
+        <button class="small" onclick="openPetugasModal('${p.kode}')">Edit</button>
+        <button class="small danger" onclick="deletePetugas('${p.kode}')">Hapus</button>
+      </td>
+    </tr>`).join('');
+  el.innerHTML = `
+    <div class="panel">
+      <div class="row" style="margin-bottom:10px">
+        <h2 style="flex:1;margin:0">Data Petugas</h2>
+        <button onclick="openPetugasModal()">+ Tambah Petugas</button>
+      </div>
+      <p class="hint">Format ID: <code>PT-xxx</code>. History aktivitas petugas bersifat privat per petugas.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Kode</th><th>Nama</th><th>Username</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="5">Belum ada data.</td></tr>'}</tbody>
+        </table>
+      </div>
+      ${pg.html}
+    </div>`;
+}
+function openPetugasModal(kode) {
+  const p = kode ? getPetugas(kode) : { nama:'', username:'', password:'', status:'aktif' };
+  openModal(kode ? 'Edit Petugas' : 'Tambah Petugas', `
+    <div class="grid2">
+      <div><label>Nama</label><input id="pt_nama" value="${p.nama}"></div>
+      <div><label>Status</label>
+        <select id="pt_status">
+          <option value="aktif" ${p.status==='aktif'?'selected':''}>Aktif</option>
+          <option value="nonaktif" ${p.status==='nonaktif'?'selected':''}>Nonaktif</option>
+        </select>
+      </div>
+      <div><label>Username</label><input id="pt_username" value="${p.username}"></div>
+      <div><label>Password</label><input id="pt_password" value="${p.password||''}" placeholder="${kode?'(kosongkan jika tidak ubah)':''}"></div>
+    </div>
+    <div id="pt_err" class="err"></div>
+  `, () => savePetugas(kode));
+}
+async function savePetugas(kode) {
+  const errEl = document.getElementById('pt_err'); errEl.textContent = '';
+  const data = {
+    kode: kode || '',
+    nama: document.getElementById('pt_nama').value.trim(),
+    username: document.getElementById('pt_username').value.trim(),
+    password: document.getElementById('pt_password').value,
+    status: document.getElementById('pt_status').value
+  };
+  if (!data.nama || !data.username) { errEl.textContent = 'Nama & username wajib.'; return; }
+  if (!kode && !data.password) { errEl.textContent = 'Password wajib untuk petugas baru.'; return; }
+  try { await api('petugas_save', data); closeModal(); await refreshAfterSave(['petugas']); }
+  catch (e) { errEl.textContent = e.message || 'Gagal menyimpan'; }
+}
+async function deletePetugas(kode) {
+  const p = getPetugas(kode); if (!p) return;
+  if (!confirm(`Hapus petugas "${p.nama}"?`)) return;
+  try { await api('petugas_delete', { kode }); await refreshAfterSave(['petugas']); }
+  catch (e) { alert('Gagal: ' + e.message); }
+}
+
+/* ============================================================
+ * RENDER: PEMINJAMAN
+ * ============================================================ */
+let pjFilterNasabah = '';
+function resetPjFilter() { pjFilterNasabah = ''; renderPeminjaman(); }
+
+function renderPeminjaman() {
+  const el = document.getElementById('page-peminjaman');
+  if (!state.loaded.peminjaman || !state.loaded.nasabah) {
+    el.innerHTML = loadingPanel('Memuat data peminjaman...'); return;
+  }
+  const modal = totalPendapatan();
+  const outstanding = totalOutstandingPokok();
+  const available = Math.max(0, modal - outstanding);
+  const filtered = db.peminjaman.filter(p => {
+    if (pjFilterNasabah && p.nasabahKode !== pjFilterNasabah) return false;
+    return true;
+  });
+  const isFiltered = !!pjFilterNasabah;
+  const filteredInfo = isFiltered
+    ? `<div class="hint" style="margin-bottom:8px;padding:6px 10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px">
+         <b>Hasil filter:</b> ${filtered.length} peminjaman · Nasabah: <b>${getNasabah(pjFilterNasabah)?.nama||pjFilterNasabah}</b>
+         <button class="small secondary" style="margin-left:8px" onclick="resetPjFilter()">Reset</button></div>` : '';
+  const pg = paginate(filtered, 'peminjaman', 10);
+  const rows = pg.items.map(p => {
+    const nas = getNasabah(p.nasabahKode) || {nama:'?'};
+    const sisa = hitungSisaPokok(p.kode);
+    return `
+      <tr>
+        <td><span class="kode">${p.kode}</span></td>
+        <td>${nas.nama}</td><td>${p.mulaiPembayaran}</td>
+        <td>${fmtRp(p.plafon)}</td><td>${fmtRp(sisa)}</td>
+        <td>${p.tenorBulan ? p.tenorBulan + ' bln' : '-'}</td>
+        <td>${p.bungaPersen}%</td><td>${fmtRp(p.denda||0)}</td><td>${p.status}</td>
+        <td class="actions">
+          <button class="small" onclick="openPembayaranModalForPeminjaman('${p.kode}')">Bayar</button>
+          <button class="small" onclick="openPeminjamanModal('${p.kode}')">Edit</button>
+          <button class="small danger" onclick="deletePeminjaman('${p.kode}')">Hapus</button>
+        </td>
+      </tr>`;
+  }).join('');
+  el.innerHTML = `
+    <div class="panel">
+      <div class="row" style="margin-bottom:10px">
+        <h2 style="flex:1;margin:0">Data Peminjaman</h2>
+        <button onclick="openPeminjamanModal()">+ Tambah Peminjaman</button>
+      </div>
+      <p class="hint">
+        Total Pendapatan: <b>${fmtRp(modal)}</b> ·
+        Outstanding pokok: <b>${fmtRp(outstanding)}</b> ·
+        Dana tersedia: <b>${fmtRp(available)}</b><br>
+        <b>Aturan:</b> nasabah hanya boleh memiliki 1 pinjaman aktif; plafon ≤ dana tersedia; peminjaman dengan pembayaran tidak dapat dihapus.<br>
+        <b>Bunga akumulatif:</b> dihitung dari sisa pokok. <b>Tenor</b> hanya untuk laporan (batas bulan tampil di laporan).<br>
+        <b>Denda:</b> per bulan tunggakan sesuai perjanjian.
+      </p>
+      <div class="row" style="gap:10px; margin-bottom:10px; align-items:flex-end">
+        <div style="min-width:240px; max-width:320px; flex:0 0 auto">
+          <label style="margin-top:0">Filter Nasabah</label>
+          <div id="ss_pjfilter_nasabah"></div>
+        </div>
+      </div>
+      ${filteredInfo}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Kode</th><th>Nasabah</th><th>Mulai Bayar</th><th>Plafon</th><th>Sisa Pokok</th><th>Tenor</th><th>Bunga%</th><th>Denda/bln</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="10">'+(isFiltered ? 'Tidak ada data yang cocok.' : 'Belum ada data.')+'</td></tr>'}</tbody>
+        </table>
+      </div>
+      ${pg.html}
+    </div>`;
+  ssCreate('ss_pjfilter_nasabah', {
+    options: [{ value:'', label:'Semua Nasabah' }, ...db.nasabah.map(n => ({ value: n.kode, label: `${n.kode} — ${n.nama}` }))],
+    value: pjFilterNasabah, placeholder: 'Cari nasabah...',
+    onChange: (v) => { pjFilterNasabah = v; paging.peminjaman = 1; renderPeminjaman(); }
+  });
+}
+function openPeminjamanModal(kode) {
+  const p = kode ? getPeminjaman(kode) : {
+    nasabahKode: db.nasabah[0]?.kode || '',
+    petugasKode: currentUser.role==='petugas' ? currentUser.kode : (db.petugas[0]?.kode || ''),
+    tanggalPencairan: todayStr(), mulaiPembayaran: nextMonthFromDate(todayStr()),
+    plafon: 1000000, bungaPersen: 1, denda: 0, tenorBulan: 12, status:'aktif'
+  };
+  const tanggalPencairan = p.tanggalPencairan || todayStr();
+  const mulaiPembayaran = p.mulaiPembayaran || nextMonthFromDate(tanggalPencairan);
+  const modal = totalPendapatan();
+  const outstandingOther = totalOutstandingPokok(kode);
+  const available = Math.max(0, modal - outstandingOther);
+  openModal(kode ? 'Edit Peminjaman' : 'Tambah Peminjaman', `
+    <div class="grid2">
+      <div><label>Nasabah</label><div id="ss_pj_nasabah"></div></div>
+      <div><label>Petugas</label><div id="ss_pj_petugas"></div></div>
+      <div><label>Tanggal Pencairan</label><input id="pj_tanggal" type="date" value="${tanggalPencairan}"></div>
+      <div><label>Mulai Pembayaran (YYYY-MM)</label><input id="pj_mulaiPembayaran" value="${mulaiPembayaran}" maxlength="7"></div>
+      <div><label>Plafon</label><input id="pj_plafon" type="text" inputmode="numeric" value="${p.plafon}"></div>
+      <div><label>Bunga (%/bulan dari sisa pokok)</label><input id="pj_bunga" type="number" step="0.01" value="${p.bungaPersen}"></div>
+      <div><label>Denda per Bulan Tunggakan (perjanjian)</label><input id="pj_denda" type="text" inputmode="numeric" value="${p.denda ?? 0}"></div>
+      <div><label>Tenor (bulan) — untuk laporan</label><input id="pj_tenor" type="number" min="1" value="${p.tenorBulan||12}" placeholder="12"></div>
+      <div><label>Status</label>
+        <select id="pj_status">
+          <option value="aktif" ${p.status==='aktif'?'selected':''}>Aktif</option>
+          <option value="lunas" ${p.status==='lunas'?'selected':''}>Lunas</option>
+          <option value="batal" ${p.status==='batal'?'selected':''}>Batal</option>
+        </select>
+      </div>
+    </div>
+    <div class="hint">
+      Total Pendapatan: <b>${fmtRp(modal)}</b> · Outstanding lain: <b>${fmtRp(outstandingOther)}</b> · Dana tersedia: <b>${fmtRp(available)}</b>
+    </div>
+    <div class="hint" id="pj_liveInfo"></div>
+    ${kode ? `<div class="hint">Kode: <span class="kode">${kode}</span></div>` : ''}
+    <div id="pj_err" class="err"></div>
+  `, () => savePeminjaman(kode));
+
+  ssCreate('ss_pj_nasabah', { options: db.nasabah.map(n => ({ value: n.kode, label: `${n.kode} — ${n.nama}` })), value: p.nasabahKode, placeholder: 'Cari nasabah...' });
+  ssCreate('ss_pj_petugas', { options: db.petugas.map(x => ({ value: x.kode, label: `${x.kode} — ${x.nama}` })), value: p.petugasKode, placeholder: 'Cari petugas...' });
+
+  initRupiahInputs(['pj_plafon', 'pj_denda']);
+  const plafonEl = document.getElementById('pj_plafon');
+  const bungaEl = document.getElementById('pj_bunga');
+  const dendaEl = document.getElementById('pj_denda');
+  const tenorEl = document.getElementById('pj_tenor');
+  const tanggalEl = document.getElementById('pj_tanggal');
+  const mulaiEl = document.getElementById('pj_mulaiPembayaran');
+  const liveInfo = document.getElementById('pj_liveInfo');
+
+  function updateLiveInfo() {
+    const plafon = numVal('pj_plafon');
+    const persen = Number(bungaEl.value) || 0;
+    const dendaPerBulan = numVal('pj_denda');
+    const tenor = Number(tenorEl.value) || 0;
+    const bungaBulan1 = Math.round(plafon * persen / 100);
+    if (liveInfo) {
+      liveInfo.innerHTML =
+        `Bunga bulan pertama: <b>${fmtRp(bungaBulan1)}</b>. Bunga akumulatif jika tunggakan.<br>
+         Denda per bulan tunggakan: <b>${fmtRp(dendaPerBulan)}</b>.<br>
+         Tenor: <b>${tenor} bulan</b> (untuk batas tampil laporan saja).`;
+    }
+  }
+  plafonEl.oninput = updateLiveInfo;
+  bungaEl.oninput = updateLiveInfo;
+  dendaEl.oninput = updateLiveInfo;
+  tenorEl.oninput = updateLiveInfo;
+  tanggalEl.onchange = () => { mulaiEl.value = nextMonthFromDate(tanggalEl.value); };
+  updateLiveInfo();
+}
+async function savePeminjaman(kode) {
+  const errEl = document.getElementById('pj_err'); errEl.textContent = '';
+  const nasKode = ssGet('ss_pj_nasabah');
+  const petKode = ssGet('ss_pj_petugas');
+  const data = {
+    kode: kode || '',
+    nasabahKode: nasKode, petugasKode: petKode,
+    tanggalPencairan: document.getElementById('pj_tanggal').value,
+    mulaiPembayaran: document.getElementById('pj_mulaiPembayaran').value,
+    plafon: numVal('pj_plafon'),
+    bungaPersen: Number(document.getElementById('pj_bunga').value),
+    denda: numVal('pj_denda'),
+    tenorBulan: Number(document.getElementById('pj_tenor').value) || 0,
+    status: document.getElementById('pj_status').value,
+    nasabahNama: getNasabah(nasKode)?.nama || ''
+  };
+  if (!data.nasabahKode || !data.petugasKode || !data.tanggalPencairan || !/^\d{4}-\d{2}$/.test(data.mulaiPembayaran) || !data.plafon) {
+    errEl.textContent = 'Data wajib belum lengkap.'; return;
+  }
+  try { await api('peminjaman_save', data); closeModal(); await refreshAfterSave(['peminjaman']); }
+  catch (e) { errEl.textContent = e.message || 'Gagal menyimpan'; }
+}
+async function deletePeminjaman(kode) {
+  const p = getPeminjaman(kode); if (!p) return;
+  if (db.pembayaran.some(b => b.peminjamanKode === kode)) { alert('Peminjaman sudah punya pembayaran.'); return; }
+  if (!confirm(`Hapus peminjaman ${kode}?`)) return;
+  try { await api('peminjaman_delete', { kode }); await refreshAfterSave(['peminjaman']); }
+  catch (e) { alert('Gagal: ' + e.message); }
+}
+
+/* ============================================================
+ * RENDER: PEMBAYARAN
+ * ============================================================ */
+let pmFilterNasabah = '';
+let pmFilterPeriode = '';
+function resetPmFilter() { pmFilterNasabah = ''; pmFilterPeriode = ''; paging.pembayaran = 1; renderPembayaran(); }
+function openPembayaranModalForPeminjaman(peminjamanKode) { openPembayaranModal(null, peminjamanKode); }
+
+function renderPembayaran() {
+  const el = document.getElementById('page-pembayaran');
+  if (!state.loaded.pembayaran || !state.loaded.peminjaman || !state.loaded.nasabah) {
+    el.innerHTML = loadingPanel('Memuat data pembayaran...'); return;
+  }
+  const filtered = db.pembayaran.filter(b => {
+    if (pmFilterNasabah) {
+      const pj = getPeminjaman(b.peminjamanKode);
+      if (!pj || pj.nasabahKode !== pmFilterNasabah) return false;
+    }
+    if (pmFilterPeriode && !String(b.periode||'').startsWith(pmFilterPeriode)) return false;
+    return true;
+  });
+  const isFiltered = pmFilterNasabah || pmFilterPeriode;
+  const filteredInfo = isFiltered
+    ? `<div class="hint" style="margin-bottom:8px;padding:6px 10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px">
+         <b>Hasil filter:</b> ${filtered.length} pembayaran
+         ${pmFilterNasabah ? ' · Nasabah: <b>'+(getNasabah(pmFilterNasabah)?.nama||pmFilterNasabah)+'</b>' : ''}
+         ${pmFilterPeriode ? ' · Periode: <b>'+pmFilterPeriode+'</b>' : ''}
+         <button class="small secondary" style="margin-left:8px" onclick="resetPmFilter()">Reset</button></div>` : '';
+  const pg = paginate(filtered, 'pembayaran', 10);
+  const rows = pg.items.map(b => {
+    const pj = getPeminjaman(b.peminjamanKode);
+    const nas = pj ? getNasabah(pj.nasabahKode) : null;
+    return `
+      <tr>
+        <td><span class="kode">${b.kode}</span></td>
+        <td>${nas?.nama||'-'}</td>
+        <td>${b.periode}</td><td>${b.tanggalBayar}</td>
+        <td>${fmtRp(b.angsuranPokokDibayar)}</td>
+        <td>${fmtRp(b.bungaDibayar)}</td>
+        <td>${fmtRp(b.dendaDibayar||0)}</td>
+        <td>${b.keterangan||'-'}</td>
+        <td class="actions">
+          <button class="small" onclick="openPembayaranModal('${b.kode}')">Edit</button>
+          <button class="small danger" onclick="deletePembayaran('${b.kode}')">Hapus</button>
+        </td>
+      </tr>`;
+  }).join('');
+  el.innerHTML = `
+    <div class="panel">
+      <div class="row" style="margin-bottom:10px">
+        <h2 style="flex:1;margin:0">Data Pembayaran</h2>
+        <button onclick="openPembayaranModal()">+ Tambah Pembayaran</button>
+      </div>
+      <p class="hint">Format ID: <code>NS-xxx-PJ-yymmdd-BY-yymmdd</code>. Bunga akumulatif dari sisa pokok. Pokok tidak boleh melebihi sisa pokok.</p>
+      <div class="row" style="gap:10px; margin-bottom:10px; align-items:flex-end">
+        <div style="min-width:240px; max-width:320px; flex:0 0 auto">
+          <label style="margin-top:0">Filter Nasabah</label>
+          <div id="ss_pmfilter_nasabah"></div>
+        </div>
+        <div style="min-width:160px; max-width:220px; flex:0 0 auto">
+          <label style="margin-top:0">Filter Periode (YYYY-MM)</label>
+          <input id="pmfilter_periode" value="${pmFilterPeriode}" maxlength="7" placeholder="YYYY-MM">
+        </div>
+      </div>
+      ${filteredInfo}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Kode</th><th>Nasabah</th><th>Periode</th><th>Tgl Bayar</th><th>Pokok</th><th>Bunga</th><th>Denda</th><th>Ket</th><th>Aksi</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="9">'+(isFiltered ? 'Tidak ada data cocok.' : 'Belum ada data.')+'</td></tr>'}</tbody>
+        </table>
+      </div>
+      ${pg.html}
+    </div>`;
+  ssCreate('ss_pmfilter_nasabah', {
+    options: [{ value:'', label:'Semua Nasabah' }, ...db.nasabah.map(n => ({ value: n.kode, label: `${n.kode} — ${n.nama}` }))],
+    value: pmFilterNasabah, placeholder: 'Cari nasabah...',
+    onChange: (v) => { pmFilterNasabah = v; paging.pembayaran = 1; renderPembayaran(); }
+  });
+  const perEl = document.getElementById('pmfilter_periode');
+  if (perEl) perEl.addEventListener('change', () => { pmFilterPeriode = perEl.value.trim(); paging.pembayaran = 1; renderPembayaran(); });
+}
+function openPembayaranModal(kode, presetPeminjamanKode) {
+  const isNew = !kode;
+  const pjInit = presetPeminjamanKode || db.peminjaman[0]?.kode || '';
+  let initPeriode, initTanggal;
+  if (isNew) {
+    initPeriode = pjInit ? findNearestUnpaidPeriode(pjInit) : currentPeriode();
+    initTanggal = todayStr();
+  } else {
+    const b0 = db.pembayaran.find(x=>x.kode===kode);
+    initPeriode = b0 ? b0.periode : currentPeriode();
+    initTanggal = b0 ? b0.tanggalBayar : todayStr();
+  }
+  const b = isNew ? {
+    peminjamanKode: pjInit, periode: initPeriode, tanggalBayar: initTanggal,
+    petugasKode: currentUser.role==='petugas' ? currentUser.kode : (db.petugas[0]?.kode || ''),
+    angsuranPokokDibayar: 0, bungaDibayar: 0, dendaDibayar: 0, keterangan:''
+  } : db.pembayaran.find(x=>x.kode===kode);
+
+  openModal(kode ? 'Edit Pembayaran' : 'Tambah Pembayaran', `
+    <div class="grid2">
+      <div><label>Peminjaman</label><div id="ss_pm_peminjaman"></div></div>
+      <div><label>Periode (YYYY-MM)</label><input id="pm_periode" value="${b.periode}"></div>
+      <div><label>Tanggal Bayar</label><input id="pm_tanggal" type="date" value="${b.tanggalBayar}"></div>
+      <div><label>Pokok Dibayar (maks = sisa pokok)</label><input id="pm_pokok" type="text" inputmode="numeric" value="${b.angsuranPokokDibayar}"></div>
+      <div><label>Bunga Dibayar (akumulatif)</label><input id="pm_bunga" type="text" inputmode="numeric" value="${b.bungaDibayar}"></div>
+      <div><label>Denda Dibayar (auto)</label><input id="pm_denda" type="text" inputmode="numeric" value="${b.dendaDibayar||0}"></div>
+    </div>
+    <label>Keterangan</label>
+    <input id="pm_ket" value="${b.keterangan||''}">
+    ${kode ? `<div class="hint">Kode: <span class="kode">${kode}</span></div>` : ''}
+    <div class="hint" id="pm_info"></div>
+    <div id="pm_err" class="err"></div>
+  `, () => savePembayaran(kode));
+
+  initRupiahInputs(['pm_pokok', 'pm_bunga', 'pm_denda']);
+
+  const refreshInfo = () => {
+    const pjKode = ssGet('ss_pm_peminjaman');
+    const per = document.getElementById('pm_periode').value;
+    const k = computeKartu(pjKode, per, currentUser.nama);
+    if (!k) { document.getElementById('pm_info').textContent=''; return; }
+    const dendaPerBulan = Number(k.peminjaman.denda || 0);
+    let paidOther = 0;
+    if (kode) paidOther = db.pembayaran.filter(x => x.peminjamanKode === pjKode && x.kode !== kode).reduce((s,x) => s + (Number(x.angsuranPokokDibayar)||0), 0);
+    else paidOther = db.pembayaran.filter(x => x.peminjamanKode === pjKode).reduce((s,x) => s + (Number(x.angsuranPokokDibayar)||0), 0);
+    const sisaPokokForPay = Math.max(0, k.peminjaman.plafon - paidOther);
+    document.getElementById('pm_info').innerHTML =
+      `Info periode <b>${per}</b>: sisa pokok <b>${fmtRp(sisaPokokForPay)}</b><br>` +
+      `<b>Bunga akumulatif:</b> ${fmtRp(k.bungaAcuan)} × <b>${k.bungaKali}</b> = <b>${fmtRp(k.bungaHarusBayar)}</b><br>` +
+      `Status bunga lalu: <b>${k.statusBungaLalu}</b> · Tunggakan: <b>${k.tunggakan} bln</b> · ` +
+      `Denda/bulan: <b>${fmtRp(dendaPerBulan)}</b> · Denda dibayar: <b>${fmtRp(k.totalDendaPaid)}</b> · ` +
+      `<b>Denda terutang: ${fmtRp(k.denda)}</b><br>` +
+      `Pokok maksimal: <b>${fmtRp(sisaPokokForPay)}</b>.`;
+    if (isNew) {
+      document.getElementById('pm_pokok').value = sisaPokokForPay.toLocaleString('id-ID');
+      document.getElementById('pm_bunga').value = k.bungaHarusBayar.toLocaleString('id-ID');
+      document.getElementById('pm_denda').value = k.denda.toLocaleString('id-ID');
+    }
+  };
+  ssCreate('ss_pm_peminjaman', {
+    options: db.peminjaman.map(p => ({ value: p.kode, label: `${p.kode} — ${getNasabah(p.nasabahKode)?.nama||'?'}` })),
+    value: b.peminjamanKode, placeholder: 'Cari peminjaman...',
+    onChange: (v) => {
+      if (isNew) document.getElementById('pm_periode').value = findNearestUnpaidPeriode(v);
+      refreshInfo();
+    }
+  });
+  if (isNew) {
+    const tglEl = document.getElementById('pm_tanggal');
+    tglEl.addEventListener('change', () => {
+      const t = tglEl.value;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(t)) {
+        document.getElementById('pm_periode').value = t.substring(0, 7);
+        refreshInfo();
+      }
+    });
+  }
+  document.getElementById('pm_periode').oninput = refreshInfo;
+  refreshInfo();
+}
+async function savePembayaran(kode) {
+  const errEl = document.getElementById('pm_err'); errEl.textContent = '';
+  const data = {
+    kode: kode || '',
+    peminjamanKode: ssGet('ss_pm_peminjaman'),
+    periode: document.getElementById('pm_periode').value,
+    tanggalBayar: document.getElementById('pm_tanggal').value,
+    petugasKode: currentUser.role==='petugas' ? currentUser.kode : (db.petugas[0]?.kode || null),
+    angsuranPokokDibayar: numVal('pm_pokok'),
+    bungaDibayar: numVal('pm_bunga'),
+    dendaDibayar: numVal('pm_denda'),
+    keterangan: document.getElementById('pm_ket').value.trim()
+  };
+  if (!data.peminjamanKode || !/^\d{4}-\d{2}$/.test(data.periode)) { errEl.textContent = 'Peminjaman & periode wajib.'; return; }
+  try { await api('pembayaran_save', data); closeModal(); await refreshAfterSave(['pembayaran']); }
+  catch (e) { errEl.textContent = e.message || 'Gagal menyimpan'; }
+}
+async function deletePembayaran(kode) {
+  const b = db.pembayaran.find(x=>x.kode===kode); if (!b) return;
+  if (!confirm('Hapus pembayaran ini?')) return;
+  try { await api('pembayaran_delete', { kode }); await refreshAfterSave(['pembayaran']); }
+  catch (e) { alert('Gagal: ' + e.message); }
+}
+
+/* ============================================================
+ * RENDER: KARTU PENAGIHAN
+ * ============================================================ */
+function renderKartu() {
+  const el = document.getElementById('page-kartu');
+  if (!state.loaded.nasabah || !state.loaded.peminjaman || !state.loaded.pembayaran) {
+    el.innerHTML = loadingPanel('Memuat data...'); return;
+  }
+  el.innerHTML = `
+    <div class="panel">
+      <h2>Kartu Penagihan — Per Nasabah</h2>
+      <p class="hint">Pilih nasabah dan periode. Kartu hanya info periode tagihan, bukan total tagihan.</p>
+      <div class="row">
+        <div><label>Nasabah</label><div id="ss_kt_nasabah"></div></div>
+        <div><label>Periode (YYYY-MM)</label><input id="kt_periode" value="${currentPeriode()}"></div>
+        <div style="flex:0 0 auto"><button onclick="previewKartuSatu()">Tampilkan</button></div>
+        <div style="flex:0 0 auto"><button class="secondary" onclick="cetakKartuSatu()">Cetak</button></div>
+      </div>
+      <div id="kt_preview"></div>
+    </div>
+    <div class="panel">
+      <h2>Kartu Penagihan massal — per Periode</h2>
+      <p class="hint">Cetak kartu penagihan untuk semua nasabah. Orientasi landscape, <b>6 kartu/lembar</b> (3 kolom × 2 baris).</p>
+      <div class="row">
+        <div><label>Periode (YYYY-MM)</label><input id="km_periode" value="${currentPeriode()}"></div>
+        <div style="flex:0 0 auto"><button onclick="previewKartuMassal()">Tampilkan</button></div>
+        <div style="flex:0 0 auto"><button class="secondary" onclick="cetakKartuMassal()">Cetak Semua</button></div>
+      </div>
+      <div id="km_preview"></div>
+    </div>`;
+  ssCreate('ss_kt_nasabah', {
+    options: db.nasabah.map(n => ({ value: n.kode, label: `${n.kode} — ${n.nama}` })),
+    value: db.nasabah[0]?.kode || '', placeholder: 'Cari nasabah...'
+  });
+}
+function buildKartuData(nasabahKode, periode) {
+  const pjList = db.peminjaman.filter(pj => pj.nasabahKode === nasabahKode && pj.status === 'aktif');
+  return pjList.map(pj => computeKartu(pj.kode, periode, currentUser.nama)).filter(Boolean);
+}
+function renderKartuHtml(k) {
+  return `
+    <div class="kartu">
+      <div class="kartu-header">
+        <div class="bumdes">${db.profil.nama||'BUMDes'}</div>
+        <div class="judul">KARTU PENAGIHAN</div>
+      </div>
+      <table class="kartu-table">
+        <tr><td>Kode Peminjaman</td><td>${k.peminjaman.kode}</td></tr>
+        <tr><td>Nasabah</td><td>${k.nasabah?.nama||'-'} (${k.nasabah?.kode||'-'})</td></tr>
+        <tr><td>Periode Tagihan</td><td>${k.periode}</td></tr>
+        <tr><td>Sisa Pokok Acuan</td><td>${fmtRp(k.sisaPokok)}</td></tr>
+        <tr><td>Bunga Harus Dibayar</td><td>${fmtRp(k.bungaAcuan)} × ${k.bungaKali} = <b>${fmtRp(k.bungaHarusBayar)}</b></td></tr>
+        <tr><td>Status Bunga Periode Lalu</td><td>${k.statusBungaLalu}</td></tr>
+        <tr><td>Jumlah Periode Tunggakan</td><td>${k.tunggakan} bulan</td></tr>
+        <tr><td>Denda per Bulan (Perjanjian)</td><td>${fmtRp(k.dendaPerBulan)}</td></tr>
+        <tr><td>Denda Periode Ini</td><td>${fmtRp(k.denda)}</td></tr>
+      </table>
+      <div class="kartu-footer">
+        <div>Petugas: ${k.petugas}</div>
+        <div class="kartu-note">Info periode tagihan.</div>
+      </div>
+    </div>`;
+}
+let lastKartuSatu = null, lastKartuMassal = null;
+function setPageOrientation(orient) {
+  let style = document.getElementById('dynamicPageStyle');
+  if (!style) { style = document.createElement('style'); style.id='dynamicPageStyle'; document.head.appendChild(style); }
+  style.textContent = '@page { size: A4 ' + orient + '; margin: 8mm; }';
+}
+function previewKartuSatu() {
+  const nasKode = ssGet('ss_kt_nasabah');
+  const per = document.getElementById('kt_periode').value;
+  if (!/^\d{4}-\d{2}$/.test(per)) { alert('Format periode YYYY-MM'); return; }
+  const data = buildKartuData(nasKode, per); lastKartuSatu = data;
+  const el = document.getElementById('kt_preview');
+  if (!data.length) { el.innerHTML = '<p>Peminjaman aktif untuk nasabah ini tidak ditemukan.</p>'; return; }
+  el.innerHTML = `<p class="hint">${data.length} kartu siap dicetak.</p><div class="kt-grid">${data.map(renderKartuHtml).join('')}</div>`;
+}
+function cetakKartuSatu() {
+  if (!lastKartuSatu || !lastKartuSatu.length) { alert('Tampilkan dulu.'); return; }
+  setPageOrientation('landscape');
+  document.getElementById('printArea').innerHTML = `<div class="print-grid">${lastKartuSatu.map(renderKartuHtml).join('')}</div>`;
+  window.print();
+}
+function previewKartuMassal() {
+  const per = document.getElementById('km_periode').value;
+  if (!/^\d{4}-\d{2}$/.test(per)) { alert('Format periode YYYY-MM'); return; }
+  const pjList = activePeminjamanAtPeriode(per);
+  const data = pjList.map(pj => computeKartu(pj.kode, per, currentUser.nama)).filter(Boolean);
+  lastKartuMassal = data;
+  const el = document.getElementById('km_preview');
+  if (!data.length) { el.innerHTML = '<p>Tidak ada peminjaman aktif pada periode ini.</p>'; return; }
+  const pages = Math.ceil(data.length / 6);
+  el.innerHTML = `<p class="hint">${data.length} kartu siap dicetak (≈ ${pages} halaman A4 landscape, 6 kartu/lembar).</p><div class="kt-grid">${data.map(renderKartuHtml).join('')}</div>`;
+}
+function cetakKartuMassal() {
+  if (!lastKartuMassal || !lastKartuMassal.length) { alert('Tampilkan dulu.'); return; }
+  setPageOrientation('landscape');
+  document.getElementById('printArea').innerHTML = `<div class="print-grid">${lastKartuMassal.map(renderKartuHtml).join('')}</div>`;
+  window.print();
+}
+
+/* ============================================================
+ * RENDER: LAPORAN OPERASIONAL (dengan range + tenor-aware)
+ * ============================================================ */
+let lastLaporan = null;
+let lpFilter = { jenis: 'pembayaran', awal: currentPeriode(), akhir: currentPeriode(), nasabah: 'all', petugas: 'all' };
+
+function renderLaporan() {
+  const el = document.getElementById('page-laporan');
+  if (!state.loaded.nasabah || !state.loaded.petugas) {
+    el.innerHTML = loadingPanel('Memuat data...'); return;
+  }
+  const isAdmin = currentUser.role === 'admin';
+  const isPetugas = currentUser.role === 'petugas';
+  const petugasField = isAdmin
+    ? `<div><label>Petugas</label><div id="ss_lp_petugas"></div></div>`
+    : `<div><label>Petugas (terkunci)</label><div class="scope-locked">${currentUser.kode} — ${currentUser.nama}</div></div>`;
+  el.innerHTML = `
+    <div class="panel">
+      <h2>Laporan Operasional</h2>
+      <p class="hint">Periode range: <code>YYYY-MM</code> awal s/d akhir. Laporan <b>tunggakan</b> hanya menampilkan periode sesuai <b>tenor</b> nasabah (bukan 1 tahun penuh jika tenor lebih pendek).</p>
+      <div class="row">
+        <div><label>Jenis Laporan</label>
+          <select id="lp_jenis">
+            <option value="pembayaran">Laporan Angsuran (Pembayaran)</option>
+            <option value="peminjaman">Laporan Pencairan Pinjaman</option>
+            <option value="tunggakan">Laporan Tunggakan (per periode, tenor-aware)</option>
+            <option value="aktivitas">Laporan Aktivitas Petugas</option>
+            <option value="ringkasan">Laporan Ringkasan</option>
+          </select>
+        </div>
+        <div><label>Periode Awal (YYYY-MM)</label>
+          <input id="lp_awal" value="${lpFilter.awal}" maxlength="7" placeholder="YYYY-MM">
+        </div>
+        <div><label>Periode Akhir (YYYY-MM)</label>
+          <input id="lp_akhir" value="${lpFilter.akhir}" maxlength="7" placeholder="YYYY-MM">
+        </div>
+        ${petugasField}
+        <div><label>Nasabah</label><div id="ss_lp_nasabah"></div></div>
+        <div style="flex:0 0 auto;display:flex;gap:8px;align-items:flex-end">
+          <button onclick="previewLaporan()">Tampilkan</button>
+          <button class="secondary" onclick="cetakLaporan()">Cetak</button>
+        </div>
+      </div>
+      <div id="lp_preview" style="margin-top:14px"></div>
+    </div>`;
+  if (isAdmin) {
+    ssCreate('ss_lp_petugas', {
+      options: [{value:'all', label:'Semua Petugas'}, ...db.petugas.map(p => ({ value: p.kode, label: `${p.kode} — ${p.nama}` }))],
+      value: lpFilter.petugas, placeholder: 'Cari petugas...'
+    });
+  }
+  ssCreate('ss_lp_nasabah', {
+    options: [{value:'all', label:'Semua Nasabah (massal)'}, ...db.nasabah.map(n => ({ value: n.kode, label: `${n.kode} — ${n.nama}` }))],
+    value: lpFilter.nasabah, placeholder: 'Cari nasabah...'
+  });
+  document.getElementById('lp_jenis').value = lpFilter.jenis;
+}
+function laporanScope() {
+  if (currentUser.role === 'petugas') return { kode: currentUser.kode, nama: currentUser.nama };
+  if (currentUser.role === 'admin') {
+    const v = ssGet('ss_lp_petugas') || 'all';
+    if (v === 'all') return null;
+    const pet = getPetugas(v); return { kode: v, nama: pet ? pet.nama : v };
+  }
+  return null;
+}
+function buildLaporan(jenis, awal, akhir, scope, nasabahFilter) {
+  const inScopePetugas = (kode) => !scope || kode === scope.kode;
+  const inScopeNasabah = (kode) => !nasabahFilter || nasabahFilter === 'all' || kode === nasabahFilter;
+  if (jenis === 'pembayaran') {
+    const rows = db.pembayaran.filter(b => b.periode >= awal && b.periode <= akhir)
+      .filter(b => inScopePetugas(b.petugasKode))
+      .filter(b => { const pj = getPeminjaman(b.peminjamanKode); return pj && inScopeNasabah(pj.nasabahKode); });
+    return { jenis, awal, akhir, scope, nasabahFilter, rows };
+  }
+  if (jenis === 'peminjaman') {
+    // Filter by tanggalPencairan month within range
+    const rows = db.peminjaman.filter(pj => {
+      const m = String(pj.tanggalPencairan||'').substring(0,7);
+      return m >= awal && m <= akhir;
+    })
+      .filter(pj => inScopePetugas(pj.petugasKode))
+      .filter(pj => inScopeNasabah(pj.nasabahKode));
+    return { jenis, awal, akhir, scope, nasabahFilter, rows };
+  }
+  if (jenis === 'tunggakan') {
+    // Per-periode rows, limited by tenor
+    const rows = [];
+    db.peminjaman
+      .filter(pj => inScopePetugas(pj.petugasKode))
+      .filter(pj => inScopeNasabah(pj.nasabahKode))
+      .forEach(pj => {
+        const tenorPeriods = getTenorPeriods(pj);
+        let periods;
+        if (tenorPeriods) {
+          periods = tenorPeriods.filter(per => per >= awal && per <= akhir);
+        } else {
+          periods = periodeRange(awal, akhir);
+        }
+        periods.forEach(per => {
+          const k = computeKartu(pj.kode, per, currentUser.nama);
+          if (!k) return;
+          rows.push({
+            kode: pj.kode,
+            nasabah: k.nasabah,
+            periode: per,
+            sisaPokok: k.sisaPokok,
+            bungaAcuan: k.bungaAcuan,
+            bungaKali: k.bungaKali,
+            statusBunga: periodIsBungaPaid(pj.kode, per) ? 'Lunas' : 'Belum dibayar',
+            tunggakan: k.tunggakan,
+            denda: k.denda,
+            dendaPerBulan: k.dendaPerBulan
+          });
+        });
+      });
+    rows.sort((a,b) => a.periode.localeCompare(b.periode) || a.kode.localeCompare(b.kode));
+    return { jenis, awal, akhir, scope, nasabahFilter, rows };
+  }
+  if (jenis === 'aktivitas') {
+    let rows = db.history.filter(h => {
+      const m = (h.waktu || '').substring(0,7);
+      return m >= awal && m <= akhir;
+    });
+    if (scope) rows = rows.filter(h => h.petugas === scope.nama);
+    if (nasabahFilter && nasabahFilter !== 'all') {
+      const n = getNasabah(nasabahFilter); if (n) rows = rows.filter(h => h.nasabah === n.nama);
+    }
+    return { jenis, awal, akhir, scope, nasabahFilter, rows };
+  }
+  if (jenis === 'ringkasan') {
+    let pay = db.pembayaran.filter(b => b.periode >= awal && b.periode <= akhir).filter(b => inScopePetugas(b.petugasKode));
+    if (nasabahFilter && nasabahFilter !== 'all') pay = pay.filter(b => { const pj = getPeminjaman(b.peminjamanKode); return pj && pj.nasabahKode === nasabahFilter; });
+    const pj = db.peminjaman.filter(p => {
+      const m = String(p.tanggalPencairan||'').substring(0,7);
+      return m >= awal && m <= akhir;
+    }).filter(p => inScopePetugas(p.petugasKode)).filter(p => inScopeNasabah(p.nasabahKode));
+    const tunggakanList = [];
+    db.peminjaman
+      .filter(p => p.status === 'aktif' && p.mulaiPembayaran <= akhir)
+      .filter(p => inScopePetugas(p.petugasKode)).filter(p => inScopeNasabah(p.nasabahKode))
+      .forEach(p => {
+        const k = computeKartu(p.kode, akhir, currentUser.nama);
+        if (k && (k.tunggakan > 0 || k.denda > 0)) tunggakanList.push(k);
+      });
+    let hist = db.history.filter(h => { const m = (h.waktu || '').substring(0,7); return m >= awal && m <= akhir; });
+    if (scope) hist = hist.filter(h => h.petugas === scope.nama);
+    if (nasabahFilter && nasabahFilter !== 'all') { const n = getNasabah(nasabahFilter); if (n) hist = hist.filter(h => h.nasabah === n.nama); }
+    return { jenis, awal, akhir, scope, nasabahFilter, rows: { pay, pj, tunggakanList, hist } };
+  }
+  return { jenis, awal, akhir, scope, nasabahFilter, rows: [] };
+}
+function laporanJudul(jenis) {
+  return { pembayaran:'LAPORAN ANGSURAN', peminjaman:'LAPORAN PENCAIRAN PINJAMAN',
+    tunggakan:'LAPORAN TUNGGAKAN (PER PERIODE)', aktivitas:'LAPORAN AKTIVITAS PETUGAS',
+    ringkasan:'LAPORAN RINGKASAN' }[jenis] || 'LAPORAN';
+}
+function laporanScopeText(scope) { return scope ? (scope.kode + ' — ' + scope.nama) : 'Semua Petugas'; }
+function laporanNasabahText(nasabahFilter) {
+  if (!nasabahFilter || nasabahFilter === 'all') return 'Semua Nasabah (massal)';
+  const n = getNasabah(nasabahFilter);
+  return n ? (n.kode + ' — ' + n.nama) : nasabahFilter;
+}
+function renderLaporanPreview(data) {
+  const { jenis, awal, akhir, scope, nasabahFilter, rows } = data;
+  const meta = `<div class="hint" style="margin-bottom:10px">Periode: <b>${awal}</b> s/d <b>${akhir}</b> · Petugas: <b>${laporanScopeText(scope)}</b> · Nasabah: <b>${laporanNasabahText(nasabahFilter)}</b></div>`;
+  if (jenis === 'pembayaran') {
+    const pg = paginate(rows, 'lp_pembayaran', 10, 'changeLaporanPage');
+    const totPokok = rows.reduce((s,b) => s + (Number(b.angsuranPokokDibayar)||0), 0);
+    const totBunga = rows.reduce((s,b) => s + (Number(b.bungaDibayar)||0), 0);
+    const totDenda = rows.reduce((s,b) => s + (Number(b.dendaDibayar)||0), 0);
+    return meta + `<div class="table-wrap"><table><thead><tr><th>Kode</th><th>Nasabah</th><th>Periode</th><th>Tgl Bayar</th><th>Pokok</th><th>Bunga</th><th>Denda</th><th>Ket</th><th>Petugas</th></tr></thead><tbody>${pg.items.map(b => {
+      const pj = getPeminjaman(b.peminjamanKode); const nas = pj ? getNasabah(pj.nasabahKode) : null;
+      const pet = b.petugasKode ? getPetugas(b.petugasKode) : null;
+      return `<tr><td><span class="kode">${b.kode}</span></td><td>${nas?.nama||'-'}</td><td>${b.periode}</td><td>${b.tanggalBayar}</td><td>${fmtRp(b.angsuranPokokDibayar)}</td><td>${fmtRp(b.bungaDibayar)}</td><td>${fmtRp(b.dendaDibayar||0)}</td><td>${b.keterangan||'-'}</td><td>${pet?pet.nama:'-'}</td></tr>`;
+    }).join('') || '<tr><td colspan="9">Tidak ada data.</td></tr>'}</tbody></table></div>${pg.html}
+      <div class="hint" style="margin-top:10px"><b>Ringkasan:</b> ${rows.length} transaksi · Pokok: <b>${fmtRp(totPokok)}</b> · Bunga: <b>${fmtRp(totBunga)}</b> · Denda: <b>${fmtRp(totDenda)}</b></div>`;
+  }
+  if (jenis === 'peminjaman') {
+    const pg = paginate(rows, 'lp_peminjaman', 10, 'changeLaporanPage');
+    const totPlafon = rows.reduce((s,pj) => s + (Number(pj.plafon)||0), 0);
+    return meta + `<div class="table-wrap"><table><thead><tr><th>Kode</th><th>Nasabah</th><th>Petugas</th><th>Tgl Pencairan</th><th>Plafon</th><th>Tenor</th><th>Bunga%</th><th>Denda/bln</th><th>Status</th></tr></thead><tbody>${pg.items.map(pj => {
+      const nas = getNasabah(pj.nasabahKode); const pet = pj.petugasKode ? getPetugas(pj.petugasKode) : null;
+      return `<tr><td><span class="kode">${pj.kode}</span></td><td>${nas?.nama||'-'}</td><td>${pet?pet.nama:'-'}</td><td>${pj.tanggalPencairan||'-'}</td><td>${fmtRp(pj.plafon)}</td><td>${pj.tenorBulan||'-'} bln</td><td>${pj.bungaPersen}%</td><td>${fmtRp(pj.denda||0)}</td><td>${pj.status}</td></tr>`;
+    }).join('') || '<tr><td colspan="9">Tidak ada data.</td></tr>'}</tbody></table></div>${pg.html}
+      <div class="hint" style="margin-top:10px"><b>Ringkasan:</b> ${rows.length} pencairan · Total Plafon: <b>${fmtRp(totPlafon)}</b></div>`;
+  }
+  if (jenis === 'tunggakan') {
+    const pg = paginate(rows, 'lp_tunggakan', 10, 'changeLaporanPage');
+    const totSisa = rows.reduce((s,k) => s + (k.sisaPokok||0), 0);
+    const totDenda = rows.reduce((s,k) => s + (k.denda||0), 0);
+    return meta + `<p class="hint">Menampilkan <b>${rows.length}</b> baris (per nasabah per periode). Periode dibatasi sesuai <b>tenor</b> nasabah — jika tenor lebih pendek dari range, bulan setelah tenor tidak ditampilkan.</p>
+      <div class="table-wrap"><table><thead><tr><th>Kode</th><th>Nasabah</th><th>Periode</th><th>Sisa Pokok</th><th>Bunga Acuan</th><th>Status Bunga</th><th>Tunggakan</th><th>Denda</th></tr></thead><tbody>${pg.items.map(k => `<tr>
+        <td><span class="kode">${k.kode}</span></td><td>${k.nasabah?.nama||'-'}</td><td>${k.periode}</td>
+        <td>${fmtRp(k.sisaPokok)}</td><td>${fmtRp(k.bungaAcuan)}</td>
+        <td>${k.statusBunga}</td><td>${k.tunggakan} bln</td><td>${fmtRp(k.denda)}</td>
+      </tr>`).join('') || '<tr><td colspan="8">Tidak ada data.</td></tr>'}</tbody></table></div>${pg.html}
+      <div class="hint" style="margin-top:10px"><b>Ringkasan:</b> ${rows.length} baris · Total Sisa Pokok: <b>${fmtRp(totSisa)}</b> · Total Denda: <b>${fmtRp(totDenda)}</b></div>`;
+  }
+  if (jenis === 'aktivitas') {
+    const pg = paginate(rows, 'lp_aktivitas', 10, 'changeLaporanPage');
+    return meta + `<div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Petugas</th><th>Nasabah</th><th>Aksi</th></tr></thead><tbody>${pg.items.map(h => `<tr><td>${h.waktu}</td><td>${h.petugas}</td><td>${h.nasabah||'-'}</td><td>${h.aksi}</td></tr>`).join('') || '<tr><td colspan="4">Tidak ada aktivitas.</td></tr>'}</tbody></table></div>${pg.html}
+      <div class="hint" style="margin-top:10px"><b>Ringkasan:</b> ${rows.length} aktivitas</div>`;
+  }
+  if (jenis === 'ringkasan') {
+    const { pay, pj, tunggakanList, hist } = rows;
+    const totPlafon = pj.reduce((s,p) => s + (Number(p.plafon)||0), 0);
+    const totPokok = pay.reduce((s,b) => s + (Number(b.angsuranPokokDibayar)||0), 0);
+    const totBunga = pay.reduce((s,b) => s + (Number(b.bungaDibayar)||0), 0);
+    const totDenda = tunggakanList.reduce((s,k) => s + (k.denda||0), 0);
+    return meta + `<table><thead><tr><th>Kategori</th><th>Jumlah</th><th>Nilai</th></tr></thead><tbody>
+      <tr><td>Pencairan Pinjaman</td><td>${pj.length}</td><td>Total plafon: ${fmtRp(totPlafon)}</td></tr>
+      <tr><td>Angsuran Masuk</td><td>${pay.length}</td><td>Pokok ${fmtRp(totPokok)} · Bunga ${fmtRp(totBunga)}</td></tr>
+      <tr><td>Tunggakan &amp; Denda</td><td>${tunggakanList.length}</td><td>Total denda: ${fmtRp(totDenda)}</td></tr>
+      <tr><td>Aktivitas Petugas</td><td>${hist.length}</td><td>—</td></tr>
+      </tbody></table>`;
+  }
+  return '';
+}
+function renderLaporanPrint(data) {
+  const { jenis, awal, akhir, scope, nasabahFilter, rows } = data;
+  const now = new Date();
+  const tgl = `${pad(now.getDate())}/${pad(now.getMonth()+1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const header = `<div class="laporan-header"><div class="bumdes">${db.profil.nama||'BUMDes'}</div>
+    <h2>${laporanJudul(jenis)}</h2>
+    <div class="meta">Periode: <b>${awal}</b> s/d <b>${akhir}</b> | Petugas: <b>${laporanScopeText(scope)}</b> | Nasabah: <b>${laporanNasabahText(nasabahFilter)}</b><br>
+    Dicetak: ${tgl} oleh ${currentUser.nama} (${currentUser.role})</div></div>`;
+  let body = '', totalHtml = '';
+  if (jenis === 'pembayaran') {
+    const totPokok = rows.reduce((s,b) => s + (Number(b.angsuranPokokDibayar)||0), 0);
+    const totBunga = rows.reduce((s,b) => s + (Number(b.bungaDibayar)||0), 0);
+    const totDenda = rows.reduce((s,b) => s + (Number(b.dendaDibayar)||0), 0);
+    body = `<table class="laporan-table"><thead><tr><th>No</th><th>Kode</th><th>Nasabah</th><th>Periode</th><th>Tgl Bayar</th><th>Pokok</th><th>Bunga</th><th>Denda</th><th>Ket</th><th>Petugas</th></tr></thead><tbody>${rows.map((b,i) => {
+      const pj = getPeminjaman(b.peminjamanKode); const nas = pj ? getNasabah(pj.nasabahKode) : null;
+      const pet = b.petugasKode ? getPetugas(b.petugasKode) : null;
+      return `<tr><td>${i+1}</td><td>${b.kode}</td><td>${nas?.nama||'-'}</td><td>${b.periode}</td><td>${b.tanggalBayar}</td><td>${fmtRp(b.angsuranPokokDibayar)}</td><td>${fmtRp(b.bungaDibayar)}</td><td>${fmtRp(b.dendaDibayar||0)}</td><td>${b.keterangan||'-'}</td><td>${pet?pet.nama:'-'}</td></tr>`;
+    }).join('') || '<tr><td colspan="10">Tidak ada data.</td></tr>'}</tbody></table>`;
+    totalHtml = `<table><tr><td>Jumlah transaksi</td><td>${rows.length}</td></tr><tr><td>Total angsuran pokok</td><td>${fmtRp(totPokok)}</td></tr><tr><td>Total bunga dibayar</td><td>${fmtRp(totBunga)}</td></tr><tr><td>Total denda dibayar</td><td>${fmtRp(totDenda)}</td></tr></table>`;
+  } else if (jenis === 'peminjaman') {
+    const totPlafon = rows.reduce((s,pj) => s + (Number(pj.plafon)||0), 0);
+    body = `<table class="laporan-table"><thead><tr><th>No</th><th>Kode</th><th>Nasabah</th><th>Petugas</th><th>Tgl Pencairan</th><th>Plafon</th><th>Tenor</th><th>Bunga%</th><th>Denda/bln</th><th>Status</th></tr></thead><tbody>${rows.map((pj,i) => {
+      const nas = getNasabah(pj.nasabahKode); const pet = pj.petugasKode ? getPetugas(pj.petugasKode) : null;
+      return `<tr><td>${i+1}</td><td>${pj.kode}</td><td>${nas?.nama||'-'}</td><td>${pet?pet.nama:'-'}</td><td>${pj.tanggalPencairan||'-'}</td><td>${fmtRp(pj.plafon)}</td><td>${pj.tenorBulan||'-'} bln</td><td>${pj.bungaPersen}%</td><td>${fmtRp(pj.denda||0)}</td><td>${pj.status}</td></tr>`;
+    }).join('') || '<tr><td colspan="10">Tidak ada data.</td></tr>'}</tbody></table>`;
+    totalHtml = `<table><tr><td>Jumlah pencairan</td><td>${rows.length}</td></tr><tr><td>Total plafon</td><td>${fmtRp(totPlafon)}</td></tr></table>`;
+  } else if (jenis === 'tunggakan') {
+    const totSisa = rows.reduce((s,k) => s + (k.sisaPokok||0), 0);
+    const totDenda = rows.reduce((s,k) => s + (k.denda||0), 0);
+    body = `<table class="laporan-table"><thead><tr><th>No</th><th>Kode</th><th>Nasabah</th><th>Periode</th><th>Sisa Pokok</th><th>Bunga Acuan</th><th>Status Bunga</th><th>Tunggakan</th><th>Denda</th></tr></thead><tbody>${rows.map((k,i) => `<tr><td>${i+1}</td><td>${k.kode}</td><td>${k.nasabah?.nama||'-'}</td><td>${k.periode}</td><td>${fmtRp(k.sisaPokok)}</td><td>${fmtRp(k.bungaAcuan)}</td><td>${k.statusBunga}</td><td>${k.tunggakan} bln</td><td>${fmtRp(k.denda)}</td></tr>`).join('') || '<tr><td colspan="9">Tidak ada data.</td></tr>'}</tbody></table>`;
+    totalHtml = `<table><tr><td>Jumlah baris</td><td>${rows.length}</td></tr><tr><td>Total sisa pokok</td><td>${fmtRp(totSisa)}</td></tr><tr><td>Total denda</td><td>${fmtRp(totDenda)}</td></tr></table>`;
+  } else if (jenis === 'aktivitas') {
+    body = `<table class="laporan-table"><thead><tr><th>No</th><th>Waktu</th><th>Petugas</th><th>Nasabah</th><th>Aksi</th></tr></thead><tbody>${rows.map((h,i) => `<tr><td>${i+1}</td><td>${h.waktu}</td><td>${h.petugas}</td><td>${h.nasabah||'-'}</td><td>${h.aksi}</td></tr>`).join('') || '<tr><td colspan="5">Tidak ada aktivitas.</td></tr>'}</tbody></table>`;
+    totalHtml = `<table><tr><td>Jumlah aktivitas</td><td>${rows.length}</td></tr></table>`;
+  } else if (jenis === 'ringkasan') {
+    const { pay, pj, tunggakanList, hist } = rows;
+    const totPlafon = pj.reduce((s,p) => s + (Number(p.plafon)||0), 0);
+    const totPokok = pay.reduce((s,b) => s + (Number(b.angsuranPokokDibayar)||0), 0);
+    const totBunga = pay.reduce((s,b) => s + (Number(b.bungaDibayar)||0), 0);
+    const totDenda = tunggakanList.reduce((s,k) => s + (k.denda||0), 0);
+    body = `<table class="laporan-table"><thead><tr><th>Kategori</th><th>Jumlah</th><th>Nilai</th></tr></thead><tbody>
+      <tr><td>Pencairan Pinjaman</td><td>${pj.length}</td><td>Total plafon: ${fmtRp(totPlafon)}</td></tr>
+      <tr><td>Angsuran Masuk</td><td>${pay.length}</td><td>Pokok ${fmtRp(totPokok)} · Bunga ${fmtRp(totBunga)}</td></tr>
+      <tr><td>Tunggakan &amp; denda</td><td>${tunggakanList.length}</td><td>Total denda: ${fmtRp(totDenda)}</td></tr>
+      <tr><td>Aktivitas petugas</td><td>${hist.length}</td><td>—</td></tr>
+      </tbody></table>`;
+  }
+  const footer = `<div class="laporan-footer">${db.profil.nama||'BUMDes'} — ${db.profil.alamat||''}</div>`;
+  return header + body + (totalHtml ? `<div class="laporan-total"><div style="font-weight:600;margin-bottom:4px">Ringkasan</div>${totalHtml}</div>` : '') + footer;
+}
+function previewLaporan() {
+  const jenis = document.getElementById('lp_jenis').value;
+  const awal = document.getElementById('lp_awal').value.trim();
+  const akhir = document.getElementById('lp_akhir').value.trim();
+  const nasabahFilter = ssGet('ss_lp_nasabah') || 'all';
+  const scope = laporanScope();
+  if (!/^\d{4}-\d{2}$/.test(awal) || !/^\d{4}-\d{2}$/.test(akhir)) { alert('Format periode YYYY-MM'); return; }
+  if (awal > akhir) { alert('Periode awal > akhir'); return; }
+  lpFilter.jenis = jenis; lpFilter.awal = awal; lpFilter.akhir = akhir; lpFilter.nasabah = nasabahFilter;
+  if (currentUser.role === 'admin') lpFilter.petugas = ssGet('ss_lp_petugas') || 'all';
+  // Reset pagination for this report
+  ['lp_pembayaran','lp_peminjaman','lp_tunggakan','lp_aktivitas'].forEach(k => { paging[k] = 1; });
+  const data = buildLaporan(jenis, awal, akhir, scope, nasabahFilter);
+  lastLaporan = data;
+  document.getElementById('lp_preview').innerHTML = `<div class="panel" style="margin:0">${renderLaporanPreview(data)}</div>`;
+}
+function cetakLaporan() {
+  if (!lastLaporan) { alert('Tampilkan dulu sebelum cetak.'); return; }
+  const orient = lastLaporan.jenis === 'tunggakan' ? 'landscape' : 'portrait';
+  setPageOrientation(orient);
+  document.getElementById('printArea').innerHTML = renderLaporanPrint(lastLaporan);
+  window.print();
+}
+
+/* ============================================================
+ * RENDER: PENDAPATAN (admin)
+ * ============================================================ */
+function renderPendapatan() {
+  const el = document.getElementById('page-pendapatan');
+  if (currentUser.role !== 'admin') { el.innerHTML = '<div class="panel"><p class="hint">Hanya admin.</p></div>'; return; }
+  if (!state.loaded.pendapatan) { el.innerHTML = loadingPanel('Memuat pendapatan...'); return; }
+  const total = totalPendapatan();
+  const outstanding = totalOutstandingPokok();
+  const available = Math.max(0, total - outstanding);
+  const pg = paginate(db.pendapatan||[], 'pendapatan', 10);
+  const rows = pg.items.map(p => `
+    <tr>
+      <td>${p.tanggal||'-'}</td><td>${p.jenis||'-'}</td>
+      <td>${fmtRp(p.jumlah)}</td><td>${p.keterangan||'-'}</td>
+      <td class="actions">
+        <button class="small" onclick="openPendapatanModal('${p.id}')">Edit</button>
+        <button class="small danger" onclick="deletePendapatan('${p.id}')">Hapus</button>
+      </td>
+    </tr>`).join('');
+  el.innerHTML = `
+    <div class="panel">
+      <h2>Pendapatan BUMDes</h2>
+      <table>
+        <tr><th>Total Pendapatan</th><td><b>${fmtRp(total)}</b></td></tr>
+        <tr><th>Outstanding Pokok Pinjaman</th><td>${fmtRp(outstanding)}</td></tr>
+        <tr><th>Dana Tersedia</th><td><b>${fmtRp(available)}</b></td></tr>
+      </table>
+    </div>
+    <div class="panel">
+      <div class="row" style="margin-bottom:10px">
+        <h2 style="flex:1;margin:0">Daftar Pendapatan</h2>
+        <button onclick="openPendapatanModal()">+ Tambah Pendapatan</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tanggal</th><th>Jenis</th><th>Jumlah</th><th>Keterangan</th><th>Aksi</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="5">Belum ada pendapatan.</td></tr>'}</tbody>
+        </table>
+      </div>
+      ${pg.html}
+    </div>`;
+}
+function openPendapatanModal(id) {
+  const p = id ? (db.pendapatan||[]).find(x=>x.id===id) : { tanggal: todayStr(), jenis:'', jumlah:'', keterangan:'' };
+  openModal(id ? 'Edit Pendapatan' : 'Tambah Pendapatan', `
+    <div class="grid2">
+      <div><label>Tanggal</label><input id="pd_tanggal" type="date" value="${p.tanggal||todayStr()}"></div>
+      <div><label>Jenis Pendapatan</label><input id="pd_jenis" value="${p.jenis||''}" placeholder="mis. Modal Awal, Iuran, Bunga"></div>
+      <div><label>Jumlah (Rp)</label><input id="pd_jumlah" type="text" inputmode="numeric" value="${p.jumlah||''}"></div>
+      <div><label>Keterangan</label><input id="pd_ket" value="${p.keterangan||''}"></div>
+    </div>
+    <div id="pd_err" class="err"></div>
+  `, () => savePendapatan(id));
+  initRupiahInputs(['pd_jumlah']);
+}
+async function savePendapatan(id) {
+  const errEl = document.getElementById('pd_err'); errEl.textContent = '';
+  const data = {
+    id: id || '', tanggal: document.getElementById('pd_tanggal').value,
+    jenis: document.getElementById('pd_jenis').value.trim(),
+    jumlah: numVal('pd_jumlah'), keterangan: document.getElementById('pd_ket').value.trim()
+  };
+  if (!data.tanggal || !data.jenis || !data.jumlah || data.jumlah <= 0) { errEl.textContent = 'Tanggal, jenis, jumlah (>0) wajib.'; return; }
+  try { await api('pendapatan_save', data); closeModal(); await refreshAfterSave(['pendapatan']); }
+  catch (e) { errEl.textContent = e.message || 'Gagal menyimpan'; }
+}
+async function deletePendapatan(id) {
+  const p = (db.pendapatan||[]).find(x=>x.id===id); if (!p) return;
+  if (!confirm(`Hapus pendapatan "${p.jenis}" (${fmtRp(p.jumlah)})?`)) return;
+  try { await api('pendapatan_delete', { id }); await refreshAfterSave(['pendapatan']); }
+  catch (e) { alert('Gagal: ' + e.message); }
+}
+
+/* ============================================================
+ * RENDER: LAPORAN KEUANGAN (Neraca, Laba Rugi, Arus Kas)
+ * ============================================================ */
+let lastLapkeu = null;
+let lkFilter = { jenis: 'neraca', awal: currentPeriode(), akhir: currentPeriode() };
+
+function renderLapkeu() {
+  const el = document.getElementById('page-lapkeu');
+  if (currentUser.role !== 'admin') { el.innerHTML = '<div class="panel"><p class="hint">Hanya admin.</p></div>'; return; }
+  if (!state.loaded.peminjaman || !state.loaded.pembayaran) {
+    el.innerHTML = loadingPanel('Memuat data keuangan...'); return;
+  }
+  el.innerHTML = `
+    <div class="panel">
+      <h2>Laporan Keuangan BUMDes</h2>
+      <p class="hint">Laporan keuangan sesuai usaha BUMDes jasa keuangan: <b>Neraca</b>, <b>Laba Rugi</b>, <b>Arus Kas</b>.</p>
+      <div class="row">
+        <div><label>Jenis Laporan</label>
+          <select id="lk_jenis">
+            <option value="neraca">Neraca (Posisi Keuangan)</option>
+            <option value="labarugi">Laba Rugi</option>
+            <option value="aruskas">Arus Kas</option>
+          </select>
+        </div>
+        <div><label>Periode Awal (YYYY-MM)</label><input id="lk_awal" value="${lkFilter.awal}" maxlength="7"></div>
+        <div><label>Periode Akhir (YYYY-MM)</label><input id="lk_akhir" value="${lkFilter.akhir}" maxlength="7"></div>
+        <div style="flex:0 0 auto;display:flex;gap:8px;align-items:flex-end">
+          <button onclick="previewLapkeu()">Tampilkan</button>
+          <button class="secondary" onclick="cetakLapkeu()">Cetak</button>
+        </div>
+      </div>
+      <div id="lk_preview" style="margin-top:14px"></div>
+    </div>`;
+  document.getElementById('lk_jenis').value = lkFilter.jenis;
+}
+function buildLapkeu(jenis, awal, akhir) {
+  const payInRange = db.pembayaran.filter(b => b.periode >= awal && b.periode <= akhir);
+  const pjInRange = db.peminjaman.filter(pj => {
+    const m = String(pj.tanggalPencairan||'').substring(0,7);
+    return m >= awal && m <= akhir;
+  });
+  const totPokokIn = payInRange.reduce((s,b) => s + (Number(b.angsuranPokokDibayar)||0), 0);
+  const totBungaIn = payInRange.reduce((s,b) => s + (Number(b.bungaDibayar)||0), 0);
+  const totDendaIn = payInRange.reduce((s,b) => s + (Number(b.dendaDibayar)||0), 0);
+  const totPencairanIn = pjInRange.reduce((s,pj) => s + (Number(pj.plafon)||0), 0);
+
+  // For neraca (snapshot at akhir):
+  const payUpToAkhir = db.pembayaran.filter(b => b.periode <= akhir);
+  const pjUpToAkhir = db.peminjaman.filter(pj => {
+    const m = String(pj.tanggalPencairan||'').substring(0,7);
+    return m <= akhir;
+  });
+  const totPokokUpTo = payUpToAkhir.reduce((s,b) => s + (Number(b.angsuranPokokDibayar)||0), 0);
+  const totBungaUpTo = payUpToAkhir.reduce((s,b) => s + (Number(b.bungaDibayar)||0), 0);
+  const totDendaUpTo = payUpToAkhir.reduce((s,b) => s + (Number(b.dendaDibayar)||0), 0);
+  const totPencairanUpTo = pjUpToAkhir.reduce((s,pj) => s + (Number(pj.plafon)||0), 0);
+  const modal = totalPendapatan();
+  const kasAkhir = modal - totPencairanUpTo + totPokokUpTo + totBungaUpTo + totDendaUpTo;
+  const piutang = totalOutstandingPokok();
+  const totalAset = kasAkhir + piutang;
+  const labaDitahan = totBungaUpTo + totDendaUpTo;
+
+  // For laba rugi (period):
+  const totDendaObligationsAkhir = (function(){
+    let total = 0;
+    db.peminjaman.filter(pj => pj.status === 'aktif' && pj.mulaiPembayaran <= akhir).forEach(pj => {
+      const k = computeKartu(pj.kode, akhir, currentUser.nama);
+      if (k) total += k.denda;
+    });
+    return total;
+  })();
+
+  if (jenis === 'neraca') {
+    return { jenis, awal, akhir,
+      kasAkhir, piutang, totalAset,
+      modal, labaDitahan, totalEkuitas: modal + labaDitahan,
+      modalLabaRugi: { bunga: totBungaUpTo, denda: totDendaUpTo }
+    };
+  }
+  if (jenis === 'labarugi') {
+    return { jenis, awal, akhir,
+      pendapatanBunga: totBungaIn,
+      pendapatanDenda: totDendaIn,
+      totalPendapatan: totBungaIn + totDendaIn,
+      beban: 0,
+      labaBersih: totBungaIn + totDendaIn
+    };
+  }
+  if (jenis === 'aruskas') {
+    // Kas awal periode = modal - pencairan_before + pokok_before + bunga_before + denda_before
+    const payBefore = db.pembayaran.filter(b => b.periode < awal);
+    const pjBefore = db.peminjaman.filter(pj => {
+      const m = String(pj.tanggalPencairan||'').substring(0,7);
+      return m < awal;
+    });
+    const totPokokBefore = payBefore.reduce((s,b) => s + (Number(b.angsuranPokokDibayar)||0), 0);
+    const totBungaBefore = payBefore.reduce((s,b) => s + (Number(b.bungaDibayar)||0), 0);
+    const totDendaBefore = payBefore.reduce((s,b) => s + (Number(b.dendaDibayar)||0), 0);
+    const totPencairanBefore = pjBefore.reduce((s,pj) => s + (Number(pj.plafon)||0), 0);
+    const kasAwal = modal - totPencairanBefore + totPokokBefore + totBungaBefore + totDendaBefore;
+    const mutasiBersih = totPokokIn + totBungaIn + totDendaIn - totPencairanIn;
+    const kasAkhirPeriode = kasAwal + mutasiBersih;
+    return { jenis, awal, akhir,
+      kasAwal, penerimaan: { pokok: totPokokIn, bunga: totBungaIn, denda: totDendaIn, total: totPokokIn + totBungaIn + totDendaIn },
+      pengeluaran: { pencairan: totPencairanIn, total: totPencairanIn },
+      mutasiBersih, kasAkhirPeriode
+    };
+  }
+  return { jenis, awal, akhir };
+}
+function renderLapkeuPreview(data) {
+  const meta = `<div class="hint" style="margin-bottom:10px">Periode: <b>${data.awal}</b> s/d <b>${data.akhir}</b></div>`;
+  if (data.jenis === 'neraca') {
+    return meta + `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px">
+        <div>
+          <h3 style="margin-bottom:8px">ASET</h3>
+          <table>
+            <tr><td>Kas</td><td style="text-align:right">${fmtRp(data.kasAkhir)}</td></tr>
+            <tr><td>Piutang Pinjaman</td><td style="text-align:right">${fmtRp(data.piutang)}</td></tr>
+            <tr style="font-weight:700;background:#f1f5f9"><td>Total Aset</td><td style="text-align:right">${fmtRp(data.totalAset)}</td></tr>
+          </table>
+        </div>
+        <div>
+          <h3 style="margin-bottom:8px">EKUITAS</h3>
+          <table>
+            <tr><td>Modal (Pendapatan BUMDes)</td><td style="text-align:right">${fmtRp(data.modal)}</td></tr>
+            <tr><td>Laba Ditahan (Bunga + Denda)</td><td style="text-align:right">${fmtRp(data.labaDitahan)}</td></tr>
+            <tr style="font-weight:700;background:#f1f5f9"><td>Total Ekuitas</td><td style="text-align:right">${fmtRp(data.totalEkuitas)}</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="hint" style="margin-top:12px">${data.totalAset === data.totalEkuitas ? '✓ Neraca balance' : '⚠ Neraca tidak balance: selisih ' + fmtRp(Math.abs(data.totalAset - data.totalEkuitas))}</div>`;
+  }
+  if (data.jenis === 'labarugi') {
+    return meta + `
+      <table>
+        <thead><tr><th>Komponen</th><th style="text-align:right">Nilai</th></tr></thead>
+        <tbody>
+          <tr><td colspan="2" style="font-weight:600;background:#f1f5f9">PENDAPATAN</td></tr>
+          <tr><td>Pendapatan Bunga</td><td style="text-align:right">${fmtRp(data.pendapatanBunga)}</td></tr>
+          <tr><td>Pendapatan Denda</td><td style="text-align:right">${fmtRp(data.pendapatanDenda)}</td></tr>
+          <tr style="font-weight:600"><td>Total Pendapatan</td><td style="text-align:right">${fmtRp(data.totalPendapatan)}</td></tr>
+          <tr><td colspan="2" style="font-weight:600;background:#f1f5f9">BEBAN</td></tr>
+          <tr><td>Beban Operasional</td><td style="text-align:right">${fmtRp(data.beban)}</td></tr>
+          <tr style="font-weight:700;background:#dcfce7"><td>LABA BERSIH</td><td style="text-align:right">${fmtRp(data.labaBersih)}</td></tr>
+        </tbody>
+      </table>`;
+  }
+  if (data.jenis === 'aruskas') {
+    return meta + `
+      <table>
+        <thead><tr><th>Komponen</th><th style="text-align:right">Nilai</th></tr></thead>
+        <tbody>
+          <tr style="font-weight:600"><td>Kas Awal Periode</td><td style="text-align:right">${fmtRp(data.kasAwal)}</td></tr>
+          <tr><td colspan="2" style="font-weight:600;background:#f1f5f9">PENERIMAAN</td></tr>
+          <tr><td>Angsuran Pokok</td><td style="text-align:right">${fmtRp(data.penerimaan.pokok)}</td></tr>
+          <tr><td>Pembayaran Bunga</td><td style="text-align:right">${fmtRp(data.penerimaan.bunga)}</td></tr>
+          <tr><td>Pembayaran Denda</td><td style="text-align:right">${fmtRp(data.penerimaan.denda)}</td></tr>
+          <tr style="font-weight:600"><td>Total Penerimaan</td><td style="text-align:right">${fmtRp(data.penerimaan.total)}</td></tr>
+          <tr><td colspan="2" style="font-weight:600;background:#f1f5f9">PENGELUARAN</td></tr>
+          <tr><td>Pencairan Pinjaman</td><td style="text-align:right">${fmtRp(data.pengeluaran.pencairan)}</td></tr>
+          <tr style="font-weight:600"><td>Total Pengeluaran</td><td style="text-align:right">${fmtRp(data.pengeluaran.total)}</td></tr>
+          <tr style="font-weight:600"><td>Mutasi Kas Bersih</td><td style="text-align:right">${fmtRp(data.mutasiBersih)}</td></tr>
+          <tr style="font-weight:700;background:#dcfce7"><td>KAS AKHIR PERIODE</td><td style="text-align:right">${fmtRp(data.kasAkhirPeriode)}</td></tr>
+        </tbody>
+      </table>`;
+  }
+  return '';
+}
+function previewLapkeu() {
+  const jenis = document.getElementById('lk_jenis').value;
+  const awal = document.getElementById('lk_awal').value.trim();
+  const akhir = document.getElementById('lk_akhir').value.trim();
+  if (!/^\d{4}-\d{2}$/.test(awal) || !/^\d{4}-\d{2}$/.test(akhir)) { alert('Format periode YYYY-MM'); return; }
+  if (awal > akhir) { alert('Periode awal > akhir'); return; }
+  lkFilter.jenis = jenis; lkFilter.awal = awal; lkFilter.akhir = akhir;
+  const data = buildLapkeu(jenis, awal, akhir);
+  lastLapkeu = data;
+  document.getElementById('lk_preview').innerHTML = `<div class="panel" style="margin:0">${renderLapkeuPreview(data)}</div>`;
+}
+function cetakLapkeu() {
+  if (!lastLapkeu) { alert('Tampilkan dulu sebelum cetak.'); return; }
+  const data = lastLapkeu;
+  const judul = { neraca:'NERACA', labarugi:'LAPORAN LABA RUGI', aruskas:'LAPORAN ARUS KAS' }[data.jenis];
+  const now = new Date();
+  const tgl = `${pad(now.getDate())}/${pad(now.getMonth()+1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const header = `<div class="laporan-header"><div class="bumdes">${db.profil.nama||'BUMDes'}</div>
+    <h2>${judul}</h2>
+    <div class="meta">Periode: <b>${data.awal}</b> s/d <b>${data.akhir}</b><br>
+    Dicetak: ${tgl} oleh ${currentUser.nama}</div></div>`;
+  let body = '';
+  if (data.jenis === 'neraca') {
+    body = `<table class="laporan-table">
+      <thead><tr><th>ASET</th><th style="text-align:right">Nilai</th></tr></thead>
+      <tbody>
+        <tr><td>Kas</td><td style="text-align:right">${fmtRp(data.kasAkhir)}</td></tr>
+        <tr><td>Piutang Pinjaman</td><td style="text-align:right">${fmtRp(data.piutang)}</td></tr>
+        <tr style="font-weight:700"><td>Total Aset</td><td style="text-align:right">${fmtRp(data.totalAset)}</td></tr>
+        <tr><td colspan="2"></td></tr>
+        <tr><th>EKUITAS</th><th></th></tr>
+        <tr><td>Modal (Pendapatan BUMDes)</td><td style="text-align:right">${fmtRp(data.modal)}</td></tr>
+        <tr><td>Laba Ditahan</td><td style="text-align:right">${fmtRp(data.labaDitahan)}</td></tr>
+        <tr style="font-weight:700"><td>Total Ekuitas</td><td style="text-align:right">${fmtRp(data.totalEkuitas)}</td></tr>
+      </tbody>
+    </table>`;
+  } else if (data.jenis === 'labarugi') {
+    body = `<table class="laporan-table">
+      <thead><tr><th>Komponen</th><th style="text-align:right">Nilai</th></tr></thead>
+      <tbody>
+        <tr><th colspan="2">PENDAPATAN</th></tr>
+        <tr><td>Pendapatan Bunga</td><td style="text-align:right">${fmtRp(data.pendapatanBunga)}</td></tr>
+        <tr><td>Pendapatan Denda</td><td style="text-align:right">${fmtRp(data.pendapatanDenda)}</td></tr>
+        <tr style="font-weight:600"><td>Total Pendapatan</td><td style="text-align:right">${fmtRp(data.totalPendapatan)}</td></tr>
+        <tr><th colspan="2">BEBAN</th></tr>
+        <tr><td>Beban Operasional</td><td style="text-align:right">${fmtRp(data.beban)}</td></tr>
+        <tr style="font-weight:700"><td>LABA BERSIH</td><td style="text-align:right">${fmtRp(data.labaBersih)}</td></tr>
+      </tbody>
+    </table>`;
+  } else if (data.jenis === 'aruskas') {
+    body = `<table class="laporan-table">
+      <thead><tr><th>Komponen</th><th style="text-align:right">Nilai</th></tr></thead>
+      <tbody>
+        <tr style="font-weight:600"><td>Kas Awal Periode</td><td style="text-align:right">${fmtRp(data.kasAwal)}</td></tr>
+        <tr><th colspan="2">PENERIMAAN</th></tr>
+        <tr><td>Angsuran Pokok</td><td style="text-align:right">${fmtRp(data.penerimaan.pokok)}</td></tr>
+        <tr><td>Pembayaran Bunga</td><td style="text-align:right">${fmtRp(data.penerimaan.bunga)}</td></tr>
+        <tr><td>Pembayaran Denda</td><td style="text-align:right">${fmtRp(data.penerimaan.denda)}</td></tr>
+        <tr style="font-weight:600"><td>Total Penerimaan</td><td style="text-align:right">${fmtRp(data.penerimaan.total)}</td></tr>
+        <tr><th colspan="2">PENGELUARAN</th></tr>
+        <tr><td>Pencairan Pinjaman</td><td style="text-align:right">${fmtRp(data.pengeluaran.pencairan)}</td></tr>
+        <tr style="font-weight:700"><td>KAS AKHIR PERIODE</td><td style="text-align:right">${fmtRp(data.kasAkhirPeriode)}</td></tr>
+      </tbody>
+    </table>`;
+  }
+  const footer = `<div class="laporan-footer">${db.profil.nama||'BUMDes'} — ${db.profil.alamat||''}</div>`;
+  setPageOrientation('portrait');
+  document.getElementById('printArea').innerHTML = header + body + footer;
+  window.print();
+}
+
+/* ============================================================
+ * RENDER: HISTORY
+ * ============================================================ */
+function renderHistory() {
+  const el = document.getElementById('page-history');
+  if (!state.loaded.history) { el.innerHTML = loadingPanel('Memuat history...'); return; }
+  const title = currentUser.role === 'petugas' ? 'History Saya' : 'Semua History';
+  const hint = currentUser.role === 'petugas'
+    ? 'Petugas hanya dapat melihat history aktivitasnya sendiri.'
+    : 'Admin memiliki akses penuh ke seluruh history petugas.';
+  const pg = paginate(db.history, 'history', 10);
+  const body = pg.items.map(h => `<tr><td>${h.waktu}</td><td>${h.petugas}</td><td>${h.nasabah||'-'}</td><td>${h.aksi}</td></tr>`).join('');
+  el.innerHTML = `
+    <div class="panel">
+      <h2>${title}</h2>
+      <p class="hint">${hint}</p>
+      <div class="table-wrap">
+        <table><thead><tr><th>Waktu</th><th>Petugas</th><th>Nasabah</th><th>Aksi</th></tr></thead>
+        <tbody>${body || '<tr><td colspan="4">Belum ada history.</td></tr>'}</tbody></table>
+      </div>
+      ${pg.html}
+    </div>`;
+}
+
+/* ============================================================
+ * RENDER: DATA SAYA (nasabah)
+ * ============================================================ */
+function renderSaya() {
+  const el = document.getElementById('page-saya');
+  if (currentUser.role !== 'nasabah') { el.innerHTML=''; return; }
+  if (!state.loaded.peminjaman || !state.loaded.nasabah) {
+    el.innerHTML = loadingPanel('Memuat data Anda...'); return;
+  }
+  const n = getNasabah(currentUser.kode);
+  if (!n) { el.innerHTML = '<div class="panel"><p>Data nasabah tidak ditemukan.</p></div>'; return; }
+  const pjList = db.peminjaman.filter(pj => pj.nasabahKode === n.kode);
+  const pjRows = pjList.map(pj => {
+    const k = computeKartu(pj.kode, currentPeriode(), currentUser.nama);
+    return `<tr>
+      <td><span class="kode">${pj.kode}</span></td><td>${pj.mulaiPembayaran}</td>
+      <td>${fmtRp(pj.plafon)}</td>
+      <td>${fmtRp(k?.sisaPokok||0)}</td><td>${fmtRp(k?.denda||0)}</td>
+      <td>${k?.statusBungaLalu||'-'}</td>
+    </tr>`;
+  }).join('');
+  const payRows = db.pembayaran.filter(b => pjList.some(pj => pj.kode === b.peminjamanKode))
+    .map(b => `<tr>
+      <td><span class="kode">${b.kode}</span></td><td>${b.tanggalBayar}</td>
+      <td>${b.periode}</td><td>${fmtRp(b.angsuranPokokDibayar)}</td>
+      <td>${fmtRp(b.bungaDibayar)}</td><td>${fmtRp(b.dendaDibayar||0)}</td>
+      <td>${b.keterangan||'-'}</td>
+    </tr>`).join('');
+  el.innerHTML = `
+    <div class="panel">
+      <h2>Data Saya</h2>
+      <table>
+        <tr><th>Kode</th><td><span class="kode">${n.kode}</span></td></tr>
+        <tr><th>Nama</th><td>${n.nama}</td></tr>
+        <tr><th>Alamat</th><td>${n.alamat||'-'}</td></tr>
+        <tr><th>Telepon</th><td>${n.telp||'-'}</td></tr>
+      </table>
+    </div>
+    <div class="panel">
+      <h2>Peminjaman Saya</h2>
+      <div class="table-wrap">
+        <table><thead><tr><th>Kode</th><th>Mulai</th><th>Plafon</th><th>Sisa Pokok</th><th>Denda Terutang</th><th>Status Bunga Lalu</th></tr></thead>
+        <tbody>${pjRows || '<tr><td colspan="6">Belum ada peminjaman.</td></tr>'}</tbody></table>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Riwayat Pembayaran Saya</h2>
+      <div class="table-wrap">
+        <table><thead><tr><th>Kode</th><th>Tgl Bayar</th><th>Periode</th><th>Pokok</th><th>Bunga</th><th>Denda</th><th>Ket</th></tr></thead>
+        <tbody>${payRows || '<tr><td colspan="7">Belum ada pembayaran.</td></tr>'}</tbody></table>
+      </div>
+    </div>`;
+}
+
+/* ============================================================
+ * RENDER MAP
+ * ============================================================ */
+const RENDER_MAP = {
+  profil: renderProfil, nasabah: renderNasabah, petugas: renderPetugas,
+  peminjaman: renderPeminjaman, pembayaran: renderPembayaran,
+  kartu: renderKartu, laporan: renderLaporan, pendapatan: renderPendapatan,
+  lapkeu: renderLapkeu, history: renderHistory, saya: renderSaya
+};
+
+/* ============================================================
+ * INIT
+ * ============================================================ */
+async function init() {
+  const savedToken = localStorage.getItem('bumdes_token');
+  if (savedToken) {
+    state.token = savedToken;
+    try {
+      const data = await api('whoami');
+      currentUser = data.user;
+      localStorage.setItem('bumdes_user', JSON.stringify(data.user));
+      showApp(); loadAll();
+      return;
+    } catch (e) { console.warn('auto-login', e); }
+  }
+  document.getElementById('appView').classList.add('hidden');
+  document.getElementById('loginView').classList.remove('hidden');
+}
+init();
+</script>
 </body>
 </html>
