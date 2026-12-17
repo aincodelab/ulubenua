@@ -190,7 +190,6 @@
     #printArea .kartu-header .bumdes { font-size: 9.5px; }
     #printArea .kartu-header .judul  { font-size: 8.5px; }
 
-    /* Tabel isi kartu — FIXED LAYOUT agar tidak overflow */
     #printArea .kartu-table {
       width: 100%;
       table-layout: fixed;
@@ -215,45 +214,46 @@
 
     #printArea .kartu-footer { margin-top: 1.5mm; font-size: 8px; }
 
-    /* ===== LAPORAN — Anti-Overflow & Semua Tercetak ===== */
+    /* ===== LAPORAN — Anti-Overflow & Font Diperbesar ===== */
     #printArea .laporan-header {
       text-align: center;
-      margin-bottom: 5mm;
-      border-bottom: 2px solid #333;
-      padding-bottom: 2mm;
+      margin-bottom: 6mm;
+      border-bottom: 2.5px solid #333;
+      padding-bottom: 3mm;
     }
-    #printArea .laporan-header .bumdes { font-weight:700; font-size:14px; }
-    #printArea .laporan-header h2 { font-size:13px; margin:2px 0; }
-    #printArea .laporan-header .meta { font-size:9.5px; color:#333; margin-top:2mm; line-height:1.4; }
+    #printArea .laporan-header .bumdes { font-weight:700; font-size:18px; }
+    #printArea .laporan-header h2 { font-size:16px; margin:3px 0; letter-spacing:.03em; }
+    #printArea .laporan-header .meta { font-size:11px; color:#333; margin-top:3mm; line-height:1.5; }
 
     #printArea .laporan-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 9px;
+      font-size: 11px;
       table-layout: fixed;
       word-break: break-word;
       overflow-wrap: break-word;
     }
     #printArea .laporan-table th {
-      background: #f1f5f9;
-      border: 1px solid #94a3b8;
-      padding: 2.5px 3px;
+      background: #e2e8f0;
+      border: 1px solid #64748b;
+      padding: 5px 5px;
       text-align: left;
-      font-weight: 600;
-      font-size: 8.5px;
-      white-space: normal;
-      word-break: break-word;
-      overflow-wrap: break-word;
-      line-height: 1.2;
-    }
-    #printArea .laporan-table td {
-      border: 1px solid #cbd5e1;
-      padding: 2px 3px;
-      font-size: 8.5px;
+      font-weight: 700;
+      font-size: 10.5px;
+      text-transform: uppercase;
       white-space: normal;
       word-break: break-word;
       overflow-wrap: break-word;
       line-height: 1.25;
+    }
+    #printArea .laporan-table td {
+      border: 1px solid #94a3b8;
+      padding: 4px 5px;
+      font-size: 11px;
+      white-space: normal;
+      word-break: break-word;
+      overflow-wrap: break-word;
+      line-height: 1.3;
       vertical-align: top;
     }
     #printArea .laporan-table tbody tr:nth-child(even) { background: #f8fafc; }
@@ -267,19 +267,19 @@
     }
     #printArea .laporan-table td.kode {
       font-family: ui-monospace, Menlo, Consolas, monospace;
-      font-size: 7.5px;
+      font-size: 9.5px;
       white-space: normal;
       word-break: break-all;
     }
 
-    #printArea .laporan-total { margin-top: 4mm; font-size: 10px; page-break-inside: avoid; break-inside: avoid; }
+    #printArea .laporan-total { margin-top: 5mm; font-size: 12px; page-break-inside: avoid; break-inside: avoid; }
     #printArea .laporan-total table { width: 100%; border-collapse: collapse; }
-    #printArea .laporan-total td { padding: 2px 6px; border: 0; }
+    #printArea .laporan-total td { padding: 3px 8px; border: 0; font-size: 11.5px; }
     #printArea .laporan-total td:first-child { font-weight:600; width:45%; }
     #printArea .laporan-total td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
     #printArea .laporan-footer {
-      margin-top: 4mm;
-      font-size: 8.5px;
+      margin-top: 5mm;
+      font-size: 10px;
       color: #64748b;
       text-align: right;
       font-style: italic;
@@ -640,6 +640,157 @@ function showBusyToast(ms) {
 }
 function getKelompokList() {
   return [...new Set(db.nasabah.map(n => n.kelompok || '').filter(k => k))].sort();
+}
+
+/* ============================================================
+ * PRINT PREVIEW VIA BLOB (Tab Baru)
+ * ============================================================ */
+function openPrintPreviewTab(title, bodyHtml, orientation, extraCss) {
+  const orient = orientation || 'landscape';
+  const css = `
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      margin: 0;
+      padding: 16px;
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 16px;
+      margin: -16px -16px 16px -16px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .toolbar h1 { font-size: 15px; margin: 0; flex: 1; }
+    .toolbar button {
+      padding: 8px 16px;
+      border: 0;
+      border-radius: 6px;
+      background: #2563eb;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .toolbar button:hover { background: #1d4ed8; }
+    .toolbar button.close { background: #64748b; }
+    .toolbar button.close:hover { background: #475569; }
+    .toolbar .hint-info {
+      font-size: 11px;
+      color: #cbd5e1;
+      width: 100%;
+      margin-top: 4px;
+    }
+    .page {
+      background: #fff;
+      max-width: ${orient === 'landscape' ? '297mm' : '210mm'};
+      margin: 0 auto 16px auto;
+      padding: 12mm;
+      box-shadow: 0 4px 20px rgba(0,0,0,.15);
+      border-radius: 4px;
+    }
+    /* ===== Kartu Penagihan ===== */
+    .print-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      column-gap: 4mm;
+      row-gap: 4mm;
+      page-break-after: always;
+      break-after: page;
+    }
+    .print-grid:last-child { page-break-after: auto; break-after: auto; }
+    .kartu {
+      border: 1px solid #333;
+      padding: 3mm 4mm;
+      font-size: 8.5px;
+      line-height: 1.25;
+      overflow: hidden;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      box-sizing: border-box;
+    }
+    .kartu-header { display:flex; justify-content:space-between; align-items:baseline; border-bottom:1px solid #94a3b8; padding-bottom:1.5mm; margin-bottom:1.5mm; }
+    .kartu-header .bumdes { font-weight:700; font-size:9.5px; }
+    .kartu-header .judul { font-weight:700; font-size:8.5px; }
+    .kartu-table { width:100%; table-layout:fixed; border-collapse:collapse; }
+    .kartu-table td { padding:0.8mm 1mm; font-size:8.5px; vertical-align:top; word-break:break-word; overflow-wrap:break-word; }
+    .kartu-table td:first-child { width:45%; }
+    .kartu-table td:last-child { width:55%; }
+    .kartu-table tr.kartu-total-row td { border-top:1px solid #333; padding-top:1mm; font-weight:700; }
+    .kartu-footer { margin-top:1.5mm; font-size:8px; color:#475569; display:flex; justify-content:space-between; gap:8px; }
+    .kartu-note { font-style:italic; }
+
+    /* ===== Laporan ===== */
+    .laporan-header { text-align:center; margin-bottom:6mm; border-bottom:2.5px solid #333; padding-bottom:3mm; }
+    .laporan-header .bumdes { font-weight:700; font-size:18px; }
+    .laporan-header h2 { font-size:16px; margin:3px 0; letter-spacing:.03em; }
+    .laporan-header .meta { font-size:11px; color:#333; margin-top:3mm; line-height:1.5; }
+    .laporan-table { width:100%; border-collapse:collapse; font-size:11px; table-layout:fixed; word-break:break-word; overflow-wrap:break-word; }
+    .laporan-table th { background:#e2e8f0; border:1px solid #64748b; padding:5px; text-align:left; font-weight:700; font-size:10.5px; text-transform:uppercase; word-break:break-word; overflow-wrap:break-word; line-height:1.25; }
+    .laporan-table td { border:1px solid #94a3b8; padding:4px 5px; font-size:11px; word-break:break-word; overflow-wrap:break-word; line-height:1.3; vertical-align:top; }
+    .laporan-table tbody tr:nth-child(even) { background:#f8fafc; }
+    .laporan-table tbody tr { page-break-inside:avoid; break-inside:avoid; }
+    .laporan-table td.num, .laporan-table th.num { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .laporan-table td.kode { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:9.5px; word-break:break-all; }
+    .laporan-total { margin-top:5mm; font-size:12px; page-break-inside:avoid; break-inside:avoid; }
+    .laporan-total table { width:100%; border-collapse:collapse; }
+    .laporan-total td { padding:3px 8px; border:0; font-size:11.5px; }
+    .laporan-total td:first-child { font-weight:600; width:45%; }
+    .laporan-total td.num { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .laporan-footer { margin-top:5mm; font-size:10px; color:#64748b; text-align:right; font-style:italic; }
+
+    /* ===== Print ===== */
+    @media print {
+      @page { size: A4 ${orient}; margin: 8mm; }
+      body { background: #fff; padding: 0; margin: 0; }
+      .toolbar { display: none !important; }
+      .page { box-shadow: none; padding: 0; margin: 0; max-width: none; }
+      thead { display: table-header-group; }
+      tfoot { display: table-footer-group; }
+      tr { page-break-inside: avoid; page-break-after: auto; }
+      img { max-width: 100%; height: auto; }
+      * { max-width: 100%; }
+      ${extraCss || ''}
+    }
+  `;
+
+  const html = `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>${title} — Preview Cetak</title>
+<style>${css}</style>
+</head>
+<body>
+  <div class="toolbar">
+    <h1>🖨️ ${title}</h1>
+    <button onclick="window.print()">Cetak Sekarang</button>
+    <button class="close" onclick="window.close()">Tutup</button>
+    <div class="hint-info">Orientasi: <b>${orient.toUpperCase()}</b> · Ukuran: A4 · Jika dialog cetak muncul, pastikan kertas sesuai. Tekan <b>Ctrl+P</b> untuk cetak ulang.</div>
+  </div>
+  <div class="page">${bodyHtml}</div>
+</body>
+</html>`;
+
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const newWin = window.open(url, '_blank');
+  if (!newWin) {
+    alert('Popup diblokir. Izinkan popup untuk melihat preview cetak.');
+    URL.revokeObjectURL(url);
+    return;
+  }
+  // Revoke URL after some time (tab sudah load)
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
 /* ============================================================
@@ -1882,7 +2033,6 @@ function previewKartuSatu() {
 }
 function cetakKartuSatu() {
   if (!lastKartuSatu || !lastKartuSatu.length) { alert('Tampilkan dulu.'); return; }
-  setPageOrientation('portrait');
   const chunks = [];
   for (let i = 0; i < lastKartuSatu.length; i += 4) {
     chunks.push(lastKartuSatu.slice(i, i + 4));
@@ -1890,8 +2040,7 @@ function cetakKartuSatu() {
   const html = chunks.map(chunk =>
     `<div class="print-grid">${chunk.map(renderKartuHtml).join('')}</div>`
   ).join('');
-  document.getElementById('printArea').innerHTML = html;
-  window.print();
+  openPrintPreviewTab('Kartu Penagihan', html, 'portrait');
 }
 function previewKartuMassal() {
   const per = document.getElementById('km_periode').value;
@@ -1913,7 +2062,6 @@ function previewKartuMassal() {
 }
 function cetakKartuMassal() {
   if (!lastKartuMassal || !lastKartuMassal.length) { alert('Tampilkan dulu.'); return; }
-  setPageOrientation('portrait');
   const chunks = [];
   for (let i = 0; i < lastKartuMassal.length; i += 4) {
     chunks.push(lastKartuMassal.slice(i, i + 4));
@@ -1921,8 +2069,7 @@ function cetakKartuMassal() {
   const html = chunks.map(chunk =>
     `<div class="print-grid">${chunk.map(renderKartuHtml).join('')}</div>`
   ).join('');
-  document.getElementById('printArea').innerHTML = html;
-  window.print();
+  openPrintPreviewTab('Kartu Penagihan Massal', html, 'portrait');
 }
 
 /* ============================================================
@@ -2328,13 +2475,8 @@ function previewLaporan() {
 }
 function cetakLaporan() {
   if (!lastLaporan) { alert('Tampilkan dulu sebelum cetak.'); return; }
-  const jenis = lastLaporan.jenis;
-  const orient = (jenis === 'tunggakan' || jenis === 'pembayaran' || jenis === 'peminjaman')
-    ? 'landscape'
-    : 'portrait';
-  setPageOrientation(orient);
-  document.getElementById('printArea').innerHTML = renderLaporanPrint(lastLaporan);
-  window.print();
+  const html = renderLaporanPrint(lastLaporan);
+  openPrintPreviewTab(laporanJudul(lastLaporan.jenis), html, 'landscape');
 }
 
 /* ============================================================
@@ -2755,9 +2897,7 @@ function cetakLapkeu() {
     </table>`;
   }
   const footer = `<div class="laporan-footer">${db.profil.nama||'BUMDes'} — ${db.profil.alamat||''}</div>`;
-  setPageOrientation('portrait');
-  document.getElementById('printArea').innerHTML = header + body + footer;
-  window.print();
+  openPrintPreviewTab(judul, header + body + footer, 'landscape');
 }
 
 /* ============================================================
