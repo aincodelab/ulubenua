@@ -73,7 +73,7 @@
   .kartu-table td:first-child { width:46%; color:#334155; }
   .kartu-table tr.kartu-total-row td { border-top:1px solid #94a3b8; padding-top:3px; font-weight:700; }
   .kartu-table tr.kartu-total-row td:last-child { color:#b91c1c; }
-  .kartu-footer { margin-top:6px; font-size:10px; color:#475569; display:flex; justify-content:space-between; gap:8px; }
+  .kartu-footer { margin-top:6px; font-size:11px; color:#475569; display:flex; justify-content:space-between; gap:8px; }
   .kartu-note { font-style:italic; }
   .kt-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:12px; }
   .ss-wrap { position: relative; }
@@ -214,7 +214,7 @@
       font-weight: 700;
     }
 
-    #printArea .kartu-footer { margin-top: 2mm; font-size: 9px; }
+    #printArea .kartu-footer { margin-top: 2mm; font-size: 10px; }
 
     /* ===== LAPORAN — Anti-Overflow & Font Diperbesar (Landscape) ===== */
     #printArea .laporan-header {
@@ -1838,6 +1838,10 @@ function renderPembayaran() {
   const perEl = document.getElementById('pmfilter_periode');
   if (perEl) perEl.addEventListener('change', () => { pmFilterPeriode = perEl.value.trim(); paging.pembayaran = 1; renderPembayaran(); });
 }
+
+/* ============================================================
+ * MODAL PEMBAYARAN — Pilih Kelompok Dulu, Baru Peminjaman
+ * ============================================================ */
 function openPembayaranModal(kode, peminjamanKodePreset) {
   const b = kode ? db.pembayaran.find(x=>x.kode===kode) : {
     peminjamanKode: peminjamanKodePreset || '',
@@ -1846,9 +1850,23 @@ function openPembayaranModal(kode, peminjamanKodePreset) {
     angsuranPokokDibayar:0, bungaDibayar:0, dendaDibayar:0, keterangan:'', petugasKode:''
   };
   const isNew = !kode;
-  const pjKode = b.peminjamanKode || peminjamanKodePreset || '';
+  const pjKodeInit = b.peminjamanKode || peminjamanKodePreset || '';
+
+  // Tentukan kelompok awal:
+  // - Jika peminjaman sudah terpilih (edit / preset), ambil kelompok dari nasabah peminjaman
+  // - Jika tidak, kosongkan
+  let initKelompok = '';
+  if (pjKodeInit) {
+    const pjInit = getPeminjaman(pjKodeInit);
+    if (pjInit) {
+      const nasInit = getNasabah(pjInit.nasabahKode);
+      initKelompok = nasInit?.kelompok || '';
+    }
+  }
+
   openModal(kode ? 'Edit Pembayaran' : 'Tambah Pembayaran', `
     <div class="grid2">
+      <div><label>Kelompok</label><div id="ss_pm_kelompok"></div></div>
       <div><label>Peminjaman</label><div id="ss_pm_peminjaman"></div></div>
       <div><label>Periode (YYYY-MM)</label><input id="pm_periode" value="${b.periode||currentPeriode()}" maxlength="7"></div>
       <div><label>Tanggal Bayar</label><input id="pm_tanggal" type="date" value="${b.tanggalBayar||todayStr()}"></div>
@@ -1862,7 +1880,30 @@ function openPembayaranModal(kode, peminjamanKodePreset) {
     ${kode ? `<div class="hint">Kode: <span class="kode">${kode}</span></div>` : ''}
     <div id="pm_err" class="err"></div>
   `, () => savePembayaran(kode));
+
   initRupiahInputs(['pm_pokok', 'pm_bunga', 'pm_denda']);
+
+  // ===== Fungsi: bangun opsi peminjaman berdasarkan kelompok =====
+  const buildPeminjamanOptions = (kelompok) => {
+    let list = db.peminjaman;
+    if (kelompok) {
+      list = list.filter(p => {
+        const nas = getNasabah(p.nasabahKode);
+        return nas && (nas.kelompok || '') === kelompok;
+      });
+    }
+    // Untuk edit mode, pastikan peminjaman yang sedang diedit tetap muncul
+    if (kode && b.peminjamanKode && !list.some(p => p.kode === b.peminjamanKode)) {
+      const pjCur = getPeminjaman(b.peminjamanKode);
+      if (pjCur) list = [pjCur, ...list];
+    }
+    return list.map(p => ({
+      value: p.kode,
+      label: `${p.kode} — ${getNasabah(p.nasabahKode)?.nama||'?'}`
+    }));
+  };
+
+  // ===== refreshInfo (tetap seperti lama) =====
   const refreshInfo = () => {
     if (!ssGet('ss_pm_peminjaman')) { document.getElementById('pm_info').textContent=''; return; }
     const pjKode = ssGet('ss_pm_peminjaman');
@@ -1885,11 +1926,50 @@ function openPembayaranModal(kode, peminjamanKodePreset) {
       document.getElementById('pm_denda').value = k.denda.toLocaleString('id-ID');
     }
   };
-  ssCreate('ss_pm_peminjaman', {
-    options: db.peminjaman.map(p => ({ value: p.kode, label: `${p.kode} — ${getNasabah(p.nasabahKode)?.nama||'?'}` })),
-    value: b.peminjamanKode, placeholder: 'Cari peminjaman...',
-    onChange: (v) => { if (isNew) document.getElementById('pm_periode').value = findNearestUnpaidPeriode(v); refreshInfo(); }
+
+  // ===== Dropdown Peminjaman builder (dipanggil ulang saat kelompok berubah) =====
+  const buildPeminjamanSS = (kelompok, selectedKode) => {
+    ssCreate('ss_pm_peminjaman', {
+      options: buildPeminjamanOptions(kelompok),
+      value: selectedKode || '',
+      placeholder: 'Pilih peminjaman...',
+      onChange: (v) => {
+        if (isNew && v) document.getElementById('pm_periode').value = findNearestUnpaidPeriode(v);
+        refreshInfo();
+      }
+    });
+  };
+
+  // ===== Dropdown Kelompok (di paling atas) =====
+  ssCreate('ss_pm_kelompok', {
+    options: [
+      { value:'', label:'Semua Kelompok' },
+      ...getKelompokList().map(k => ({ value: k, label: k }))
+    ],
+    value: initKelompok,
+    placeholder: 'Pilih kelompok...',
+    onChange: (v) => {
+      // Reset peminjaman yang dipilih karena kelompok berubah
+      buildPeminjamanSS(v, '');
+      // Reset info + isian (jika new)
+      document.getElementById('pm_info').textContent = '';
+      if (isNew) {
+        document.getElementById('pm_pokok').value = '0';
+        document.getElementById('pm_bunga').value = '0';
+        document.getElementById('pm_denda').value = '0';
+      }
+      // Auto-fokus ke dropdown peminjaman agar user langsung pilih
+      setTimeout(() => {
+        const inp = document.querySelector('#ss_pm_peminjaman .ss-input');
+        if (inp) inp.focus();
+      }, 80);
+    }
   });
+
+  // ===== Inisialisasi dropdown Peminjaman =====
+  buildPeminjamanSS(initKelompok, pjKodeInit);
+
+  // ===== Event tanggal & periode (sama seperti lama) =====
   if (isNew) {
     const tglEl = document.getElementById('pm_tanggal');
     tglEl.addEventListener('change', () => {
