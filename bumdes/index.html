@@ -149,7 +149,7 @@
     .busy-toast { bottom: 80px; }
   }
 
-  /* ===== PRINT — KARTU PENAGIHAN LANDSCAPE 3×2 + LAPORAN ANTI-OVERFLOW ===== */
+  /* ===== PRINT — KARTU PENAGIHAN LANDSCAPE 2×2 (4 kartu/lembar) + LAPORAN ANTI-OVERFLOW ===== */
   @media print {
     @page {
       size: A4 landscape;
@@ -158,13 +158,13 @@
     body > *:not(#printArea) { display:none !important; }
     #printArea { display:block !important; padding:0; margin:0; }
 
-    /* ===== GRID 3 KOLOM × 2 BARIS = 6 KARTU PER HALAMAN ===== */
+    /* ===== GRID 2 KOLOM × 2 BARIS = 4 KARTU PER HALAMAN (LANDSCAPE) ===== */
     #printArea .print-grid {
       display: grid !important;
-      grid-template-columns: 1fr 1fr 1fr !important;
+      grid-template-columns: 1fr 1fr !important;
       grid-template-rows: 1fr 1fr;
-      column-gap: 4mm;
-      row-gap: 4mm;
+      column-gap: 5mm;
+      row-gap: 5mm;
       page-break-after: always;
       break-after: page;
     }
@@ -173,22 +173,23 @@
       break-after: auto;
     }
 
+    /* Kartu lebih besar & font lebih besar (landscape 2×2) */
     #printArea .kartu {
       page-break-inside: avoid;
       break-inside: avoid;
-      padding: 2.5mm 3mm;
-      font-size: 7.5px;
+      padding: 4mm 5mm;
+      font-size: 10px;
       border: 1px solid #333;
-      line-height: 1.2;
+      line-height: 1.35;
       height: 100%;
       box-sizing: border-box;
       overflow: hidden;
       word-wrap: break-word;
       overflow-wrap: break-word;
     }
-    #printArea .kartu-header { padding-bottom: 1mm; margin-bottom: 1mm; }
-    #printArea .kartu-header .bumdes { font-size: 8px; }
-    #printArea .kartu-header .judul  { font-size: 7.5px; }
+    #printArea .kartu-header { padding-bottom: 1.5mm; margin-bottom: 2mm; }
+    #printArea .kartu-header .bumdes { font-size: 11.5px; }
+    #printArea .kartu-header .judul  { font-size: 10.5px; }
 
     #printArea .kartu-table {
       width: 100%;
@@ -196,24 +197,24 @@
       border-collapse: collapse;
     }
     #printArea .kartu-table td {
-      padding: 0.5mm 0.8mm;
-      font-size: 7.5px;
+      padding: 0.9mm 1.2mm;
+      font-size: 10px;
       vertical-align: top;
       white-space: normal;
       word-wrap: break-word;
       overflow-wrap: break-word;
       word-break: break-word;
-      line-height: 1.15;
+      line-height: 1.3;
     }
     #printArea .kartu-table td:first-child { width: 45%; }
     #printArea .kartu-table td:last-child  { width: 55%; }
     #printArea .kartu-table tr.kartu-total-row td {
-      border-top: 1px solid #333;
-      padding-top: 0.8mm;
+      border-top: 1.5px solid #333;
+      padding-top: 1.5mm;
       font-weight: 700;
     }
 
-    #printArea .kartu-footer { margin-top: 1mm; font-size: 7px; }
+    #printArea .kartu-footer { margin-top: 2mm; font-size: 9px; }
 
     /* ===== LAPORAN — Anti-Overflow & Font Diperbesar (Landscape) ===== */
     #printArea .laporan-header {
@@ -698,36 +699,36 @@ function openPrintPreviewTab(title, bodyHtml, orientation, extraCss) {
       box-shadow: 0 4px 20px rgba(0,0,0,.15);
       border-radius: 4px;
     }
-    /* ===== Kartu Penagihan — LANDSCAPE 3×2 ===== */
+    /* ===== Kartu Penagihan — LANDSCAPE 2×2 (4 kartu/lembar) ===== */
     .print-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: 1fr 1fr;
       grid-template-rows: 1fr 1fr;
-      column-gap: 4mm;
-      row-gap: 4mm;
+      column-gap: 5mm;
+      row-gap: 5mm;
       page-break-after: always;
       break-after: page;
     }
     .print-grid:last-child { page-break-after: auto; break-after: auto; }
     .kartu {
       border: 1px solid #333;
-      padding: 2.5mm 3mm;
-      font-size: 7.5px;
-      line-height: 1.2;
+      padding: 4mm 5mm;
+      font-size: 10px;
+      line-height: 1.35;
       overflow: hidden;
       word-wrap: break-word;
       overflow-wrap: break-word;
       box-sizing: border-box;
     }
-    .kartu-header { display:flex; justify-content:space-between; align-items:baseline; border-bottom:1px solid #94a3b8; padding-bottom:1mm; margin-bottom:1mm; }
-    .kartu-header .bumdes { font-weight:700; font-size:8px; }
-    .kartu-header .judul { font-weight:700; font-size:7.5px; }
+    .kartu-header { display:flex; justify-content:space-between; align-items:baseline; border-bottom:1px solid #94a3b8; padding-bottom:1.5mm; margin-bottom:2mm; }
+    .kartu-header .bumdes { font-weight:700; font-size:11.5px; }
+    .kartu-header .judul { font-weight:700; font-size:10.5px; }
     .kartu-table { width:100%; table-layout:fixed; border-collapse:collapse; }
-    .kartu-table td { padding:0.5mm 0.8mm; font-size:7.5px; vertical-align:top; word-break:break-word; overflow-wrap:break-word; line-height:1.15; }
+    .kartu-table td { padding:0.9mm 1.2mm; font-size:10px; vertical-align:top; word-break:break-word; overflow-wrap:break-word; line-height:1.3; }
     .kartu-table td:first-child { width:45%; }
     .kartu-table td:last-child { width:55%; }
-    .kartu-table tr.kartu-total-row td { border-top:1px solid #333; padding-top:0.8mm; font-weight:700; }
-    .kartu-footer { margin-top:1mm; font-size:7px; color:#475569; display:flex; justify-content:space-between; gap:8px; }
+    .kartu-table tr.kartu-total-row td { border-top:1.5px solid #333; padding-top:1.5mm; font-weight:700; }
+    .kartu-footer { margin-top:2mm; font-size:9px; color:#475569; display:flex; justify-content:space-between; gap:8px; }
     .kartu-note { font-style:italic; }
 
     /* ===== Laporan ===== */
@@ -1923,7 +1924,7 @@ async function deletePembayaran(kode) {
 }
 
 /* ============================================================
- * RENDER: KARTU PENAGIHAN (LANDSCAPE 3×2 = 6 kartu/lembar)
+ * RENDER: KARTU PENAGIHAN (LANDSCAPE 2×2 = 4 kartu/lembar)
  * ============================================================ */
 let ktFilterKelompok = '';
 
@@ -1954,7 +1955,7 @@ function renderKartu() {
     </div>
     <div class="panel">
       <h2>Kartu Penagihan massal — per Periode</h2>
-      <p class="hint">Cetak kartu penagihan semua nasabah. Orientasi <b>landscape</b>, <b>6 kartu/lembar</b> (3 kolom × 2 baris).</p>
+      <p class="hint">Cetak kartu penagihan semua nasabah. Orientasi <b>landscape</b>, <b>4 kartu/lembar</b> (2 kolom × 2 baris).</p>
       <div class="row">
         <div style="min-width:200px; max-width:260px; flex:0 0 auto">
           <label style="margin-top:0">Filter Kelompok (massal)</label>
@@ -2033,10 +2034,10 @@ function previewKartuSatu() {
 }
 function cetakKartuSatu() {
   if (!lastKartuSatu || !lastKartuSatu.length) { alert('Tampilkan dulu.'); return; }
-  // LANDSCAPE: 3 kolom × 2 baris = 6 kartu/lembar
+  // LANDSCAPE 2×2 = 4 kartu/lembar (kartu besar, font besar)
   const chunks = [];
-  for (let i = 0; i < lastKartuSatu.length; i += 6) {
-    chunks.push(lastKartuSatu.slice(i, i + 6));
+  for (let i = 0; i < lastKartuSatu.length; i += 4) {
+    chunks.push(lastKartuSatu.slice(i, i + 4));
   }
   const html = chunks.map(chunk =>
     `<div class="print-grid">${chunk.map(renderKartuHtml).join('')}</div>`
@@ -2057,16 +2058,16 @@ function previewKartuMassal() {
   lastKartuMassal = data;
   const el = document.getElementById('km_preview');
   if (!data.length) { el.innerHTML = '<p>Tidak ada peminjaman aktif pada periode ini' + (ktFilterKelompok ? ' untuk kelompok ' + ktFilterKelompok : '') + '.</p>'; return; }
-  const pages = Math.ceil(data.length / 6);
+  const pages = Math.ceil(data.length / 4);
   const groupInfo = ktFilterKelompok ? ` · Kelompok: <b>${ktFilterKelompok}</b>` : '';
-  el.innerHTML = `<p class="hint">${data.length} kartu siap dicetak (≈ ${pages} halaman A4 landscape, 6 kartu/lembar)${groupInfo}.</p><div class="kt-grid">${data.map(renderKartuHtml).join('')}</div>`;
+  el.innerHTML = `<p class="hint">${data.length} kartu siap dicetak (≈ ${pages} halaman A4 landscape, 4 kartu/lembar)${groupInfo}.</p><div class="kt-grid">${data.map(renderKartuHtml).join('')}</div>`;
 }
 function cetakKartuMassal() {
   if (!lastKartuMassal || !lastKartuMassal.length) { alert('Tampilkan dulu.'); return; }
-  // LANDSCAPE: 3 kolom × 2 baris = 6 kartu/lembar
+  // LANDSCAPE 2×2 = 4 kartu/lembar (kartu besar, font besar)
   const chunks = [];
-  for (let i = 0; i < lastKartuMassal.length; i += 6) {
-    chunks.push(lastKartuMassal.slice(i, i + 6));
+  for (let i = 0; i < lastKartuMassal.length; i += 4) {
+    chunks.push(lastKartuMassal.slice(i, i + 4));
   }
   const html = chunks.map(chunk =>
     `<div class="print-grid">${chunk.map(renderKartuHtml).join('')}</div>`
