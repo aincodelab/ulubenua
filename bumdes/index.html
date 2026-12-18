@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="description" content="Transparansi Keuangan BUMDes — Laporan Publik">
+<title>BUMDes — Transparansi Keuangan</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* ===== FIXED HEADER ===== */
+  .site-header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 12px 0;
+    background: transparent;
+    transition: background .3s, padding .3s, box-shadow .3s;
+  }
+  .site-header.scrolled {
+    padding: 8px 0;
+    background: rgba(255,255,255,.94);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 2px 12px rgba(0,0,0,.06);
+  }
+  .header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: #fff;
+    transition: color .3s;
+    flex-shrink: 0;
+  }
+  .site-header.scrolled .brand { color: #0f172a; }
+  .brand-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: rgba(255,255,255,.15);
+    transition: background .3s;
+  }
+  .site-header.scrolled .brand-logo { background: #eff6ff; }
+  .brand-name {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    white-space: nowrap;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ===== DESKTOP TOP NAV ===== */
+  .nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .nav-menu > a,
+  .nav-dropdown-toggle {
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    color: rgba(255,255,255,.92);
+    text-decoration: none;
+    border-radius: 8px;
+    transition: background .15s, color .15s;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .nav-menu > a:hover,
+  .nav-dropdown-toggle:hover {
+    background: rgba(255,255,255,.15);
+    color: #fff;
+  }
+  .site-header.scrolled .nav-menu > a,
+  .site-header.scrolled .nav-dropdown-toggle {
+    color: #475569;
+  }
+  .site-header.scrolled .nav-menu > a:hover,
+  .site-header.scrolled .nav-dropdown-toggle:hover {
+    background: #eff6ff;
+    color: #1e40af;
+  }
+  .nav-dropdown { position: relative; }
+  .nav-dropdown-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 8px;
+    min-width: 210px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.15);
+    padding: 6px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity .2s, transform .2s, visibility .2s;
+    z-index: 10;
+  }
+  .nav-dropdown:hover .nav-dropdown-menu,
+  .nav-dropdown.open .nav-dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  .nav-dropdown-menu a {
+    display: block;
+    padding: 10px 14px;
+    color: #0f172a;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 8px;
+    transition: background .15s, color .15s;
+  }
+  .nav-dropdown-menu a:hover {
+    background: #eff6ff;
+    color: #1e40af;
+  }
+
+  /* ===== BOTTOM NAV (mobile/tablet) — default hidden ===== */
+  .bottom-nav { display: none; }
+
+  /* ===== BOTTOM SHEET (mobile/tablet) — default hidden ===== */
+  .bottom-sheet-overlay,
+  .bottom-sheet { display: none; }
+
+  /* ===== TO TOP BUTTON ===== */
+  .to-top {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #2563eb;
+    color: #fff;
+    border: 0;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(37,99,235,.35);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+    transition: opacity .3s, transform .3s, visibility .3s, background .15s;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .to-top.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  .to-top:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(37,99,235,.45);
+  }
+  .to-top:active { transform: translateY(0) scale(.95); }
+
+  /* Anchor offset untuk fixed header */
+  #nasabah, #keuangan, #petugas, #tentang, #kontak {
+    scroll-margin-top: 80px;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    background: #1e3a8a;
+    color: #fff;
+    padding: 100px 0 64px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 15% 25%, rgba(59,130,246,.35) 0%, transparent 45%),
+      radial-gradient(circle at 85% 75%, rgba(37,99,235,.3) 0%, transparent 45%);
+    pointer-events: none;
+  }
+  .hero-inner { position: relative; z-index: 1; text-align: center; }
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.2);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    color: rgba(255,255,255,.95);
+  }
+  .hero-eyebrow .dot {
+    width: 6px; height: 6px;
+    background: #4ade80;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .4; }
+  }
+  .hero h1 {
+    font-size: clamp(32px, 5.5vw, 52px);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  .hero .lokasi {
+    font-size: clamp(14px, 2vw, 17px);
+    color: rgba(255,255,255,.8);
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .hero .tagline {
+    font-size: clamp(14px, 2vw, 16px);
+    color: rgba(255,255,255,.85);
+    max-width: 560px;
+    margin: 0 auto 28px;
+    line-height: 1.6;
+  }
+  .hero-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: rgba(255,255,255,.7);
+    background: rgba(0,0,0,.15);
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+  .hero-meta .live-dot {
+    width: 8px; height: 8px;
+    background: #4ade80;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  /* ===== SECTIONS ===== */
+  section { padding: 64px 0; }
+  section.alt { background: #fff; }
+  .section-header { text-align: center; margin-bottom: 40px; }
+  .section-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #2563eb;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    margin-bottom: 10px;
+  }
+  .section-header h2 {
+    font-size: clamp(24px, 4vw, 34px);
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -.02em;
+    margin-bottom: 8px;
+  }
+  .section-header p {
+    font-size: 15px;
+    color: #64748b;
+    max-width: 540px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* ===== INFO NASABAH ===== */
+  .nasabah-banner {
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    border: 1px solid #bfdbfe;
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .nasabah-banner::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(37,99,235,.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .nasabah-banner-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 1;
+  }
+  .nasabah-banner-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #1e40af;
+    letter-spacing: -.01em;
+  }
+  .nasabah-banner-title .icon {
+    width: 32px; height: 32px;
+    background: #2563eb;
+    color: #fff;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .nasabah-banner-year {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 999px;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .nasabah-banner-year .live-dot {
+    width: 6px; height: 6px;
+    background: #4ade80;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  .nasabah-banner-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    position: relative;
+    z-index: 1;
+  }
+  .nasabah-stat {
+    background: #fff;
+    border-radius: 12px;
+    padding: 18px 20px;
+    border: 1px solid #bfdbfe;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .nasabah-stat:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(37,99,235,.12);
+  }
+  .nasabah-stat-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .nasabah-stat-icon {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .nasabah-stat-icon.total { background: #dbeafe; color: #1e40af; }
+  .nasabah-stat-icon.aktif { background: #dcfce7; color: #166534; }
+  .nasabah-stat-icon.pinjam { background: #fef3c7; color: #92400e; }
+  .nasabah-stat-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+  .nasabah-stat-value {
+    font-size: 28px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -.03em;
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  .nasabah-stat-desc {
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.4;
+  }
+
+  /* ===== KPI CARDS ===== */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+  }
+  .kpi-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px 22px;
+    transition: border-color .2s, box-shadow .2s, transform .2s;
+  }
+  .kpi-card:hover {
+    border-color: #93c5fd;
+    box-shadow: 0 6px 20px rgba(37,99,235,.1);
+    transform: translateY(-2px);
+  }
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: 8px;
+  }
+  .kpi-value {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -.02em;
+    line-height: 1.15;
+    word-break: break-word;
+  }
+  .kpi-sub {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 4px;
+    font-weight: 500;
+  }
+  .kpi-card.highlight { background: #eff6ff; border-color: #bfdbfe; }
+  .kpi-card.highlight .kpi-value { color: #1e40af; }
+  .kpi-card.green .kpi-value { color: #16a34a; }
+  .kpi-card.red .kpi-value { color: #dc2626; }
+  .kpi-card.orange .kpi-value { color: #d97706; }
+
+  /* ===== INFO PETUGAS — CAROUSEL ===== */
+  .petugas-summary {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+    font-size: 13px;
+    color: #64748b;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 14px 24px;
+    max-width: 520px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .petugas-summary-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .petugas-summary-item strong {
+    color: #0f172a;
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .petugas-summary-item .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+  .petugas-summary-item .dot.aktif { background: #16a34a; }
+  .petugas-summary-item .dot.nonaktif { background: #94a3b8; }
+
+  .carousel-wrap {
+    position: relative;
+    padding: 0 48px;
+  }
+  .carousel-viewport {
+    overflow: hidden;
+    padding: 8px 0 16px;
+    position: relative;
+  }
+  .carousel-viewport::before,
+  .carousel-viewport::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 48px;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .carousel-viewport::before {
+    left: 0;
+    background: linear-gradient(to right, #f8fafc 0%, rgba(248,250,252,0) 100%);
+  }
+  .carousel-viewport::after {
+    right: 0;
+    background: linear-gradient(to left, #f8fafc 0%, rgba(248,250,252,0) 100%);
+  }
+  .carousel-track {
+    display: flex;
+    gap: 20px;
+    align-items: stretch;
+    will-change: transform;
+  }
+  .carousel-track.marquee {
+    gap: 0;
+    width: max-content;
+    animation: petugasScroll 60s linear infinite;
+  }
+  .carousel-track.marquee .petugas-card {
+    margin-right: 20px;
+  }
+  .carousel-track.marquee:hover {
+    animation-play-state: paused;
+  }
+  @keyframes petugasScroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(var(--loop-x, -50%)); }
+  }
+  .carousel-track.slide {
+    transition: transform .5s cubic-bezier(.4,0,.2,1);
+  }
+  .carousel-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    color: #1e3a8a;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+    transition: all .2s;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: inherit;
+  }
+  .carousel-nav:hover {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    transform: translateY(-50%) scale(1.08);
+  }
+  .carousel-nav:active {
+    transform: translateY(-50%) scale(.95);
+  }
+  .carousel-nav.prev { left: 0; }
+  .carousel-nav.next { right: 0; }
+  @media (min-width: 769px) {
+    .carousel-nav { display: none; }
+  }
+  .carousel-dots {
+    display: none;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .carousel-dots .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #cbd5e1;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    transition: all .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .carousel-dots .dot.active {
+    background: #2563eb;
+    width: 24px;
+    border-radius: 4px;
+  }
+  .petugas-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 22px 18px;
+    text-align: center;
+    transition: border-color .2s, box-shadow .2s, transform .2s;
+    position: relative;
+    overflow: hidden;
+    flex: 0 0 240px;
+    width: 240px;
+  }
+  .petugas-card:hover {
+    border-color: #93c5fd;
+    box-shadow: 0 8px 24px rgba(37,99,235,.12);
+    transform: translateY(-3px);
+  }
+  .petugas-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: #16a34a;
+  }
+  .petugas-card.nonaktif::before { background: #94a3b8; }
+  .petugas-avatar {
+    width: 64px; height: 64px;
+    background: #eff6ff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    font-weight: 800;
+    color: #1e40af;
+    margin: 0 auto 12px;
+    border: 3px solid #dbeafe;
+  }
+  .petugas-card.nonaktif .petugas-avatar {
+    background: #f1f5f9;
+    color: #64748b;
+    border-color: #e2e8f0;
+  }
+  .petugas-kode {
+    display: inline-block;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: #1e40af;
+    background: #eff6ff;
+    padding: 3px 9px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    letter-spacing: .03em;
+  }
+  .petugas-card.nonaktif .petugas-kode {
+    color: #64748b;
+    background: #f1f5f9;
+  }
+  .petugas-nama {
+    font-size: 14px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 8px;
+    line-height: 1.3;
+    word-break: break-word;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .petugas-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  .petugas-status.aktif { background: #dcfce7; color: #166534; }
+  .petugas-status.nonaktif { background: #f1f5f9; color: #64748b; }
+  .petugas-status .dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: pulse 2s infinite;
+  }
+
+  /* ===== ABOUT ===== */
+  .about-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .about-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 28px;
+  }
+  .about-card h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .about-card p { font-size: 14px; color: #475569; line-height: 1.7; }
+  .about-card ul { list-style: none; padding: 0; }
+  .about-card ul li {
+    padding: 6px 0 6px 22px;
+    position: relative;
+    font-size: 14px;
+    color: #475569;
+    line-height: 1.6;
+  }
+  .about-card ul li::before {
+    content: '✓';
+    position: absolute;
+    left: 0; top: 6px;
+    color: #16a34a;
+    font-weight: 700;
+  }
+  .pengurus-list { display: flex; flex-direction: column; gap: 10px; }
+  .pengurus-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 13px;
+  }
+  .pengurus-item:last-child { border-bottom: 0; }
+  .pengurus-item .label { color: #64748b; font-weight: 500; }
+  .pengurus-item .value { font-weight: 700; color: #0f172a; }
+
+  /* ===== KONTAK ===== */
+  .kontak-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .kontak-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .kontak-icon {
+    width: 40px; height: 40px;
+    background: #eff6ff;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .kontak-detail .label {
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: 4px;
+  }
+  .kontak-detail .value {
+    font-size: 14px;
+    color: #0f172a;
+    font-weight: 600;
+    word-break: break-word;
+    line-height: 1.4;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: #0f172a;
+    color: #94a3b8;
+    padding: 48px 0 32px;
+  }
+  .footer-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 32px;
+  }
+  .footer-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    background: #1e293b;
+    color: #e2e8f0;
+    transition: background .15s;
+    border: 1px solid #334155;
+  }
+  .footer-btn:hover { background: #334155; }
+  .footer-btn.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .footer-btn.primary:hover { background: #1d4ed8; }
+  .footer-btn.pinjam { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+  .footer-btn.pinjam:hover { background: #6d28d9; }
+  .footer-btn.bayar { background: #0ea5e9; color: #fff; border-color: #0ea5e9; }
+  .footer-btn.bayar:hover { background: #0284c7; }
+  .footer-divider {
+    border-top: 1px solid #1e293b;
+    padding-top: 24px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .footer-divider strong { color: #e2e8f0; }
+
+  /* ===== LOADING & EMPTY ===== */
+  .loading {
+    text-align: center;
+    padding: 48px 20px;
+    color: #64748b;
+    font-size: 14px;
+  }
+  .loading .spinner {
+    display: inline-block;
+    width: 32px; height: 32px;
+    border: 3px solid #e2e8f0;
+    border-top-color: #2563eb;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+    margin-bottom: 12px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: #94a3b8;
+    font-size: 14px;
+  }
+  .empty-state .icon { font-size: 40px; margin-bottom: 12px; opacity: .5; }
+  .empty-state .hint { font-size: 12px; margin-top: 8px; color: #cbd5e1; }
+  .error-box {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    color: #991b1b;
+  }
+  .error-box strong { display: block; margin-bottom: 8px; font-size: 15px; }
+  .error-box button {
+    margin-top: 14px;
+    padding: 10px 22px;
+    border: 0;
+    border-radius: 8px;
+    background: #dc2626;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+  }
+
+  /* ========================================================
+   * MOBILE & TABLET (≤900px) — BOTTOM NAV
+   * ======================================================== */
+  @media (max-width: 900px) {
+    /* Sembunyikan top nav + hamburger, pakai bottom nav */
+    .nav-menu { display: none; }
+
+    /* Header jadi lebih ramping */
+    .header-inner { padding: 0 16px; }
+
+    /* --- BODY padding untuk bottom nav --- */
+    body { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+
+    /* --- BOTTOM NAV --- */
+    .bottom-nav {
+      display: flex;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #fff;
+      border-top: 1px solid #e2e8f0;
+      box-shadow: 0 -4px 16px rgba(0,0,0,.06);
+      z-index: 95;
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+      justify-content: space-around;
+      align-items: stretch;
+      gap: 2px;
+    }
+    .bottom-nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 2px;
+      color: #64748b;
+      text-decoration: none;
+      font-size: 10px;
+      font-weight: 600;
+      background: transparent;
+      border: 0;
+      border-radius: 10px;
+      font-family: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: color .15s, background .15s;
+      min-width: 0;
+      position: relative;
+    }
+    .bottom-nav-item:active {
+      background: #eff6ff;
+      color: #1e40af;
+    }
+    .bottom-nav-item.active {
+      color: #1e40af;
+      background: #eff6ff;
+    }
+    .bottom-nav-item.active::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 3px;
+      background: #2563eb;
+      border-radius: 0 0 3px 3px;
+    }
+    .bottom-nav-icon {
+      font-size: 18px;
+      line-height: 1;
+      transition: transform .15s;
+    }
+    .bottom-nav-item.active .bottom-nav-icon {
+      transform: scale(1.15);
+    }
+    .bottom-nav-label {
+      font-size: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      line-height: 1.2;
+    }
+
+    /* --- TO TOP: naik di atas bottom nav --- */
+    .to-top {
+      bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+      right: 16px;
+      width: 42px; height: 42px;
+      font-size: 16px;
+    }
+
+    /* --- BOTTOM SHEET --- */
+    .bottom-sheet-overlay {
+      display: block;
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,.55);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .25s, visibility .25s;
+      z-index: 200;
+    }
+    .bottom-sheet-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+    .bottom-sheet {
+      display: block;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #fff;
+      border-radius: 20px 20px 0 0;
+      padding: 12px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -8px 32px rgba(0,0,0,.2);
+      z-index: 201;
+      transform: translateY(100%);
+      transition: transform .3s cubic-bezier(.4,0,.2,1);
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .bottom-sheet.show {
+      transform: translateY(0);
+    }
+    .bottom-sheet-handle {
+      width: 40px; height: 4px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      margin: 0 auto 16px;
+    }
+    .bottom-sheet-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .bottom-sheet-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 12px;
+      border-radius: 12px;
+      text-decoration: none;
+      color: #0f172a;
+      transition: background .15s, border-color .15s;
+      border: 1px solid transparent;
+      margin-bottom: 6px;
+    }
+    .bottom-sheet-item:active {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+    .bottom-sheet-item-icon {
+      width: 44px; height: 44px;
+      background: #eff6ff;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .bottom-sheet-item-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+    .bottom-sheet-item-desc {
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.4;
+    }
+  }
+
+  /* ========================================================
+   * MOBILE KHUSUS (≤768px) — ukuran & spacing
+   * ======================================================== */
+  @media (max-width: 768px) {
+    .container { padding: 0 16px; }
+    .hero { padding: 84px 0 44px; }
+    section { padding: 48px 0; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .kpi-card { padding: 16px; }
+    .kpi-value { font-size: 18px; }
+    .nasabah-banner { padding: 20px 16px; }
+    .nasabah-banner-grid { grid-template-columns: 1fr; gap: 10px; }
+    .nasabah-stat { padding: 14px 16px; }
+    .nasabah-stat-value { font-size: 24px; }
+    .about-grid { grid-template-columns: 1fr; }
+    .kontak-grid { grid-template-columns: 1fr; }
+    .footer-buttons { flex-direction: column; }
+    .footer-btn { width: 100%; justify-content: center; }
+
+    /* Carousel mobile */
+    .carousel-wrap { padding: 0 12px; }
+    .carousel-viewport { padding: 8px 0 12px; }
+    .carousel-viewport::before,
+    .carousel-viewport::after { width: 24px; }
+    .carousel-track { gap: 0; }
+    .carousel-track.marquee { animation: none; width: auto; }
+    .carousel-track.marquee .petugas-card { margin-right: 0; }
+    .carousel-track.slide { display: flex; }
+    .petugas-card {
+      flex: 0 0 100%;
+      width: 100%;
+      padding: 28px 20px;
+      margin: 0;
+    }
+    .petugas-avatar {
+      width: 84px; height: 84px;
+      font-size: 32px;
+      margin-bottom: 16px;
+    }
+    .petugas-nama {
+      font-size: 18px;
+      min-height: auto;
+      margin-bottom: 12px;
+    }
+    .petugas-kode {
+      font-size: 12px;
+      padding: 4px 12px;
+      margin-bottom: 12px;
+    }
+    .petugas-status {
+      font-size: 12px;
+      padding: 6px 14px;
+    }
+    .carousel-nav { width: 36px; height: 36px; font-size: 16px; }
+    .carousel-nav.prev { left: -4px; }
+    .carousel-nav.next { right: -4px; }
+    .carousel-dots { display: flex; margin-top: 16px; }
+  }
+  @media (max-width: 400px) {
+    .kpi-grid { grid-template-columns: 1fr; }
+    .brand-name { display: none; }
+    .bottom-nav-label { font-size: 9px; }
+    .bottom-nav-icon { font-size: 16px; }
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeInUp .5s ease-out; }
+</style>
+</head>
+<body>
+
+<!-- ===== FIXED HEADER ===== -->
+<header class="site-header" id="siteHeader">
+  <div class="header-inner">
+    <a href="#hero" class="brand" aria-label="Beranda">
+      <img src="logoBrand.jpg" alt="Logo" class="brand-logo"
+           onerror="this.style.display='none'">
+      <span class="brand-name" id="brandName">BUMDes</span>
+    </a>
+
+    <!-- Desktop nav (hidden di mobile/tablet) -->
+    <nav class="nav-menu" aria-label="Navigasi utama">
+      <a href="#nasabah">Nasabah</a>
+      <a href="#keuangan">Keuangan</a>
+      <a href="#petugas">Petugas</a>
+      <a href="#tentang">Tentang</a>
+      <a href="#kontak">Kontak</a>
+      <div class="nav-dropdown">
+        <button class="nav-dropdown-toggle" type="button" aria-haspopup="true">
+          Masuk ▾
+        </button>
+        <div class="nav-dropdown-menu">
+          <a href="index.html">🔐 Dashboard</a>
+          <a href="petugas-pinjam.html">💰 Pinjam</a>
+          <a href="petugas-bayar.html">💳 Bayar</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<!-- ===== BOTTOM NAV (mobile/tablet only) ===== -->
+<nav class="bottom-nav" id="bottomNav" aria-label="Navigasi bawah">
+  <a href="#nasabah" class="bottom-nav-item" data-section="nasabah">
+    <span class="bottom-nav-icon">👥</span>
+    <span class="bottom-nav-label">Nasabah</span>
+  </a>
+  <a href="#keuangan" class="bottom-nav-item" data-section="keuangan">
+    <span class="bottom-nav-icon">💰</span>
+    <span class="bottom-nav-label">Keuangan</span>
+  </a>
+  <a href="#petugas" class="bottom-nav-item" data-section="petugas">
+    <span class="bottom-nav-icon">🧑‍💼</span>
+    <span class="bottom-nav-label">Petugas</span>
+  </a>
+  <a href="#tentang" class="bottom-nav-item" data-section="tentang">
+    <span class="bottom-nav-icon">ℹ️</span>
+    <span class="bottom-nav-label">Tentang</span>
+  </a>
+  <a href="#kontak" class="bottom-nav-item" data-section="kontak">
+    <span class="bottom-nav-icon">📞</span>
+    <span class="bottom-nav-label">Kontak</span>
+  </a>
+  <button class="bottom-nav-item" id="bottomMasukBtn" type="button">
+    <span class="bottom-nav-icon">🔐</span>
+    <span class="bottom-nav-label">Masuk</span>
+  </button>
+</nav>
+
+<!-- ===== BOTTOM SHEET: Masuk (mobile/tablet) ===== -->
+<div class="bottom-sheet-overlay" id="bottomSheetOverlay"></div>
+<div class="bottom-sheet" id="bottomSheet" role="dialog" aria-modal="true" aria-label="Masuk">
+  <div class="bottom-sheet-handle"></div>
+  <div class="bottom-sheet-title">Masuk sebagai</div>
+  <a href="index.html" class="bottom-sheet-item">
+    <span class="bottom-sheet-item-icon">🔐</span>
+    <div>
+      <div class="bottom-sheet-item-title">Dashboard</div>
+      <div class="bottom-sheet-item-desc">Panel admin BUMDes</div>
+    </div>
+  </a>
+  <a href="petugas-pinjam.html" class="bottom-sheet-item">
+    <span class="bottom-sheet-item-icon">💰</span>
+    <div>
+      <div class="bottom-sheet-item-title">Petugas Pinjam</div>
+      <div class="bottom-sheet-item-desc">Kelola pinjaman nasabah</div>
+    </div>
+  </a>
+  <a href="petugas-bayar.html" class="bottom-sheet-item">
+    <span class="bottom-sheet-item-icon">💳</span>
+    <div>
+      <div class="bottom-sheet-item-title">Petugas Bayar</div>
+      <div class="bottom-sheet-item-desc">Kelola pembayaran angsuran</div>
+    </div>
+  </a>
+</div>
+
+<!-- ===== TO TOP BUTTON ===== -->
+<button class="to-top" id="toTop" type="button" aria-label="Kembali ke atas">⬆️</button>
+
+<!-- ===== HERO ===== -->
+<header class="hero" id="hero">
+  <div class="container hero-inner">
+    <div class="hero-eyebrow">
+      <span class="dot"></span>
+      Transparansi Publik
+    </div>
+    <h1 id="heroNama">BUMDes</h1>
+    <div class="lokasi" id="heroLokasi">Memuat...</div>
+    <p class="tagline">
+      Laporan keuangan yang terbuka untuk masyarakat.
+      Transparan, akuntabel, dan dapat dipertanggungjawabkan.
+    </p>
+    <div class="hero-meta">
+      <span class="live-dot"></span>
+      <span id="heroMeta">Data terakhir: —</span>
+    </div>
+  </div>
+</header>
+
+<!-- ===== SECTION: NASABAH + KONDISI KEUANGAN ===== -->
+<section class="alt">
+  <div class="container">
+    <div id="nasabah">
+      <div id="nasabahContainer">
+        <div class="loading">
+          <div class="spinner"></div>
+          <div>Memuat data nasabah...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-header" id="keuangan" style="margin-top:48px">
+      <div class="section-label">Ringkasan</div>
+      <h2>Kondisi Keuangan BUMDes</h2>
+      <p>Gambaran umum keuangan BUMDes saat ini — terbuka untuk publik</p>
+    </div>
+    <div id="kpiContainer">
+      <div class="loading">
+        <div class="spinner"></div>
+        <div>Memuat data keuangan...</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== INFO DETAIL PETUGAS (CAROUSEL) ===== -->
+<section id="petugas">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">Tim Petugas</div>
+      <h2>Petugas BUMDes</h2>
+      <p>Tim petugas yang melayani nasabah — untuk transparansi</p>
+    </div>
+    <div id="petugasContainer">
+      <div class="loading">
+        <div class="spinner"></div>
+        <div>Memuat data petugas...</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TENTANG BUMDES ===== -->
+<section class="alt" id="tentang">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">Profil</div>
+      <h2>Tentang BUMDes</h2>
+      <p>Visi, misi, dan pengurus BUMDes</p>
+    </div>
+    <div class="about-grid">
+      <div class="about-card">
+        <h3>🎯 Visi</h3>
+        <p>Menjadi penggerak ekonomi desa yang mandiri, transparan, dan sejahtera untuk seluruh masyarakat.</p>
+      </div>
+      <div class="about-card">
+        <h3>🚀 Misi</h3>
+        <ul>
+          <li>Memberikan pinjaman modal usaha yang terjangkau</li>
+          <li>Mendorong kewirausahaan masyarakat desa</li>
+          <li>Transparan dalam pengelolaan keuangan</li>
+          <li>Memberdayakan ekonomi kerakyatan</li>
+        </ul>
+      </div>
+      <div class="about-card">
+        <h3>👥 Pengurus</h3>
+        <div class="pengurus-list" id="pengurusList">
+          <div class="pengurus-item"><span class="label">Ketua</span><span class="value">—</span></div>
+          <div class="pengurus-item"><span class="label">Sekretaris</span><span class="value">—</span></div>
+          <div class="pengurus-item"><span class="label">Bendahara</span><span class="value">—</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== KONTAK ===== -->
+<section id="kontak">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">Kontak</div>
+      <h2>Hubungi Kami</h2>
+      <p>Informasi lebih lanjut tentang BUMDes</p>
+    </div>
+    <div class="kontak-grid">
+      <div class="kontak-card">
+        <div class="kontak-icon">📍</div>
+        <div class="kontak-detail">
+          <div class="label">Alamat</div>
+          <div class="value" id="kontakAlamat">—</div>
+        </div>
+      </div>
+      <div class="kontak-card">
+        <div class="kontak-icon">📱</div>
+        <div class="kontak-detail">
+          <div class="label">Telepon</div>
+          <div class="value" id="kontakTelp">—</div>
+        </div>
+      </div>
+      <div class="kontak-card">
+        <div class="kontak-icon">🕐</div>
+        <div class="kontak-detail">
+          <div class="label">Jam Operasional</div>
+          <div class="value">Senin–Jumat, 08.00–15.00 WIB</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="container">
+    <div class="footer-buttons">
+      <a href="index.html" class="footer-btn primary">🔐 Login Dashboard</a>
+      <a href="petugas-pinjam.html" class="footer-btn pinjam">💰 Petugas Pinjam</a>
+      <a href="petugas-bayar.html" class="footer-btn bayar">💳 Petugas Bayar</a>
+    </div>
+    <div class="footer-divider">
+      <strong id="footerNama">BUMDes</strong> · <span id="footerLokasi"></span><br>
+      © <span id="footerYear"></span> BUMDes · Transparansi untuk Kesejahteraan Bersama
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+ * KONFIGURASI
+ * ============================================================ */
+const GAS_URL_LANDING = 'https://script.google.com/macros/s/AKfycbxsISKdUkl8SZc18szgZiqRX5DIN-DcV6psc6RCeGF0nwzjaCMnprNTbUZmHi6DE8vosg/exec';
+
+/* ============================================================
+ * STATE
+ * ============================================================ */
+let statsData = null;
+let petugasList = [];
+const carouselState = { mode: 'marquee', currentIndex: 0 };
+
+/* ============================================================
+ * HELPERS
+ * ============================================================ */
+function fmtRpShort(n) {
+  const num = Number(n) || 0;
+  if (Math.abs(num) >= 1e12) return 'Rp ' + (num / 1e12).toFixed(1) + ' T';
+  if (Math.abs(num) >= 1e9) return 'Rp ' + (num / 1e9).toFixed(1) + ' M';
+  if (Math.abs(num) >= 1e6) return 'Rp ' + (num / 1e6).toFixed(1) + ' Jt';
+  if (Math.abs(num) >= 1e3) return 'Rp ' + (num / 1e3).toFixed(0) + ' Rb';
+  return 'Rp ' + num.toLocaleString('id-ID');
+}
+function formatDateTime(iso) {
+  if (!iso) return '—';
+  try {
+    const d = new Date(iso);
+    return d.toLocaleString('id-ID', {
+      day: '2-digit', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  } catch (e) { return iso; }
+}
+function escapeHtml(s) {
+  if (s === null || s === undefined) return '';
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+function isMobileView() { return window.innerWidth < 900; }
+
+/* ============================================================
+ * HEADER SCROLL + TO TOP + DESKTOP DROPDOWN
+ * ============================================================ */
+(function initHeader() {
+  const header = document.getElementById('siteHeader');
+  const toTop = document.getElementById('toTop');
+
+  function updateHeader() {
+    header.classList.toggle('scrolled', window.scrollY > 50);
+    toTop.classList.toggle('show', window.scrollY > 300);
+  }
+  window.addEventListener('scroll', updateHeader, { passive: true });
+  updateHeader();
+
+  toTop.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // Desktop dropdown "Masuk" — klik toggle (hover juga via CSS)
+  document.querySelectorAll('.nav-dropdown-toggle').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      btn.parentElement.classList.toggle('open');
+    });
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.nav-dropdown')) {
+      document.querySelectorAll('.nav-dropdown.open').forEach(d => d.classList.remove('open'));
+    }
+  });
+})();
+
+/* ============================================================
+ * BOTTOM NAV: BOTTOM SHEET + ACTIVE SECTION
+ * ============================================================ */
+(function initBottomNav() {
+  const bottomMasukBtn = document.getElementById('bottomMasukBtn');
+  const bottomSheet = document.getElementById('bottomSheet');
+  const bottomSheetOverlay = document.getElementById('bottomSheetOverlay');
+
+  function openSheet() {
+    bottomSheet.classList.add('show');
+    bottomSheetOverlay.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeSheet() {
+    bottomSheet.classList.remove('show');
+    bottomSheetOverlay.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+
+  if (bottomMasukBtn) bottomMasukBtn.addEventListener('click', openSheet);
+  if (bottomSheetOverlay) bottomSheetOverlay.addEventListener('click', closeSheet);
+  if (bottomSheet) {
+    bottomSheet.querySelectorAll('a').forEach(a =>
+      a.addEventListener('click', closeSheet));
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeSheet();
+  });
+
+  // Active section highlight (IntersectionObserver)
+  const sectionIds = ['nasabah', 'keuangan', 'petugas', 'tentang', 'kontak'];
+  const navItems = document.querySelectorAll('.bottom-nav-item[data-section]');
+
+  function setActive(id) {
+    navItems.forEach(item => {
+      item.classList.toggle('active', item.dataset.section === id);
+    });
+  }
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) setActive(entry.target.id);
+      });
+    }, { rootMargin: '-90px 0px -55% 0px', threshold: 0 });
+
+    sectionIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+  }
+})();
+
+/* ============================================================
+ * LOAD DATA
+ * ============================================================ */
+async function loadStats(forceFresh) {
+  const tryAction = async (action) => {
+    const res = await fetch(GAS_URL_LANDING + '?t=' + Date.now(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'Gagal memuat data');
+    return data.data;
+  };
+  try {
+    const first = await tryAction(forceFresh ? 'public_stats_fresh' : 'public_stats');
+    if (!first.petugas && !forceFresh) {
+      try {
+        const fresh = await tryAction('public_stats_fresh');
+        if (fresh.petugas) return fresh;
+      } catch (e2) { console.warn('[loadStats] Fresh gagal:', e2.message); }
+    }
+    return first;
+  } catch (e) {
+    console.error('loadStats error:', e);
+    throw e;
+  }
+}
+async function retryLoad() {
+  try {
+    statsData = await loadStats(true);
+    renderAll();
+  } catch (e) {
+    showError(e.message || 'Gagal memuat data dari server');
+  }
+}
+
+/* ============================================================
+ * RENDER: HERO
+ * ============================================================ */
+function renderHero() {
+  const p = statsData.profil || {};
+  document.getElementById('heroNama').textContent = p.nama || 'BUMDes';
+  document.getElementById('heroLokasi').textContent =
+    [p.desa, p.kec, p.kab].filter(Boolean).join(' · ') || 'Desa · Kecamatan · Kabupaten';
+  document.getElementById('heroMeta').textContent =
+    'Data terakhir: ' + formatDateTime(statsData.generatedAt);
+  const brandName = document.getElementById('brandName');
+  if (brandName) brandName.textContent = p.nama || 'BUMDes';
+  document.getElementById('footerNama').textContent = p.nama || 'BUMDes';
+  document.getElementById('footerLokasi').textContent =
+    [p.desa, p.kec, p.kab].filter(Boolean).join(', ');
+  document.getElementById('footerYear').textContent = new Date().getFullYear();
+}
+
+/* ============================================================
+ * RENDER: INFO NASABAH
+ * ============================================================ */
+function renderNasabah() {
+  const container = document.getElementById('nasabahContainer');
+  const n = statsData.nasabah || {};
+  const year = n.tahun || new Date().getFullYear();
+  const k = statsData.kpi || {};
+  const total = n.totalNasabah !== undefined ? n.totalNasabah : (k.jumlahNasabah || 0);
+  const aktif = n.nasabahAktif !== undefined ? n.nasabahAktif : (k.jumlahNasabahAktif || 0);
+  const meminjam = n.nasabahMeminjam !== undefined ? n.nasabahMeminjam : (k.jumlahPinjamanAktif || 0);
+  container.innerHTML = `
+    <div class="nasabah-banner fade-in">
+      <div class="nasabah-banner-header">
+        <div class="nasabah-banner-title">
+          <span class="icon">👥</span>
+          <span>Data Nasabah</span>
+        </div>
+        <div class="nasabah-banner-year">
+          <span class="live-dot"></span>
+          Tahun Berjalan ${year}
+        </div>
+      </div>
+      <div class="nasabah-banner-grid">
+        <div class="nasabah-stat">
+          <div class="nasabah-stat-top">
+            <div class="nasabah-stat-icon total">👥</div>
+            <div class="nasabah-stat-label">Jumlah Nasabah</div>
+          </div>
+          <div class="nasabah-stat-value">${total}</div>
+          <div class="nasabah-stat-desc">Total nasabah terdaftar</div>
+        </div>
+        <div class="nasabah-stat">
+          <div class="nasabah-stat-top">
+            <div class="nasabah-stat-icon aktif">✅</div>
+            <div class="nasabah-stat-label">Nasabah Aktif</div>
+          </div>
+          <div class="nasabah-stat-value">${aktif}</div>
+          <div class="nasabah-stat-desc">Status aktif saat ini</div>
+        </div>
+        <div class="nasabah-stat">
+          <div class="nasabah-stat-top">
+            <div class="nasabah-stat-icon pinjam">💰</div>
+            <div class="nasabah-stat-label">Sedang Meminjam</div>
+          </div>
+          <div class="nasabah-stat-value">${meminjam}</div>
+          <div class="nasabah-stat-desc">Pinjaman berjalan tahun ini</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================
+ * RENDER: KPI
+ * ============================================================ */
+function renderKPI() {
+  const k = statsData.kpi || {};
+  document.getElementById('kpiContainer').innerHTML = `
+    <div class="kpi-grid fade-in">
+      <div class="kpi-card highlight">
+        <div class="kpi-label">Total Pendapatan</div>
+        <div class="kpi-value">${fmtRpShort(k.totalPendapatan)}</div>
+        <div class="kpi-sub">Semua pemasukan</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label">Total Pengeluaran</div>
+        <div class="kpi-value">${fmtRpShort(k.totalPengeluaran)}</div>
+        <div class="kpi-sub">Operasional BUMDes</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label">Dana Tersedia</div>
+        <div class="kpi-value">${fmtRpShort(k.danaTersedia)}</div>
+        <div class="kpi-sub">Siap dipinjamkan</div>
+      </div>
+      <div class="kpi-card orange">
+        <div class="kpi-label">Outstanding</div>
+        <div class="kpi-value">${fmtRpShort(k.totalOutstanding)}</div>
+        <div class="kpi-sub">Sisa pokok pinjaman</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Pinjaman Aktif</div>
+        <div class="kpi-value">${k.jumlahPinjamanAktif || 0}</div>
+        <div class="kpi-sub">Sedang berjalan</div>
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================
+ * RENDER: PETUGAS — CAROUSEL
+ * ============================================================ */
+function renderPetugas() {
+  const container = document.getElementById('petugasContainer');
+  const list = statsData.petugas || [];
+  petugasList = list;
+
+  if (!list.length) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="icon">👥</div>
+        <div>Belum ada data petugas</div>
+        <div class="hint">Kemungkinan: backend belum mengirim field "petugas", atau data petugas kosong di spreadsheet.</div>
+      </div>
+    `;
+    return;
+  }
+
+  const total = list.length;
+  const aktif = list.filter(p => p.status === 'aktif').length;
+  const nonaktif = total - aktif;
+
+  const mode = isMobileView() ? 'slide' : 'marquee';
+  carouselState.mode = mode;
+
+  let numSets = 1;
+  let loopX = '-50%';
+  if (mode === 'marquee') {
+    const cardW = 240, gap = 20;
+    const setW = total * (cardW + gap);
+    const approxViewport = Math.min(window.innerWidth - 48, 1120);
+    numSets = Math.max(2, Math.min(6, Math.ceil(approxViewport / Math.max(setW, 1)) + 1));
+    loopX = '-' + (100 / numSets).toFixed(4) + '%';
+  }
+
+  const renderCards = (clone) => list.map(p => {
+    const isAktif = p.status === 'aktif';
+    const nama = p.nama || '—';
+    const initial = nama.charAt(0).toUpperCase() || '?';
+    return `
+      <div class="petugas-card ${isAktif ? '' : 'nonaktif'}" ${clone ? 'aria-hidden="true"' : ''}>
+        <div class="petugas-avatar">${escapeHtml(initial)}</div>
+        <div class="petugas-kode">${escapeHtml(p.kode || '—')}</div>
+        <div class="petugas-nama">${escapeHtml(nama)}</div>
+        <div class="petugas-status ${isAktif ? 'aktif' : 'nonaktif'}">
+          ${isAktif ? '<span class="dot"></span>' : ''}
+          ${isAktif ? 'Aktif' : 'Nonaktif'}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  let cardsHtml;
+  if (mode === 'marquee') {
+    cardsHtml = Array.from({ length: numSets }, (_, i) => renderCards(i > 0)).join('');
+  } else {
+    cardsHtml = renderCards(false);
+  }
+
+  const navButtons = mode === 'slide' ? `
+    <button class="carousel-nav prev" id="carouselPrev" aria-label="Sebelumnya" onclick="carouselPrev()">‹</button>
+    <button class="carousel-nav next" id="carouselNext" aria-label="Berikutnya" onclick="carouselNext()">›</button>
+  ` : '';
+
+  container.innerHTML = `
+    <div class="fade-in">
+      <div class="petugas-summary">
+        <div class="petugas-summary-item">
+          Total: <strong>${total}</strong> petugas
+        </div>
+        <div class="petugas-summary-item">
+          <span class="dot aktif"></span> Aktif: <strong>${aktif}</strong>
+        </div>
+        <div class="petugas-summary-item">
+          <span class="dot nonaktif"></span> Nonaktif: <strong>${nonaktif}</strong>
+        </div>
+      </div>
+      <div class="carousel-wrap">
+        ${navButtons}
+        <div class="carousel-viewport">
+          <div class="carousel-track ${mode}" id="carouselTrack"
+               style="${mode === 'marquee' ? `--loop-x: ${loopX};` : ''}">
+            ${cardsHtml}
+          </div>
+        </div>
+        <div class="carousel-dots" id="carouselDots"></div>
+      </div>
+    </div>
+  `;
+  initCarousel();
+}
+
+function initCarousel() {
+  const track = document.getElementById('carouselTrack');
+  if (!track) return;
+  if (carouselState.mode === 'slide') {
+    renderDots();
+    attachSlideSwipe();
+    updateSlidePosition();
+  }
+}
+function updateSlidePosition() {
+  const track = document.getElementById('carouselTrack');
+  if (!track) return;
+  const card = track.querySelector('.petugas-card');
+  const cardWidth = card ? card.offsetWidth : 0;
+  const offset = -(carouselState.currentIndex * cardWidth);
+  track.style.transform = `translateX(${offset}px)`;
+  updateDots();
+}
+function renderDots() {
+  const dotsContainer = document.getElementById('carouselDots');
+  if (!dotsContainer) return;
+  dotsContainer.innerHTML = petugasList.map((_, i) =>
+    `<button class="dot ${i === carouselState.currentIndex ? 'active' : ''}" aria-label="Ke slide ${i+1}" onclick="carouselGoTo(${i})"></button>`
+  ).join('');
+}
+function updateDots() {
+  document.querySelectorAll('#carouselDots .dot').forEach((d, i) =>
+    d.classList.toggle('active', i === carouselState.currentIndex));
+}
+function carouselGoTo(index) {
+  if (carouselState.mode !== 'slide') return;
+  carouselState.currentIndex = Math.max(0, Math.min(petugasList.length - 1, index));
+  updateSlidePosition();
+}
+function carouselNext() {
+  if (carouselState.mode === 'slide' && petugasList.length) {
+    carouselState.currentIndex = (carouselState.currentIndex + 1) % petugasList.length;
+    updateSlidePosition();
+  }
+}
+function carouselPrev() {
+  if (carouselState.mode === 'slide' && petugasList.length) {
+    carouselState.currentIndex = (carouselState.currentIndex - 1 + petugasList.length) % petugasList.length;
+    updateSlidePosition();
+  }
+}
+function attachSlideSwipe() {
+  const track = document.getElementById('carouselTrack');
+  if (!track) return;
+  const viewport = track.parentElement;
+  let touchStartX = 0, touchCurrentX = 0;
+  viewport.addEventListener('touchstart', (e) => {
+    touchStartX = e.touches[0].clientX;
+    touchCurrentX = touchStartX;
+  }, { passive: true });
+  viewport.addEventListener('touchmove', (e) => {
+    touchCurrentX = e.touches[0].clientX;
+  }, { passive: true });
+  viewport.addEventListener('touchend', () => {
+    const diff = touchCurrentX - touchStartX;
+    if (Math.abs(diff) > 50) {
+      if (diff < 0) carouselNext();
+      else carouselPrev();
+    }
+  });
+}
+
+/* ============================================================
+ * RENDER: PENGURUS & KONTAK
+ * ============================================================ */
+function renderProfilInfo() {
+  const p = statsData.profil || {};
+  document.getElementById('pengurusList').innerHTML = `
+    <div class="pengurus-item"><span class="label">Ketua</span><span class="value">${escapeHtml(p.ketua || '—')}</span></div>
+    <div class="pengurus-item"><span class="label">Sekretaris</span><span class="value">${escapeHtml(p.sek || '—')}</span></div>
+    <div class="pengurus-item"><span class="label">Bendahara</span><span class="value">${escapeHtml(p.bend || '—')}</span></div>
+  `;
+  const alamat = [p.alamat, p.desa, p.kec, p.kab].filter(Boolean).join(', ') || '—';
+  document.getElementById('kontakAlamat').textContent = alamat;
+  document.getElementById('kontakTelp').textContent = p.telp || '—';
+}
+
+/* ============================================================
+ * ERROR STATE
+ * ============================================================ */
+function showError(msg) {
+  ['kpiContainer', 'petugasContainer', 'nasabahContainer'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = `
+      <div class="error-box">
+        <strong>⚠️ Gagal Memuat Data</strong>
+        ${escapeHtml(msg || 'Terjadi kesalahan saat memuat data.')}
+        <br><br>
+        <button onclick="retryLoad()">🔄 Coba Lagi</button>
+      </div>
+    `;
+  });
+}
+
+/* ============================================================
+ * RENDER ALL
+ * ============================================================ */
+function renderAll() {
+  if (!statsData) return;
+  renderHero();
+  renderNasabah();
+  renderKPI();
+  renderPetugas();
+  renderProfilInfo();
+}
+
+/* ============================================================
+ * RESIZE HANDLER
+ * ============================================================ */
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (!statsData) return;
+    const newMode = isMobileView() ? 'slide' : 'marquee';
+    if (newMode !== carouselState.mode) {
+      carouselState.mode = newMode;
+      renderPetugas();
+    } else if (newMode === 'slide') {
+      updateSlidePosition();
+    }
+  }, 250);
+});
+
+/* ============================================================
+ * INIT
+ * ============================================================ */
+async function init() {
+  try {
+    statsData = await loadStats(false);
+    renderAll();
+  } catch (e) {
+    console.error(e);
+    showError(e.message || 'Gagal memuat data dari server');
+  }
+}
+init();
+</script>
+</body>
+</html>
