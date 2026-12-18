@@ -20,7 +20,7 @@
   }
   .hidden { display: none !important; }
 
-  /* ===== LOGIN ===== */
+  /* ===== LOGIN (DIPERBAIKI) ===== */
   .login-screen {
     min-height: 100vh;
     min-height: 100dvh;
@@ -28,49 +28,169 @@
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+    background: linear-gradient(135deg, #2563eb 0%, #1e40af 55%, #1e3a8a 100%);
+    position: relative;
+    overflow: hidden;
   }
-  .-card {
+  .login-screen::before,
+  .login-screen::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .login-screen::before {
+    width: 340px; height: 340px;
+    background: rgba(255,255,255,.08);
+    top: -130px; right: -110px;
+  }
+  .login-screen::after {
+    width: 260px; height: 260px;
+    background: rgba(255,255,255,.06);
+    bottom: -100px; left: -90px;
+  }
+  .login-card {
     background: #fff;
-    border-radius: 20px;
-    padding: 32px 24px;
+    border-radius: 24px;
+    padding: 32px 26px 24px;
     width: 100%;
     max-width: 400px;
-    box-shadow: 0 20px 40px rgba(0,0,0,.25);
+    box-shadow: 0 24px 48px rgba(0,0,0,.30);
+    position: relative;
+    z-index: 1;
+    animation: loginPop .35s ease-out;
   }
-/* Logo di tengah */
-.logo-wrap {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 12px;
-}
+  @keyframes loginPop {
+    from { opacity: 0; transform: translateY(16px) scale(.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
 
-.logo {
-  width: 72px;
-  height: 72px;
-  object-fit: contain;
-  display: block;
-}
- /* Tanda ← home di bawah tombol login */
-.back-home {
-  display: inline-block;
-  margin-top: 14px;
-  font-size: 13px;
-  color: #2563eb;
-  text-decoration: none;
-}
-  .-card h1 {
-    font-size: 22px;
-    margin: 0 0 4px;
+  /* Logo di tengah dengan badge */
+  .logo-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 18px;
+  }
+  .logo-badge {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(37,99,235,.22);
+    border: 3px solid #fff;
+  }
+  .logo {
+    width: 58px;
+    height: 58px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .login-card h1 {
+    font-size: 24px;
+    margin: 0 0 6px;
     text-align: center;
     color: #0f172a;
+    font-weight: 800;
+    letter-spacing: -.3px;
   }
-  .-card p {
+  .login-card p {
     text-align: center;
     color: #64748b;
     font-size: 13px;
     margin: 0 0 24px;
+    line-height: 1.5;
   }
+
+  /* Input dengan ikon */
+  .input-group {
+    position: relative;
+    margin-bottom: 14px;
+  }
+  .input-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 16px;
+    color: #94a3b8;
+    pointer-events: none;
+    line-height: 1;
+  }
+  .input-group input {
+    width: 100%;
+    padding: 15px 16px 15px 44px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 16px;
+    background: #f8fafc;
+    color: #0f172a;
+    transition: border-color .15s, background .15s, box-shadow .15s;
+    font-family: inherit;
+    font-weight: 500;
+  }
+  .input-group input::placeholder {
+    color: #94a3b8;
+    font-weight: 400;
+  }
+  .input-group input:focus {
+    outline: none;
+    background: #fff;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+  }
+
+  /* Tombol login khusus */
+  .btn-login {
+    width: 100%;
+    padding: 16px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    min-height: 54px;
+    font-family: inherit;
+    box-shadow: 0 8px 20px rgba(37,99,235,.35);
+    transition: transform .12s ease, box-shadow .15s ease, background .15s;
+    letter-spacing: .2px;
+  }
+  .btn-login:active {
+    transform: scale(.98);
+    box-shadow: 0 4px 12px rgba(37,99,235,.30);
+  }
+  .btn-login:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* Tanda ← home di bawah tombol login */
+  .back-home {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 16px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #2563eb;
+    text-decoration: none;
+    border-radius: 10px;
+    transition: background .15s;
+    font-family: inherit;
+  }
+  .back-home:hover { background: #eff6ff; text-decoration: none; }
+  .back-home:active { background: #dbeafe; }
+
+  /* ===== INPUT & FORM GLOBAL (dipertahankan) ===== */
   label {
     display: block;
     font-size: 14px;
@@ -114,7 +234,6 @@
     min-height: 56px;
     font-family: inherit;
   }
-  .back-home:hover {text-decoration: underline;}
   .btn:active { background: #1d4ed8; }
   .btn:disabled { opacity: .6; cursor: not-allowed; }
   .btn.secondary { background: #64748b; }
@@ -353,7 +472,7 @@
     font-size: 14px;
   }
 
-  /* ===== ERROR BOX (baru) ===== */
+  /* ===== ERROR BOX ===== */
   .error-box {
     background: #fee2e2;
     border: 2px solid #fca5a5;
@@ -570,7 +689,7 @@
     margin-left: 4px;
   }
 
-  /* ===== PEMINJAMAN PICKER (baru) ===== */
+  /* ===== PEMINJAMAN PICKER ===== */
   .pinjaman-list {
     display: flex;
     flex-direction: column;
@@ -934,16 +1053,27 @@
 <!-- ===== LOGIN SCREEN ===== -->
 <div id="loginScreen" class="login-screen">
   <div class="login-card">
-  <div class="logo-wrap"><img src="/ulubenua/bumdes/logoBUMDes.png" alt="Logo BUMDes" class="logo" /></div>
+    <div class="logo-wrap">
+      <div class="logo-badge">
+        <img src="/ulubenua/bumdes/logoBUMDes.png" alt="Logo BUMDes" class="logo" />
+      </div>
+    </div>
     <h1>Petugas Pembayaran</h1>
     <p>Catat pembayaran angsuran nasabah</p>
-    <label for="loginUser">Username Petugas</label>
-    <input id="loginUser" type="text" autocomplete="username" autocapitalize="none" placeholder="cth: petugas1">
-    <label for="loginPass">Password</label>
-    <input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••">
-    <button id="loginBtn" class="btn" onclick="doLogin()">Masuk</button>
+
+    <div class="input-group">
+      <span class="input-icon">👤</span>
+      <input id="loginUser" type="text" autocomplete="username" autocapitalize="none" placeholder="Username petugas">
+    </div>
+
+    <div class="input-group">
+      <span class="input-icon">🔒</span>
+      <input id="loginPass" type="password" autocomplete="current-password" placeholder="Password">
+    </div>
+
+    <button id="loginBtn" class="btn-login" onclick="doLogin()">Masuk</button>
     <div id="loginErr" class="err hidden"></div>
-    <a href="/ulubenua/bumdes" class="back-home">🔙 Kembali ke Web Publik</a>
+    <a href="/ulubenua/bumdes" class="back-home">← Kembali ke Web Publik</a>
   </div>
 </div>
 
@@ -1231,7 +1361,6 @@ function toast(msg, type) {
   el._timer = setTimeout(() => el.classList.remove('show'), 2500);
 }
 function formatPeriodeIndo(per) {
-  // "2026-01" -> "Jan 2026"
   const bulan = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
   if (!/^\d{4}-\d{2}$/.test(per)) return per;
   const [y, m] = per.split('-');
@@ -1383,10 +1512,8 @@ async function loadInitialData() {
     showErrorBanner(errors);
   }
 
-  // ⚠️ Info jika nasabah kosong tapi tidak ada error
   if (state.nasabah.length === 0 && errors.length === 0) {
     console.warn('[load] Nasabah kosong — cek data di spreadsheet');
-    // Tetap return true, tapi UI akan tampilkan "Data tidak ada"
   }
 
   return true;
@@ -1434,7 +1561,6 @@ async function retryLoadData() {
     alert('Data nasabah masih kosong.\n\nKemungkinan:\n1. Belum ada nasabah di database\n2. Token expired (coba logout-login)\n\nSilakan logout lalu login ulang.');
     return;
   }
-  // Reload UI step 1
   initKelompokSelect();
   renderRecentList();
   toast('Data berhasil dimuat ulang ✓', 'success');
@@ -1495,7 +1621,6 @@ function initKelompokSelect() {
   const kelompokList = getKelompokList();
 
   function renderList(filter) {
-    // ⚠️ Kasus 1: Data nasabah kosong
     if (state.nasabah.length === 0) {
       let extraHtml = '';
       if (state._loadErrors.length > 0) {
@@ -1522,7 +1647,6 @@ function initKelompokSelect() {
       return;
     }
 
-    // ⚠️ Kasus 2: Data nasabah ada tapi kelompok kosong semua
     if (kelompokList.length === 0) {
       list.innerHTML = `
         <div style="padding:20px 16px;text-align:left">
@@ -1646,7 +1770,6 @@ function initNasabahSelect() {
     input.value = n ? n.nama : '';
     list.classList.add('hidden');
 
-    // Ambil SEMUA peminjaman aktif nasabah ini
     const pjList = state.peminjaman.filter(p => p.nasabahKode === kode && p.status === 'aktif');
     if (!pjList.length) {
       toast('Nasabah ini tidak punya pinjaman aktif', 'error');
@@ -1654,16 +1777,13 @@ function initNasabahSelect() {
       input.value = '';
       return;
     }
-    // Jika hanya 1 → langsung set
     if (pjList.length === 1) {
       state.selectedPeminjaman = pjList[0];
       state._pjList = pjList;
     } else {
-      // >1 peminjaman aktif — user akan pilih di step 2
       state._pjList = pjList;
-      state.selectedPeminjaman = pjList[0]; // default ke yang pertama
+      state.selectedPeminjaman = pjList[0];
     }
-    // Auto-cari periode belum bayar terdekat
     state.selectedPeriode = findNearestUnpaidPeriode(state.selectedPeminjaman.kode);
     setTimeout(() => goToStep2(), 150);
   };
@@ -1676,7 +1796,6 @@ function goToStep2() {
   if (!state.selectedPeminjaman) { toast('Pilih nasabah dulu', 'error'); return; }
   const nas = state.nasabah.find(n => n.kode === state.selectedNasabahKode);
 
-  // Summary nasabah
   const initial = (nas?.nama || '?').charAt(0).toUpperCase();
   document.getElementById('nasabahSummary').innerHTML = `
     <div class="nasabah-summary">
@@ -1688,7 +1807,6 @@ function goToStep2() {
     </div>
   `;
 
-  // Peminjaman picker (jika >1)
   const pjList = state._pjList || [];
   const picker = document.getElementById('pinjamanPicker');
   if (pjList.length > 1) {
@@ -1705,7 +1823,6 @@ function goToStep2() {
     picker.classList.add('hidden');
   }
 
-  // Info peminjaman
   const pj = state.selectedPeminjaman;
   document.getElementById('nasabahSummary').insertAdjacentHTML('beforeend', `
     <div style="font-size:13px;color:#475569;padding:0 4px;margin-bottom:8px">
@@ -1713,7 +1830,6 @@ function goToStep2() {
     </div>
   `);
 
-  // Generate chips periode
   renderPeriodeChips();
   renderTagihanBox();
   setStep(2);
@@ -1724,7 +1840,6 @@ function selectPeminjaman(pjKode) {
   const pj = state.peminjaman.find(p => p.kode === pjKode);
   if (!pj) return;
   state.selectedPeminjaman = pj;
-  // Auto cari periode belum bayar
   state.selectedPeriode = findNearestUnpaidPeriode(pjKode);
   goToStep2();
 }
@@ -1793,7 +1908,6 @@ function renderTagihanBox() {
   box.innerHTML = html;
   state._kartuCurrent = k;
 
-  // Disable lanjut jika lunas
   const btnLanjut = document.getElementById('btnLanjut');
   if (isLunas) {
     btnLanjut.disabled = true;
@@ -1824,16 +1938,10 @@ function goToForm() {
     </div>
   `;
 
-  // Pre-fill periode (display + hidden)
   document.getElementById('inpPeriodeDisplay').value = formatPeriodeIndo(state.selectedPeriode);
   document.getElementById('inpPeriode').value = state.selectedPeriode;
-
-  // Pre-fill tanggal
   document.getElementById('inpTglBayar').value = todayStr();
 
-  // Pre-fill nominal — PAKAI computeKartu().sisaPokok (BUKAN totalPaidOther)
-  // computeKartu().sisaPokok = plafon - paidPokokBefore (hanya yang periode < target)
-  // Ini SAMA PERSIS dengan webapp induk
   setRupiah('inpPokok', k.sisaPokok);
   setRupiah('inpBunga', k.bungaHarusBayar);
   setRupiah('inpDenda', k.denda);
@@ -1844,7 +1952,6 @@ function goToForm() {
   setStep(3);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
-  // Init rupiah inputs
   ['inpPokok', 'inpBunga', 'inpDenda'].forEach(id => initRupiah(id));
 }
 
@@ -1874,7 +1981,6 @@ function updateSummary() {
   document.getElementById('sumDenda').textContent = fmtRp(denda);
   document.getElementById('sumTotal').textContent = fmtRp(total);
 
-  // Sisa setelah bayar — pakai k.sisaPokok (yang sudah pakai periode < target)
   const k = state._kartuCurrent;
   if (k && pokok > 0) {
     const sisaAfter = Math.max(0, k.sisaPokok - pokok);
@@ -2014,7 +2120,6 @@ function confirmSave() {
     return;
   }
 
-  // Validasi sisa pokok — pakai k.sisaPokok (SAMA dengan webapp induk)
   const k = state._kartuCurrent;
   if (pokok > k.sisaPokok) {
     errEl.textContent = `Pokok (${fmtRp(pokok)}) melebihi sisa pokok (${fmtRp(k.sisaPokok)}).`;
@@ -2022,7 +2127,6 @@ function confirmSave() {
     return;
   }
 
-  // Cek duplikat
   const dup = state.pembayaran.find(b =>
     b.peminjamanKode === pj.kode &&
     String(b.periode||'') === String(per) &&
@@ -2034,7 +2138,6 @@ function confirmSave() {
     }
   }
 
-  // Konfirmasi
   const nas = state.nasabah.find(n => n.kode === state.selectedNasabahKode);
   document.getElementById('confirmDetail').innerHTML = `
     <div class="row"><span class="label">Nasabah</span><span class="value">${nas?.nama||'-'}</span></div>
@@ -2079,7 +2182,6 @@ async function executeSave() {
     const kode = res.kode || '(baru)';
     const nas = state.nasabah.find(n => n.kode === state.selectedNasabahKode);
 
-    // Simpan untuk struk
     state._lastSavedPayment = {
       kode,
       nasabah: nas,
@@ -2094,7 +2196,6 @@ async function executeSave() {
       petugas: state.user.nama
     };
 
-    // Update local
     state.pembayaran.push({
       kode,
       peminjamanKode: pj.kode,
@@ -2107,7 +2208,6 @@ async function executeSave() {
       keterangan: p.ket || ''
     });
 
-    // Refresh riwayat hari ini
     const today = todayStr();
     state.todayPayments = state.pembayaran.filter(b =>
       String(b.tanggalBayar || '') === today &&
@@ -2116,7 +2216,6 @@ async function executeSave() {
 
     closeConfirm();
 
-    // Success screen
     const detail = `
       <div class="row"><span class="label">Nasabah</span><span class="value">${nas?.nama||'-'}</span></div>
       <div class="row"><span class="label">Periode</span><span class="value">${formatPeriodeIndo(p.periode)}</span></div>
@@ -2238,7 +2337,6 @@ async function init() {
   if (savedToken) {
     state.token = savedToken;
     try {
-      // Verifikasi token dengan whoami
       let userData = null;
       try {
         const who = await api('whoami');
