@@ -508,6 +508,108 @@ button, .ss-item, .bottom-nav-item, .sidebar nav button, a {
     gap: 10px;
   }
 }
+/* LOGIN CARD  */
+#loginView.center {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: #f5f7fa;
+}
+
+.card {
+  width: 100%;
+  max-width: 360px;
+  background: #fff;
+  padding: 28px 24px;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  text-align: center; /* semua teks & elemen inline jadi tengah */
+}
+
+/* Logo di tengah */
+.logo-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.logo {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  display: block;
+}
+
+/* Judul di tengah */
+.title {
+  font-size: 18px;
+  margin: 0 0 20px 0;
+  color: #222;
+  text-align: center;
+}
+
+/* Label & input rata kiri agar rapi */
+.card label {
+  display: block;
+  text-align: left;
+  font-size: 13px;
+  color: #555;
+  margin: 10px 0 4px;
+}
+
+.card input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+/* Tombol login selebar card, teks di tengah */
+.btn-login {
+  width: 100%;
+  display: block;
+  margin-top: 18px;
+  padding: 12px 16px;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-login:hover {
+  background: #1d4ed8;
+}
+
+/* Pesan error */
+.err {
+  color: #dc2626;
+  font-size: 13px;
+  min-height: 18px;
+  margin-top: 8px;
+  text-align: center;
+}
+
+/* Tanda ← home di bawah tombol login */
+.back-home {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 13px;
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.back-home:hover {
+  text-decoration: underline;
+}
 </style>
 </head>
 <body>
@@ -516,16 +618,32 @@ button, .ss-item, .bottom-nav-item, .sidebar nav button, a {
 
 <div id="loginView" class="center">
   <div class="card">
-    <h1>BUMDes — Jasa Keuangan</h1>
+    <!-- Logo -->
+    <div class="logo-wrap">
+      <img src="/logoBUMDes.png" alt="Logo BUMDes" class="logo" />
+    </div>
+
+    <!-- Judul -->
+    <h1 class="title">BUMDes — Jasa Keuangan</h1>
+
     <label>Username</label>
-    <input id="loginUser" autocomplete="username">
+    <input id="loginUser" autocomplete="username" />
+
     <label>Password</label>
-    <input id="loginPass" type="password" autocomplete="current-password">
-    <button id="loginBtn" onclick="doLogin()">Masuk</button>
+    <input id="loginPass" type="password" autocomplete="current-password" />
+
+    <!-- Tombol login full-width, teks di tengah -->
+    <button id="loginBtn" class="btn-login" onclick="doLogin()">Masuk</button>
+
     <div id="loginErr" class="err"></div>
+
+    <!-- Link kembali ke home -->
+    <a href="./bumdes" class="back-home">
+      🔙⬅️ Kembali ke Home
+    </a>
   </div>
 </div>
-
+ 
 <div id="appView" class="app hidden">
   <aside class="sidebar" id="sidebar">
     <button class="sidebar-close" onclick="closeSidebar()" aria-label="Tutup menu">✕</button>
