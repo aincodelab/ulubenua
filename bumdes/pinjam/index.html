@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#7c3aed">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Petugas Pinjam — BUMDes</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: #f1f5f9;
+    color: #0f172a;
+    font-size: 16px;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  .hidden { display: none !important; }
+
+  /* ===== LOGIN ===== */
+  .login-screen {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+  }
+  .login-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 32px 24px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 20px 40px rgba(0,0,0,.25);
+  }
+  .login-logo {
+    width: 72px; height: 72px;
+    background: #7c3aed;
+    border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    margin: 0 auto 16px;
+  }
+  .login-card h1 {
+    font-size: 22px;
+    margin: 0 0 4px;
+    text-align: center;
+    color: #0f172a;
+  }
+  .login-card p {
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    margin: 0 0 24px;
+  }
+  label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+    margin: 16px 0 6px;
+  }
+  input, select {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    font-size: 17px;
+    background: #fff;
+    color: #0f172a;
+    transition: border-color .15s;
+    font-family: inherit;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 3px rgba(124,58,237,.15);
+  }
+  input:disabled, select:disabled {
+    background: #f1f5f9;
+    color: #64748b;
+  }
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    border: 0;
+    border-radius: 12px;
+    background: #7c3aed;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 24px;
+    transition: background .15s;
+    min-height: 56px;
+    font-family: inherit;
+  }
+  .btn:active { background: #6d28d9; }
+  .btn:disabled { opacity: .6; cursor: not-allowed; }
+  .btn.secondary { background: #64748b; }
+  .btn.success { background: #16a34a; }
+  .btn.success:active { background: #15803d; }
+  .btn.danger { background: #dc2626; }
+  .btn.danger:active { background: #b91c1c; }
+  .btn.small {
+    padding: 10px 16px;
+    font-size: 14px;
+    min-height: 44px;
+    margin-top: 0;
+    width: auto;
+  }
+  .btn.ghost {
+    background: transparent;
+    color: #7c3aed;
+    border: 2px solid #7c3aed;
+  }
+  .btn.ghost:active { background: #f5f3ff; }
+  .err {
+    color: #dc2626;
+    font-size: 14px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+  }
+  .ok {
+    color: #166534;
+    font-size: 14px;
+    padding: 10px 12px;
+    background: #dcfce7;
+    border: 1px solid #86efac;
+    border-radius: 8px;
+  }
+
+  /* ===== APP SHELL ===== */
+  .app-screen {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: #f1f5f9;
+  }
+  .app-header {
+    background: #7c3aed;
+    color: #fff;
+    padding: 14px 16px;
+    padding-top: max(14px, env(safe-area-inset-top));
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.1);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .app-header .logo-mini {
+    width: 38px; height: 38px;
+    background: rgba(255,255,255,.2);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .app-header .info { flex: 1; min-width: 0; }
+  .app-header .title {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .app-header .subtitle {
+    font-size: 11px;
+    color: rgba(255,255,255,.85);
+    line-height: 1.2;
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .app-header .logout-btn {
+    background: rgba(255,255,255,.2);
+    color: #fff;
+    border: 0;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 40px;
+    flex-shrink: 0;
+  }
+
+  .app-body {
+    flex: 1;
+    padding: 12px;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+
+  /* ===== STEPPER ===== */
+  .step-indicator {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .step-dot {
+    flex: 1;
+    height: 6px;
+    background: #cbd5e1;
+    border-radius: 3px;
+    transition: background .3s;
+  }
+  .step-dot.active { background: #7c3aed; }
+  .step-dot.done { background: #16a34a; }
+
+  /* ===== CARD ===== */
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.06);
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    color: #0f172a;
+  }
+  .card-subtitle {
+    font-size: 12px;
+    color: #64748b;
+    margin: 0 0 12px;
+    line-height: 1.4;
+  }
+  .step-badge {
+    display: inline-block;
+    background: #7c3aed;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+
+  /* ===== SEARCHABLE SELECT ===== */
+  .ss-wrap { position: relative; }
+  .ss-input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    font-size: 16px;
+    background: #fff;
+    color: #0f172a;
+    font-weight: 500;
+    font-family: inherit;
+  }
+  .ss-input:focus {
+    outline: none;
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 3px rgba(124,58,237,.15);
+  }
+  .ss-input:disabled { background: #f1f5f9; color: #94a3b8; }
+  .ss-input::placeholder { color: #94a3b8; }
+  .ss-list {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.15);
+    max-height: 50vh;
+    overflow-y: auto;
+    z-index: 100;
+  }
+  .ss-item {
+    padding: 14px 16px;
+    cursor: pointer;
+    font-size: 15px;
+    border-bottom: 1px solid #f1f5f9;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+  }
+  .ss-item:last-child { border-bottom: 0; }
+  .ss-item:active { background: #f5f3ff; }
+  .ss-item .kode-tag {
+    display: inline-block;
+    background: #f5f3ff;
+    color: #5b21b6;
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+  .ss-item .nama {
+    flex: 1;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ss-item .badge-active {
+    background: #dbeafe;
+    color: #1e40af;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 8px;
+    flex-shrink: 0;
+  }
+  .ss-empty {
+    padding: 20px 16px;
+    color: #94a3b8;
+    font-style: italic;
+    text-align: center;
+    font-size: 14px;
+  }
+
+  /* ===== ERROR BOX ===== */
+  .error-box {
+    background: #fee2e2;
+    border: 2px solid #fca5a5;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .error-box .err-title {
+    font-weight: 700;
+    color: #dc2626;
+    font-size: 15px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .error-box .err-body {
+    font-size: 13px;
+    color: #7f1d1d;
+    line-height: 1.5;
+  }
+  .error-box .err-body ul {
+    margin: 6px 0;
+    padding-left: 20px;
+  }
+  .error-box button {
+    margin-top: 10px;
+  }
+
+  /* ===== INFO BOX ===== */
+  .info-box {
+    background: #f5f3ff;
+    border: 1px solid #ddd6fe;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .info-box.warn {
+    background: #fef3c7;
+    border-color: #fcd34d;
+  }
+  .info-box.ok {
+    background: #dcfce7;
+    border-color: #86efac;
+  }
+  .info-box.danger {
+    background: #fee2e2;
+    border-color: #fca5a5;
+  }
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 14px;
+    gap: 12px;
+    align-items: baseline;
+  }
+  .info-row + .info-row { border-top: 1px solid rgba(0,0,0,.05); }
+  .info-row .label { color: #475569; flex-shrink: 0; }
+  .info-row .value { font-weight: 600; color: #0f172a; text-align: right; }
+  .info-row.highlight {
+    background: #fff;
+    margin: 6px -12px -12px;
+    padding: 12px;
+    border-radius: 0 0 12px 12px;
+    border-top: 2px dashed #a78bfa;
+  }
+  .info-row.highlight .label { font-weight: 700; font-size: 15px; }
+  .info-row.highlight .value { font-weight: 800; font-size: 18px; color: #7c3aed; }
+
+  .nasabah-summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: #f8fafc;
+    border-radius: 10px;
+    margin-bottom: 12px;
+  }
+  .nasabah-summary .avatar {
+    width: 44px; height: 44px;
+    background: #7c3aed;
+    color: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .nasabah-summary .detail { flex: 1; min-width: 0; }
+  .nasabah-summary .nama { font-weight: 700; font-size: 15px; }
+  .nasabah-summary .meta { font-size: 12px; color: #64748b; margin-top: 2px; }
+
+  /* ===== INPUT RUPIAH ===== */
+  .rupiah-wrap { position: relative; margin-bottom: 10px; }
+  .rupiah-prefix {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    font-weight: 700;
+    color: #64748b;
+    pointer-events: none;
+  }
+  .rupiah-input {
+    padding-left: 44px !important;
+    font-weight: 600;
+    font-size: 16px !important;
+  }
+  .field-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 6px;
+    display: block;
+    margin-top: 12px;
+  }
+  .field-label:first-child { margin-top: 0; }
+  .field-hint {
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 4px;
+    display: block;
+    line-height: 1.4;
+  }
+
+  /* ===== QUICK BUTTONS ===== */
+  .quick-btns {
+    display: flex;
+    gap: 8px;
+    margin: 8px 0 12px;
+    flex-wrap: wrap;
+  }
+  .quick-btn {
+    flex: 1;
+    min-width: 100px;
+    padding: 10px 12px;
+    border: 1.5px solid #7c3aed;
+    border-radius: 8px;
+    background: #fff;
+    color: #7c3aed;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 44px;
+    font-family: inherit;
+  }
+  .quick-btn:active { background: #f5f3ff; }
+
+  /* ===== SUMMARY BOX ===== */
+  .summary-box {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px;
+    margin: 12px 0;
+  }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 14px;
+    align-items: baseline;
+  }
+  .summary-row + .summary-row { border-top: 1px dashed #cbd5e1; }
+  .summary-row .label { color: #475569; }
+  .summary-row .value { font-weight: 700; color: #0f172a; }
+  .summary-row.grand {
+    padding-top: 12px;
+    margin-top: 6px;
+    border-top: 2px solid #7c3aed;
+    font-size: 16px;
+  }
+  .summary-row.grand .label { font-weight: 800; color: #0f172a; }
+  .summary-row.grand .value { font-weight: 900; color: #7c3aed; font-size: 20px; }
+
+  /* ===== DANA TERSEDIA BOX ===== */
+  .dana-box {
+    background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+    color: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .dana-box .label {
+    font-size: 12px;
+    opacity: .85;
+    margin-bottom: 4px;
+  }
+  .dana-box .value {
+    font-size: 22px;
+    font-weight: 800;
+  }
+  .dana-box .detail {
+    font-size: 11px;
+    opacity: .85;
+    margin-top: 8px;
+    line-height: 1.4;
+  }
+
+  /* ===== SUCCESS SCREEN ===== */
+  .success-screen {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+  }
+  .success-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 24px;
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0,0,0,.25);
+  }
+  .success-icon {
+    width: 80px; height: 80px;
+    background: #dcfce7;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 48px;
+    margin: 0 auto 12px;
+    animation: pop 0.4s ease-out;
+  }
+  @keyframes pop {
+    0% { transform: scale(0); }
+    80% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+  .success-card h2 {
+    font-size: 20px;
+    margin: 0 0 6px;
+    color: #0f172a;
+  }
+  .success-card .kode {
+    font-family: ui-monospace, monospace;
+    font-size: 13px;
+    color: #64748b;
+    background: #f1f5f9;
+    padding: 6px 12px;
+    border-radius: 6px;
+    display: inline-block;
+    margin-bottom: 16px;
+  }
+  .success-detail {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 14px;
+    margin: 12px 0 16px;
+    text-align: left;
+    font-size: 14px;
+  }
+  .success-detail .row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    gap: 10px;
+  }
+  .success-detail .row .label { color: #64748b; }
+  .success-detail .row .value { font-weight: 700; text-align: right; }
+
+  /* ===== RECENT PAYMENTS ===== */
+  .recent-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .recent-item {
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .recent-item .icon {
+    width: 34px; height: 34px;
+    background: #dcfce7;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .recent-item .info { flex: 1; min-width: 0; }
+  .recent-item .nama {
+    font-weight: 700;
+    color: #0f172a;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+  .recent-item .detail {
+    color: #64748b;
+    font-size: 11px;
+    margin-top: 2px;
+  }
+  .recent-item .amount {
+    font-weight: 800;
+    color: #16a34a;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  /* ===== LOADING ===== */
+  .loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+  }
+  .loading-box {
+    background: #fff;
+    padding: 20px 28px;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,.25);
+  }
+  .spinner {
+    width: 36px; height: 36px;
+    border: 4px solid #e2e8f0;
+    border-top-color: #7c3aed;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 10px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { font-size: 13px; color: #64748b; }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #1e293b;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 9999;
+    box-shadow: 0 8px 24px rgba(0,0,0,.3);
+    transition: transform .3s ease-out;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { background: #16a34a; }
+  .toast.error { background: #dc2626; }
+  .toast.warning { background: #d97706; }
+
+  /* ===== MOBILE ONLY GUARD ===== */
+  .desktop-guard {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #1e293b;
+    color: #fff;
+    z-index: 99999;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    text-align: center;
+  }
+  .desktop-guard .icon { font-size: 64px; margin-bottom: 16px; }
+  .desktop-guard h2 { font-size: 20px; margin: 0 0 8px; }
+  .desktop-guard p { font-size: 14px; color: #cbd5e1; line-height: 1.5; max-width: 320px; }
+  @media (min-width: 1024px) {
+    .desktop-guard { display: flex; }
+  }
+
+  /* ===== MODAL KONFIRMASI ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,.6);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 9000;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: #fff;
+    width: 100%;
+    max-width: 480px;
+    border-radius: 20px 20px 0 0;
+    padding: 20px;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+    animation: slideUp 0.25s ease-out;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .modal h3 {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    text-align: center;
+  }
+  .modal .modal-subtitle {
+    font-size: 12px;
+    color: #64748b;
+    text-align: center;
+    margin: 0 0 16px;
+  }
+  .modal .modal-detail {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 16px;
+    font-size: 14px;
+  }
+  .modal .modal-detail .row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    gap: 10px;
+    align-items: baseline;
+  }
+  .modal .modal-detail .row + .row { border-top: 1px dashed #e2e8f0; }
+  .modal .modal-detail .row .label { color: #64748b; }
+  .modal .modal-detail .row .value { font-weight: 700; text-align: right; }
+  .modal .modal-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .modal .modal-actions .btn {
+    flex: 1;
+    margin-top: 0;
+    padding: 14px;
+    font-size: 15px;
+  }
+
+  /* ===== BACK BUTTON ===== */
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #7c3aed;
+    font-size: 14px;
+    font-weight: 600;
+    background: none;
+    border: 0;
+    padding: 8px 4px;
+    cursor: pointer;
+    margin-bottom: 8px;
+    font-family: inherit;
+  }
+  .back-link:active { opacity: .6; }
+
+  /* ===== STRUK CETAK ===== */
+  #strukArea { display: none; }
+  @media print {
+    body > *:not(#strukArea) { display: none !important; }
+    #strukArea { display: block !important; }
+  }
+  .struk {
+    width: 80mm;
+    max-width: 100%;
+    margin: 0 auto;
+    font-family: ui-monospace, monospace;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #000;
+    padding: 10mm;
+  }
+  .struk h2 {
+    text-align: center;
+    font-size: 14px;
+    margin: 0 0 4px;
+  }
+  .struk .sub {
+    text-align: center;
+    font-size: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px dashed #000;
+    padding-bottom: 8px;
+  }
+  .struk .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 0;
+  }
+  .struk .row .label { color: #333; }
+  .struk .row .value { font-weight: 700; text-align: right; }
+  .struk .divider {
+    border-top: 1px dashed #000;
+    margin: 8px 0;
+  }
+  .struk .total {
+    font-size: 14px;
+    font-weight: 800;
+    padding-top: 6px;
+    border-top: 2px solid #000;
+    margin-top: 6px;
+  }
+  .struk .footer {
+    text-align: center;
+    font-size: 10px;
+    margin-top: 12px;
+    border-top: 1px dashed #000;
+    padding-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== DESKTOP GUARD ===== -->
+<div class="desktop-guard">
+  <div>
+    <div class="icon">📱</div>
+    <h2>Khusus untuk Smartphone</h2>
+    <p>Aplikasi ini dirancang untuk digunakan di HP. Silakan buka menggunakan smartphone Anda.</p>
+  </div>
+</div>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="login-logo">💰</div>
+    <h1>Petugas Pinjam</h1>
+    <p>Catat pencairan pinjaman nasabah</p>
+    <label for="loginUser">Username Petugas</label>
+    <input id="loginUser" type="text" autocomplete="username" autocapitalize="none" placeholder="cth: petugas1">
+    <label for="loginPass">Password</label>
+    <input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••">
+    <button id="loginBtn" class="btn" onclick="doLogin()">Masuk</button>
+    <div id="loginErr" class="err hidden"></div>
+  </div>
+</div>
+
+<!-- ===== APP SCREEN ===== -->
+<div id="appScreen" class="app-screen hidden">
+  <div class="app-header">
+    <div class="logo-mini">💰</div>
+    <div class="info">
+      <div class="title">Petugas Pinjam</div>
+      <div class="subtitle" id="petugasInfo">—</div>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">Keluar</button>
+  </div>
+
+  <div class="app-body">
+    <!-- ERROR BANNER -->
+    <div id="errorBanner" class="error-box hidden"></div>
+
+    <!-- STEP INDICATOR -->
+    <div class="step-indicator">
+      <div class="step-dot" id="dot1"></div>
+      <div class="step-dot" id="dot2"></div>
+      <div class="step-dot" id="dot3"></div>
+    </div>
+
+    <!-- ===== STEP 1: PILIH KELOMPOK & NASABAH ===== -->
+    <div id="step1">
+      <!-- DANA TERSEDIA -->
+      <div class="dana-box" id="danaBox">
+        <div class="label">💰 Dana Tersedia untuk Dipinjamkan</div>
+        <div class="value" id="danaAvailable">Rp 0</div>
+        <div class="detail" id="danaDetail">Total Pendapatan: Rp 0 · Outstanding: Rp 0</div>
+      </div>
+
+      <div class="card">
+        <div class="step-badge">Langkah 1 dari 3</div>
+        <h3 class="card-title">Pilih Nasabah</h3>
+        <p class="card-subtitle">Pilih <b>kelompok</b> dulu, lalu <b>nasabah</b> yang mau diberi pinjaman.</p>
+
+        <label for="ssKelompok">1. Kelompok</label>
+        <div class="ss-wrap" id="wrapKelompok">
+          <input type="text" class="ss-input" id="ssKelompok" placeholder="Pilih kelompok..." autocomplete="off">
+          <div class="ss-list hidden" id="listKelompok"></div>
+        </div>
+
+        <label for="ssNasabah" style="margin-top:14px">2. Nasabah</label>
+        <div class="ss-wrap" id="wrapNasabah">
+          <input type="text" class="ss-input" id="ssNasabah" placeholder="Pilih kelompok dulu..." autocomplete="off" disabled>
+          <div class="ss-list hidden" id="listNasabah"></div>
+        </div>
+      </div>
+
+      <!-- RIWAYAT HARI INI -->
+      <div class="card">
+        <h3 class="card-title" style="font-size:14px;margin-bottom:8px">📋 Pencairan Anda Hari Ini</h3>
+        <div id="recentList" class="recent-list">
+          <div style="text-align:center;color:#94a3b8;font-size:13px;padding:8px 0">Belum ada pencairan</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== STEP 2: DETAIL PINJAMAN ===== -->
+    <div id="step2" class="hidden">
+      <button class="back-link" onclick="resetToStep1()">← Ganti Nasabah</button>
+
+      <div class="card">
+        <div class="step-badge">Langkah 2 dari 3</div>
+        <h3 class="card-title">Detail Pinjaman</h3>
+        <p class="card-subtitle">Isi detail pinjaman yang akan diberikan.</p>
+
+        <div id="nasabahSummary"></div>
+
+        <div class="field-label">Tanggal Pencairan</div>
+        <input type="date" id="inpTanggalPencairan">
+
+        <div class="field-label">Mulai Pembayaran (bulan berikutnya)</div>
+        <input type="text" id="inpMulaiPembayaran" readonly style="background:#f1f5f9;color:#475569;font-weight:700;text-align:center">
+
+        <div class="field-label">Plafon Pinjaman</div>
+        <div class="quick-btns">
+          <button class="quick-btn" onclick="quickFill('plafon-1m')">1 Juta</button>
+          <button class="quick-btn" onclick="quickFill('plafon-2m')">2 Juta</button>
+          <button class="quick-btn" onclick="quickFill('plafon-5m')">5 Juta</button>
+          <button class="quick-btn" onclick="quickFill('plafon-10m')">10 Juta</button>
+        </div>
+        <div class="rupiah-wrap">
+          <span class="rupiah-prefix">Rp</span>
+          <input type="text" class="ss-input rupiah-input" id="inpPlafon" inputmode="numeric" placeholder="0">
+        </div>
+
+        <div class="field-label">Bunga (% per bulan dari sisa pokok)</div>
+        <input type="number" id="inpBunga" step="0.01" min="0" value="1" placeholder="1">
+        <span class="field-hint">Contoh: 1 = 1% per bulan. Bunga dihitung dari sisa pokok.</span>
+
+        <div class="field-label">Denda per Bulan Tunggakan (opsional)</div>
+        <div class="rupiah-wrap">
+          <span class="rupiah-prefix">Rp</span>
+          <input type="text" class="ss-input rupiah-input" id="inpDenda" inputmode="numeric" placeholder="0">
+        </div>
+
+        <div class="field-label">Tenor (bulan)</div>
+        <input type="number" id="inpTenor" min="1" max="60" value="12" placeholder="12">
+        <span class="field-hint">Untuk batas tampil laporan. Contoh: 12 = 12 bulan.</span>
+
+        <!-- RINGKASAN -->
+        <div class="summary-box">
+          <div class="summary-row">
+            <span class="label">Plafon Pinjaman</span>
+            <span class="value" id="sumPlafon">Rp 0</span>
+          </div>
+          <div class="summary-row">
+            <span class="label">Bunga Bulan Pertama</span>
+            <span class="value" id="sumBunga1">Rp 0</span>
+          </div>
+          <div class="summary-row">
+            <span class="label">Denda per Bulan</span>
+            <span class="value" id="sumDenda">Rp 0</span>
+          </div>
+          <div class="summary-row">
+            <span class="label">Tenor</span>
+            <span class="value" id="sumTenor">12 bulan</span>
+          </div>
+        </div>
+
+        <div id="step2Warnings"></div>
+
+        <button class="btn" onclick="goToConfirm()" id="btnLanjut">Lanjut Konfirmasi →</button>
+      </div>
+    </div>
+
+    <!-- ===== STEP 3: KONFIRMASI ===== -->
+    <div id="step3" class="hidden">
+      <button class="back-link" onclick="goToStep2()">← Edit Pinjaman</button>
+
+      <div class="card">
+        <div class="step-badge">Langkah 3 dari 3</div>
+        <h3 class="card-title">Konfirmasi Pencairan</h3>
+        <p class="card-subtitle">Periksa lagi sebelum disimpan.</p>
+
+        <div id="nasabahSummary3"></div>
+
+        <div id="confirmBox"></div>
+
+        <div id="formErr" class="err hidden"></div>
+
+        <button class="btn success" onclick="confirmSave()" id="btnSimpan">✓ Simpan Pencairan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SUCCESS SCREEN ===== -->
+<div id="successScreen" class="success-screen hidden">
+  <div class="success-card">
+    <div class="success-icon">✓</div>
+    <h2>Pencairan Tersimpan!</h2>
+    <div class="kode" id="successKode">—</div>
+    <div class="success-detail" id="successDetail"></div>
+    <button class="btn" onclick="resetToStep1()">Catat Pencairan Lagi</button>
+    <button class="btn ghost" onclick="printStruk()" style="margin-top:8px">🖨️ Cetak Bukti Pencairan</button>
+  </div>
+</div>
+
+<!-- ===== MODAL KONFIRMASI ===== -->
+<div id="confirmModal" class="modal-overlay">
+  <div class="modal">
+    <h3>Konfirmasi Pencairan</h3>
+    <p class="modal-subtitle">Pastikan data sudah benar</p>
+    <div class="modal-detail" id="modalDetail"></div>
+    <div class="modal-actions">
+      <button class="btn secondary" onclick="closeModal()">Batal</button>
+      <button class="btn success" id="btnModalSave" onclick="executeSave()">✓ Ya, Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LOADING ===== -->
+<div id="loadingOverlay" class="loading-overlay hidden">
+  <div class="loading-box">
+    <div class="spinner"></div>
+    <div class="loading-text" id="loadingText">Memuat...</div>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div id="toast" class="toast"></div>
+
+<!-- ===== STRUK CETAK ===== -->
+<div id="strukArea"></div>
+
+<script>
+/* ============================================================
+ * KONFIGURASI
+ * ============================================================ */
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbw5ZBVZg7wXzL4jXKlPPo3Y-YRH_Yunvf9YL9ycYJNU6mDVXZVoHI5ZIp9vE6srj07XSA/exec';
+
+/* ============================================================
+ * STATE
+ * ============================================================ */
+const state = {
+  token: null,
+  user: null,
+  profil: {},
+  nasabah: [],
+  peminjaman: [],
+  pembayaran: [],
+  pendapatan: [],
+  // pilihan
+  selectedKelompok: '',
+  selectedNasabahKode: '',
+  // riwayat hari ini
+  todayLoans: [],
+  // pending
+  _pendingSave: null,
+  _lastSavedLoan: null,
+  // error state
+  _loadErrors: [],
+  _loadSuccessCount: 0
+};
+
+/* ============================================================
+ * HELPERS
+ * ============================================================ */
+function pad(n){ return String(n).padStart(2,'0'); }
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function currentPeriode(){ const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1); }
+function nextPeriode(){ const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+2); }
+function fmtRp(n){ return 'Rp ' + Number(n||0).toLocaleString('id-ID'); }
+function addMonths(p, n) {
+  const [y,m] = p.split('-').map(Number);
+  const d = new Date(y, m-1+n, 1);
+  return d.getFullYear()+'-'+pad(d.getMonth()+1);
+}
+function numVal(id) {
+  const el = document.getElementById(id);
+  if (!el) return 0;
+  const digits = String(el.value||'').replace(/[^\d]/g,'');
+  return digits === '' ? 0 : parseInt(digits, 10);
+}
+function setRupiah(id, val) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.value = val > 0 ? Number(val).toLocaleString('id-ID') : '';
+}
+function initRupiah(id) {
+  const el = document.getElementById(id);
+  if (!el || el._init) return;
+  el._init = true;
+  el.addEventListener('input', () => {
+    const digits = el.value.replace(/[^\d]/g,'');
+    if (digits === '') { el.value = ''; return; }
+    el.value = parseInt(digits, 10).toLocaleString('id-ID');
+    updateSummary();
+  });
+}
+function showLoading(msg) {
+  document.getElementById('loadingText').textContent = msg || 'Memuat...';
+  document.getElementById('loadingOverlay').classList.remove('hidden');
+}
+function hideLoading() {
+  document.getElementById('loadingOverlay').classList.add('hidden');
+}
+function toast(msg, type) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast' + (type ? ' ' + type : '');
+  el.classList.add('show');
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+function formatPeriodeIndo(per) {
+  const bulan = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  if (!/^\d{4}-\d{2}$/.test(per)) return per;
+  const [y, m] = per.split('-');
+  return bulan[parseInt(m,10)-1] + ' ' + y;
+}
+
+/* ============================================================
+ * API
+ * ============================================================ */
+async function api(action, payload) {
+  payload = payload || {};
+  const bodyObj = Object.assign({ action, token: state.token || '' }, payload);
+  const body = JSON.stringify(bodyObj);
+  try {
+    const res = await fetch(GAS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body
+    });
+    const data = await res.json();
+    if (data.needLogin) {
+      handleNeedLogin();
+      throw new Error('Sesi berakhir. Silakan login kembali.');
+    }
+    if (!data.ok) throw new Error(data.error || 'Terjadi kesalahan');
+    return data.data || {};
+  } catch (e) {
+    if (e.message.includes('Failed to fetch') || e.message.includes('NetworkError')) {
+      throw new Error('Koneksi gagal. Periksa internet Anda.');
+    }
+    throw e;
+  }
+}
+
+/* ============================================================
+ * AUTH
+ * ============================================================ */
+async function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const errEl = document.getElementById('loginErr');
+  errEl.classList.add('hidden');
+  if (!u || !p) {
+    errEl.textContent = 'Username dan password wajib diisi.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true;
+  btn.textContent = 'Memeriksa...';
+  try {
+    const data = await api('login', { username: u, password: p });
+    if (data.user.role !== 'petugas' && data.user.role !== 'admin') {
+      throw new Error('Akun ini bukan petugas. Hubungi admin.');
+    }
+    state.token = data.token;
+    state.user = data.user;
+    localStorage.setItem('petugas_pinjam_token', data.token);
+    localStorage.setItem('petugas_pinjam_user', JSON.stringify(data.user));
+    document.getElementById('loginUser').value = '';
+    document.getElementById('loginPass').value = '';
+
+    const loadOk = await loadInitialData();
+    if (!loadOk) {
+      throw new Error('Gagal memuat data dari server. Periksa koneksi internet, lalu coba lagi.');
+    }
+
+    showAppScreen();
+  } catch (e) {
+    errEl.textContent = e.message || 'Login gagal';
+    errEl.classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Masuk';
+  }
+}
+function handleNeedLogin() {
+  localStorage.removeItem('petugas_pinjam_token');
+  localStorage.removeItem('petugas_pinjam_user');
+  state.token = null;
+  state.user = null;
+  showLoginScreen();
+}
+function doLogout() {
+  if (state.token) {
+    fetch(GAS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'logout', token: state.token })
+    }).catch(() => {});
+  }
+  handleNeedLogin();
+}
+
+/* ============================================================
+ * LOAD DATA
+ * ============================================================ */
+async function loadInitialData() {
+  showLoading('Memuat data...');
+  state._loadErrors = [];
+  state._loadSuccessCount = 0;
+  const errors = [];
+
+  async function safeFetch(action, defaultVal, label) {
+    try {
+      const t0 = Date.now();
+      const data = await api(action);
+      state._loadSuccessCount++;
+      console.log(`[load] ${action} OK (${Date.now()-t0}ms)`);
+      return data;
+    } catch (e) {
+      errors.push({ label, message: e.message || 'gagal' });
+      console.error(`[load] ${action} GAGAL:`, e);
+      return defaultVal;
+    }
+  }
+
+  const [profilData, nasabahData, peminjamanData, pembayaranData, pendapatanData] = await Promise.all([
+    safeFetch('bootstrap_profil',     { profil: {} },     'Profil'),
+    safeFetch('bootstrap_nasabah',    { nasabah: [] },    'Daftar Nasabah'),
+    safeFetch('bootstrap_peminjaman', { peminjaman: [] }, 'Daftar Peminjaman'),
+    safeFetch('bootstrap_pembayaran', { pembayaran: [] }, 'Daftar Pembayaran'),
+    safeFetch('bootstrap_pendapatan', { pendapatan: [] }, 'Daftar Pendapatan')
+  ]);
+
+  state.profil = profilData.profil || {};
+  state.nasabah = nasabahData.nasabah || [];
+  state.peminjaman = peminjamanData.peminjaman || [];
+  state.pembayaran = pembayaranData.pembayaran || [];
+  state.pendapatan = pendapatanData.pendapatan || [];
+
+  // Refresh riwayat hari ini
+  const today = todayStr();
+  state.todayLoans = state.peminjaman.filter(pj =>
+    String(pj.tanggalPencairan || '') === today &&
+    (pj.petugasKode === state.user.kode || state.user.role === 'admin')
+  ).sort((a,b) => String(b.kode).localeCompare(String(a.kode)));
+
+  state._loadErrors = errors;
+  hideLoading();
+
+  if (state._loadSuccessCount === 0) {
+    console.error('[load] SEMUA API GAGAL');
+    return false;
+  }
+
+  if (errors.length > 0) {
+    showErrorBanner(errors);
+  }
+
+  return true;
+}
+
+/* ============================================================
+ * ERROR BANNER
+ * ============================================================ */
+function showErrorBanner(errors) {
+  const banner = document.getElementById('errorBanner');
+  if (!errors || !errors.length) {
+    banner.classList.add('hidden');
+    return;
+  }
+  banner.innerHTML = `
+    <div class="err-title">⚠️ Sebagian Data Gagal Dimuat</div>
+    <div class="err-body">
+      ${errors.map(e => `• <b>${e.label}</b>: ${e.message}`).join('<br>')}
+      <br><br>
+      <b>Coba:</b>
+      <ul>
+        <li>Periksa koneksi internet</li>
+        <li>Klik "Muat Ulang Data"</li>
+        <li>Jika masih gagal, logout lalu login ulang</li>
+      </ul>
+      <button class="btn small" onclick="retryLoadData()" style="background:#dc2626">🔄 Muat Ulang Data</button>
+    </div>
+  `;
+  banner.classList.remove('hidden');
+}
+
+async function retryLoadData() {
+  const banner = document.getElementById('errorBanner');
+  banner.classList.add('hidden');
+  toast('Memuat ulang data...', '');
+  const ok = await loadInitialData();
+  if (!ok) {
+    alert('Masih gagal memuat data.\n\nCek koneksi internet Anda, lalu coba lagi.');
+    return;
+  }
+  initKelompokSelect();
+  renderRecentList();
+  renderDanaBox();
+  toast('Data berhasil dimuat ulang ✓', 'success');
+}
+
+/* ============================================================
+ * SCREEN NAVIGATION
+ * ============================================================ */
+function showLoginScreen() {
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('appScreen').classList.add('hidden');
+  document.getElementById('successScreen').classList.add('hidden');
+}
+function showAppScreen() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.remove('hidden');
+  document.getElementById('successScreen').classList.add('hidden');
+  document.getElementById('petugasInfo').textContent = `${state.user.nama} — ${state.user.kode || state.user.username}`;
+  document.getElementById('errorBanner').classList.add('hidden');
+  resetToStep1();
+  renderRecentList();
+}
+function showSuccessScreen(kode, detail) {
+  document.getElementById('appScreen').classList.add('hidden');
+  document.getElementById('successScreen').classList.remove('hidden');
+  document.getElementById('successKode').textContent = kode;
+  document.getElementById('successDetail').innerHTML = detail;
+}
+
+/* ============================================================
+ * STEPPER
+ * ============================================================ */
+function setStep(n) {
+  for (let i = 1; i <= 3; i++) {
+    const dot = document.getElementById('dot' + i);
+    dot.classList.toggle('active', i === n);
+    dot.classList.toggle('done', i < n);
+  }
+  document.getElementById('step1').classList.toggle('hidden', n !== 1);
+  document.getElementById('step2').classList.toggle('hidden', n !== 2);
+  document.getElementById('step3').classList.toggle('hidden', n !== 3);
+}
+
+/* ============================================================
+ * DANA TERSEDIA
+ * ============================================================ */
+function totalPendapatan() {
+  return (state.pendapatan || []).reduce((s,p) => s + (Number(p.jumlah)||0), 0);
+}
+function totalOutstandingPokok() {
+  return state.peminjaman.filter(pj => pj.status === 'aktif')
+    .reduce((s,pj) => {
+      const paid = state.pembayaran
+        .filter(b => b.peminjamanKode === pj.kode)
+        .reduce((s2,b) => s2 + (Number(b.angsuranPokokDibayar)||0), 0);
+      return s + Math.max(0, (Number(pj.plafon)||0) - paid);
+    }, 0);
+}
+function danaTersedia() {
+  return totalPendapatan() - totalOutstandingPokok();
+}
+function renderDanaBox() {
+  const total = totalPendapatan();
+  const out = totalOutstandingPokok();
+  const avail = Math.max(0, total - out);
+  document.getElementById('danaAvailable').textContent = fmtRp(avail);
+  document.getElementById('danaDetail').textContent =
+    `Total Pendapatan: ${fmtRp(total)} · Outstanding: ${fmtRp(out)}`;
+}
+
+/* ============================================================
+ * STEP 1: PILIH KELOMPOK & NASABAH
+ * ============================================================ */
+function getKelompokList() {
+  return [...new Set(state.nasabah.map(n => n.kelompok || '').filter(k => k))].sort();
+}
+
+function initStep1() {
+  initKelompokSelect();
+  renderDanaBox();
+}
+
+function initKelompokSelect() {
+  const input = document.getElementById('ssKelompok');
+  const list = document.getElementById('listKelompok');
+  const kelompokList = getKelompokList();
+
+  function renderList(filter) {
+    if (state.nasabah.length === 0) {
+      let extraHtml = '';
+      if (state._loadErrors.length > 0) {
+        extraHtml = `<div style="margin-top:8px;font-size:12px;color:#dc2626">
+          <b>Error:</b> ${state._loadErrors.map(e => e.label + ' — ' + e.message).join('; ')}
+        </div>`;
+      }
+      list.innerHTML = `
+        <div style="padding:20px 16px;text-align:left">
+          <div style="font-weight:700;color:#dc2626;font-size:15px;margin-bottom:8px">⚠️ Data Nasabah Tidak Ada</div>
+          <div style="font-size:13px;line-height:1.5;color:#475569">
+            Kemungkinan penyebab:
+            <ol style="margin:8px 0 12px 20px;padding:0">
+              <li>Belum ada nasabah di database</li>
+              <li>Sesi login habis (token expired)</li>
+              <li>Koneksi ke server bermasalah</li>
+            </ol>
+            ${extraHtml}
+          </div>
+          <button class="btn" style="margin-top:12px;padding:12px;font-size:14px;width:100%"
+            onclick="retryLoadData()">🔄 Muat Ulang Data</button>
+        </div>
+      `;
+      return;
+    }
+
+    if (kelompokList.length === 0) {
+      list.innerHTML = `
+        <div style="padding:20px 16px;text-align:left">
+          <div style="font-weight:700;color:#dc2626;font-size:15px;margin-bottom:8px">⚠️ Tidak Ada Data Kelompok</div>
+          <div style="font-size:13px;line-height:1.5;color:#475569">
+            Ada <b>${state.nasabah.length} nasabah</b>, tapi kolom <b>"kelompok"</b> kosong semua.
+            <br><br>
+            <b>Solusi:</b> Hubungi admin untuk mengisi data kelompok nasabah di Spreadsheet.
+          </div>
+          <button class="btn" style="margin-top:12px;padding:12px;font-size:14px;width:100%"
+            onclick="retryLoadData()">🔄 Muat Ulang Data</button>
+        </div>
+      `;
+      return;
+    }
+
+    const q = String(filter||'').toLowerCase().trim();
+    const filtered = kelompokList.filter(k => !q || k.toLowerCase().includes(q));
+    if (!filtered.length) {
+      list.innerHTML = '<div class="ss-empty">Kelompok tidak ditemukan</div>';
+    } else {
+      list.innerHTML = filtered.map(k => {
+        const count = state.nasabah.filter(n => (n.kelompok || '') === k).length;
+        return `<div class="ss-item" data-value="${k}">
+          <span class="nama">${k}</span>
+          <span style="font-size:11px;color:#64748b;margin-left:8px">${count} nasabah</span>
+        </div>`;
+      }).join('');
+    }
+  }
+  function open() { renderList(''); list.classList.remove('hidden'); }
+  function close() { list.classList.add('hidden'); input.value = state.selectedKelompok || ''; }
+
+  input.onfocus = open;
+  input.oninput = () => { renderList(input.value); list.classList.remove('hidden'); };
+  input.onblur = () => setTimeout(close, 150);
+  list.onmousedown = (e) => {
+    const item = e.target.closest('.ss-item[data-value]');
+    if (!item) return;
+    e.preventDefault();
+    state.selectedKelompok = item.dataset.value;
+    input.value = item.dataset.value;
+    list.classList.add('hidden');
+    state.selectedNasabahKode = '';
+    document.getElementById('ssNasabah').value = '';
+    document.getElementById('ssNasabah').disabled = false;
+    initNasabahSelect();
+    setTimeout(() => document.getElementById('ssNasabah').focus(), 100);
+  };
+}
+
+function initNasabahSelect() {
+  const input = document.getElementById('ssNasabah');
+  const list = document.getElementById('listNasabah');
+  if (!state.selectedKelompok) {
+    input.disabled = true;
+    input.value = '';
+    input.placeholder = 'Pilih kelompok dulu...';
+    return;
+  }
+  input.disabled = false;
+  input.placeholder = 'Cari nama nasabah...';
+
+  const nasabahFiltered = state.nasabah.filter(n => (n.kelompok || '') === state.selectedKelompok);
+
+  function getNasabahStatus(n) {
+    const pjList = state.peminjaman.filter(p => p.nasabahKode === n.kode && p.status === 'aktif');
+    if (!pjList.length) return { badge: '', class: '' };
+    // Cek sudah lunas
+    const pj = pjList[0];
+    const paid = state.pembayaran.filter(b => b.peminjamanKode === pj.kode)
+      .reduce((s,b) => s + (Number(b.angsuranPokokDibayar)||0), 0);
+    const sisa = Math.max(0, (Number(pj.plafon)||0) - paid);
+    if (sisa <= 0) return { badge: '', class: '' }; // Lunas → boleh pinjam lagi
+    return { badge: 'PINJAMAN AKTIF', class: 'badge-active' };
+  }
+
+  function renderList(filter) {
+    const q = String(filter||'').toLowerCase().trim();
+    const filtered = nasabahFiltered.filter(n =>
+      !q || n.nama.toLowerCase().includes(q) || n.kode.toLowerCase().includes(q)
+    );
+    if (!filtered.length) {
+      list.innerHTML = '<div class="ss-empty">Nasabah tidak ditemukan</div>';
+    } else {
+      list.innerHTML = filtered.map(n => {
+        const status = getNasabahStatus(n);
+        return `<div class="ss-item" data-value="${n.kode}">
+          <span class="kode-tag">${n.kode}</span>
+          <span class="nama">${n.nama}</span>
+          ${status.badge ? `<span class="${status.class}">${status.badge}</span>` : ''}
+        </div>`;
+      }).join('');
+    }
+  }
+  function open() { renderList(''); list.classList.remove('hidden'); }
+  function close() {
+    list.classList.add('hidden');
+    if (!state.selectedNasabahKode) input.value = '';
+    else {
+      const n = state.nasabah.find(x => x.kode === state.selectedNasabahKode);
+      input.value = n ? n.nama : '';
+    }
+  }
+  input.onfocus = open;
+  input.oninput = () => { renderList(input.value); list.classList.remove('hidden'); };
+  input.onblur = () => setTimeout(close, 150);
+  list.onmousedown = (e) => {
+    const item = e.target.closest('.ss-item[data-value]');
+    if (!item) return;
+    e.preventDefault();
+    const kode = item.dataset.value;
+    state.selectedNasabahKode = kode;
+    const n = state.nasabah.find(x => x.kode === kode);
+    input.value = n ? n.nama : '';
+    list.classList.add('hidden');
+
+    // Cek pinjaman aktif
+    const pjList = state.peminjaman.filter(p => p.nasabahKode === kode && p.status === 'aktif');
+    const hasActive = pjList.some(pj => {
+      const paid = state.pembayaran.filter(b => b.peminjamanKode === pj.kode)
+        .reduce((s,b) => s + (Number(b.angsuranPokokDibayar)||0), 0);
+      return ((Number(pj.plafon)||0) - paid) > 0;
+    });
+    if (hasActive) {
+      if (!confirm(`⚠️ Nasabah ${n?.nama || kode} masih punya PINJAMAN AKTIF.\n\nSesuai aturan: 1 nasabah hanya boleh 1 pinjaman aktif.\n\nYakin tetap mau lanjut?`)) {
+        state.selectedNasabahKode = '';
+        input.value = '';
+        return;
+      }
+    }
+    setTimeout(() => goToStep2(), 150);
+  };
+}
+
+/* ============================================================
+ * STEP 2: DETAIL PINJAMAN
+ * ============================================================ */
+function goToStep2() {
+  if (!state.selectedNasabahKode) { toast('Pilih nasabah dulu', 'error'); return; }
+  const nas = state.nasabah.find(n => n.kode === state.selectedNasabahKode);
+  if (!nas) { toast('Nasabah tidak ditemukan', 'error'); return; }
+
+  // Summary
+  const initial = (nas?.nama || '?').charAt(0).toUpperCase();
+  document.getElementById('nasabahSummary').innerHTML = `
+    <div class="nasabah-summary">
+      <div class="avatar">${initial}</div>
+      <div class="detail">
+        <div class="nama">${nas?.nama||'-'}</div>
+        <div class="meta">${nas?.kode||'-'} ${nas?.telp ? '· 📱 ' + nas.telp : ''}</div>
+        <div class="meta">${nas?.kelompok ? 'Kelompok: ' + nas.kelompok : ''}</div>
+      </div>
+    </div>
+  `;
+
+  // Pre-fill tanggal
+  document.getElementById('inpTanggalPencairan').value = todayStr();
+  // Pre-fill mulai pembayaran = bulan depan
+  const today = new Date();
+  const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+  const nextPeriod = nextMonth.getFullYear() + '-' + pad(nextMonth.getMonth() + 1);
+  document.getElementById('inpMulaiPembayaran').value = nextPeriod;
+
+  // Reset nominal
+  setRupiah('inpPlafon', 0);
+  setRupiah('inpDenda', 0);
+  document.getElementById('inpBunga').value = '1';
+  document.getElementById('inpTenor').value = '12';
+
+  // Init rupiah
+  initRupiah('inpPlafon');
+  initRupiah('inpDenda');
+
+  // Event listeners
+  document.getElementById('inpTanggalPencairan').onchange = () => {
+    const t = document.getElementById('inpTanggalPencairan').value;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(t)) {
+      const [y,m,d] = t.split('-').map(Number);
+      const dt = new Date(y, m, 1); // bulan depan
+      document.getElementById('inpMulaiPembayaran').value = dt.getFullYear() + '-' + pad(dt.getMonth() + 1);
+    }
+  };
+  document.getElementById('inpBunga').oninput = updateSummary;
+  document.getElementById('inpTenor').oninput = updateSummary;
+
+  // Tampilkan warning jika nasabah masih punya pinjaman aktif
+  const pjList = state.peminjaman.filter(p => p.nasabahKode === state.selectedNasabahKode && p.status === 'aktif');
+  const activeList = pjList.filter(pj => {
+    const paid = state.pembayaran.filter(b => b.peminjamanKode === pj.kode)
+      .reduce((s,b) => s + (Number(b.angsuranPokokDibayar)||0), 0);
+    return ((Number(pj.plafon)||0) - paid) > 0;
+  });
+  let warnHtml = '';
+  if (activeList.length > 0) {
+    warnHtml = `<div class="info-box warn">
+      ⚠️ <b>Perhatian:</b> Nasabah ini masih memiliki <b>${activeList.length} pinjaman aktif</b>.
+      <br>Sesuai aturan, 1 nasabah hanya boleh 1 pinjaman aktif. Jika dilanjutkan, backend akan menolak.
+    </div>`;
+  }
+
+  // Tampilkan dana tersedia
+  const avail = Math.max(0, danaTersedia());
+  warnHtml += `<div class="dana-box" style="margin-bottom:8px">
+    <div class="label">💰 Dana Tersedia untuk Pinjaman Ini</div>
+    <div class="value">${fmtRp(avail)}</div>
+    <div class="detail">Plafon pinjaman tidak boleh melebihi dana tersedia</div>
+  </div>`;
+
+  document.getElementById('step2Warnings').innerHTML = warnHtml;
+
+  setStep(2);
+  updateSummary();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function quickFill(type) {
+  switch (type) {
+    case 'plafon-1m': setRupiah('inpPlafon', 1000000); break;
+    case 'plafon-2m': setRupiah('inpPlafon', 2000000); break;
+    case 'plafon-5m': setRupiah('inpPlafon', 5000000); break;
+    case 'plafon-10m': setRupiah('inpPlafon', 10000000); break;
+  }
+  updateSummary();
+}
+
+function updateSummary() {
+  const plafon = numVal('inpPlafon');
+  const bungaPersen = Number(document.getElementById('inpBunga').value) || 0;
+  const denda = numVal('inpDenda');
+  const tenor = Number(document.getElementById('inpTenor').value) || 0;
+  const bungaBulan1 = Math.round(plafon * bungaPersen / 100);
+
+  document.getElementById('sumPlafon').textContent = fmtRp(plafon);
+  document.getElementById('sumBunga1').textContent = fmtRp(bungaBulan1);
+  document.getElementById('sumDenda').textContent = fmtRp(denda);
+  document.getElementById('sumTenor').textContent = tenor + ' bulan';
+}
+
+/* ============================================================
+ * STEP 3: KONFIRMASI
+ * ============================================================ */
+function goToConfirm() {
+  const plafon = numVal('inpPlafon');
+  const tanggalPencairan = document.getElementById('inpTanggalPencairan').value;
+  const mulaiPembayaran = document.getElementById('inpMulaiPembayaran').value;
+  const bungaPersen = Number(document.getElementById('inpBunga').value) || 0;
+  const denda = numVal('inpDenda');
+  const tenor = Number(document.getElementById('inpTenor').value) || 0;
+
+  // Validasi
+  const errEl = document.getElementById('formErr');
+  errEl.classList.add('hidden');
+
+  if (!tanggalPencairan) {
+    errEl.textContent = 'Tanggal pencairan wajib diisi.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  if (!/^\d{4}-\d{2}$/.test(mulaiPembayaran)) {
+    errEl.textContent = 'Mulai pembayaran tidak valid.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  if (plafon <= 0) {
+    errEl.textContent = 'Plafon harus > 0.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  if (bungaPersen < 0) {
+    errEl.textContent = 'Bunga tidak boleh negatif.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  if (tenor <= 0) {
+    errEl.textContent = 'Tenor harus > 0.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+
+  // Cek dana tersedia
+  const avail = Math.max(0, danaTersedia());
+  if (plafon > avail) {
+    errEl.textContent = `Plafon (${fmtRp(plafon)}) melebihi dana tersedia (${fmtRp(avail)}).`;
+    errEl.classList.remove('hidden');
+    return;
+  }
+
+  // Cek pinjaman aktif
+  const pjList = state.peminjaman.filter(p => p.nasabahKode === state.selectedNasabahKode && p.status === 'aktif');
+  const activeList = pjList.filter(pj => {
+    const paid = state.pembayaran.filter(b => b.peminjamanKode === pj.kode)
+      .reduce((s,b) => s + (Number(b.angsuranPokokDibayar)||0), 0);
+    return ((Number(pj.plafon)||0) - paid) > 0;
+  });
+  if (activeList.length > 0) {
+    errEl.textContent = 'Nasabah masih punya pinjaman aktif. Tidak bisa menambah pinjaman baru.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+
+  // Render konfirmasi
+  const nas = state.nasabah.find(n => n.kode === state.selectedNasabahKode);
+  const initial = (nas?.nama || '?').charAt(0).toUpperCase();
+  document.getElementById('nasabahSummary3').innerHTML = `
+    <div class="nasabah-summary">
+      <div class="avatar">${initial}</div>
+      <div class="detail">
+        <div class="nama">${nas?.nama||'-'}</div>
+        <div class="meta">${nas?.kode||'-'} · ${nas?.kelompok||'-'}</div>
+      </div>
+    </div>
+  `;
+
+  const bungaBulan1 = Math.round(plafon * bungaPersen / 100);
+  document.getElementById('confirmBox').innerHTML = `
+    <div class="info-box">
+      <div class="info-row"><span class="label">Tanggal Pencairan</span><span class="value">${tanggalPencairan}</span></div>
+      <div class="info-row"><span class="label">Mulai Pembayaran</span><span class="value">${formatPeriodeIndo(mulaiPembayaran)}</span></div>
+      <div class="info-row"><span class="label">Plafon</span><span class="value">${fmtRp(plafon)}</span></div>
+      <div class="info-row"><span class="label">Bunga (%/bulan)</span><span class="value">${bungaPersen}%</span></div>
+      <div class="info-row"><span class="label">Bunga Bulan Pertama</span><span class="value">${fmtRp(bungaBulan1)}</span></div>
+      <div class="info-row"><span class="label">Denda per Bulan</span><span class="value">${fmtRp(denda)}</span></div>
+      <div class="info-row"><span class="label">Tenor</span><span class="value">${tenor} bulan</span></div>
+      <div class="info-row highlight"><span class="label">Plafon Dicairkan</span><span class="value">${fmtRp(plafon)}</span></div>
+    </div>
+  `;
+
+  setStep(3);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ============================================================
+ * SAVE PEMINJAMAN
+ * ============================================================ */
+function confirmSave() {
+  const errEl = document.getElementById('formErr');
+  errEl.classList.add('hidden');
+
+  const plafon = numVal('inpPlafon');
+  const tanggalPencairan = document.getElementById('inpTanggalPencairan').value;
+  const mulaiPembayaran = document.getElementById('inpMulaiPembayaran').value;
+  const bungaPersen = Number(document.getElementById('inpBunga').value) || 0;
+  const denda = numVal('inpDenda');
+  const tenor = Number(document.getElementById('inpTenor').value) || 0;
+
+  const nas = state.nasabah.find(n => n.kode === state.selectedNasabahKode);
+
+  document.getElementById('modalDetail').innerHTML = `
+    <div class="row"><span class="label">Nasabah</span><span class="value">${nas?.nama||'-'}</span></div>
+    <div class="row"><span class="label">Kelompok</span><span class="value">${nas?.kelompok||'-'}</span></div>
+    <div class="row"><span class="label">Tanggal Pencairan</span><span class="value">${tanggalPencairan}</span></div>
+    <div class="row"><span class="label">Mulai Pembayaran</span><span class="value">${formatPeriodeIndo(mulaiPembayaran)}</span></div>
+    <div class="row"><span class="label">Plafon</span><span class="value">${fmtRp(plafon)}</span></div>
+    <div class="row"><span class="label">Bunga</span><span class="value">${bungaPersen}%/bulan</span></div>
+    <div class="row"><span class="label">Denda</span><span class="value">${fmtRp(denda)}/bulan</span></div>
+    <div class="row"><span class="label">Tenor</span><span class="value">${tenor} bulan</span></div>
+    <div class="row" style="border-top:2px solid #7c3aed;padding-top:10px;margin-top:4px">
+      <span class="label" style="font-weight:800">PLAFON DICAIRKAN</span>
+      <span class="value" style="color:#7c3aed;font-size:17px">${fmtRp(plafon)}</span>
+    </div>
+  `;
+  document.getElementById('confirmModal').classList.add('show');
+
+  state._pendingSave = {
+    nasabahKode: state.selectedNasabahKode,
+    petugasKode: state.user.kode || '',
+    tanggalPencairan,
+    mulaiPembayaran,
+    plafon,
+    bungaPersen,
+    denda,
+    tenorBulan: tenor,
+    status: 'aktif',
+    nasabahNama: nas?.nama || ''
+  };
+}
+
+function closeModal() {
+  document.getElementById('confirmModal').classList.remove('show');
+  state._pendingSave = null;
+}
+
+async function executeSave() {
+  if (!state._pendingSave) return;
+  const btn = document.getElementById('btnModalSave');
+  btn.disabled = true;
+  btn.textContent = 'Menyimpan...';
+  try {
+    const p = state._pendingSave;
+    const res = await api('peminjaman_save', p);
+    const kode = res.kode || '(baru)';
+    const nas = state.nasabah.find(n => n.kode === p.nasabahKode);
+
+    // Simpan untuk struk
+    state._lastSavedLoan = {
+      kode,
+      nasabah: nas,
+      tanggalPencairan: p.tanggalPencairan,
+      mulaiPembayaran: p.mulaiPembayaran,
+      plafon: p.plafon,
+      bungaPersen: p.bungaPersen,
+      denda: p.denda,
+      tenorBulan: p.tenorBulan,
+      petugas: state.user.nama
+    };
+
+    // Update local state
+    state.peminjaman.push({
+      kode,
+      nasabahKode: p.nasabahKode,
+      petugasKode: p.petugasKode,
+      tanggalPencairan: p.tanggalPencairan,
+      mulaiPembayaran: p.mulaiPembayaran,
+      plafon: p.plafon,
+      bungaPersen: p.bungaPersen,
+      denda: p.denda,
+      tenorBulan: p.tenorBulan,
+      status: p.status
+    });
+
+    // Refresh riwayat hari ini
+    const today = todayStr();
+    state.todayLoans = state.peminjaman.filter(pj =>
+      String(pj.tanggalPencairan || '') === today &&
+      (pj.petugasKode === state.user.kode || state.user.role === 'admin')
+    ).sort((a,b) => String(b.kode).localeCompare(String(a.kode)));
+
+    closeModal();
+
+    // Success screen
+    const bungaBulan1 = Math.round(p.plafon * p.bungaPersen / 100);
+    const detail = `
+      <div class="row"><span class="label">Nasabah</span><span class="value">${nas?.nama||'-'}</span></div>
+      <div class="row"><span class="label">Kelompok</span><span class="value">${nas?.kelompok||'-'}</span></div>
+      <div class="row"><span class="label">Plafon</span><span class="value">${fmtRp(p.plafon)}</span></div>
+      <div class="row"><span class="label">Bunga</span><span class="value">${p.bungaPersen}%/bulan</span></div>
+      <div class="row"><span class="label">Bunga Bulan 1</span><span class="value">${fmtRp(bungaBulan1)}</span></div>
+      <div class="row"><span class="label">Denda</span><span class="value">${fmtRp(p.denda)}/bulan</span></div>
+      <div class="row"><span class="label">Tenor</span><span class="value">${p.tenorBulan} bulan</span></div>
+      <div class="row" style="border-top:2px solid #16a34a;padding-top:8px;margin-top:4px">
+        <span class="label" style="font-weight:800">PLAFON DICAIRKAN</span>
+        <span class="value" style="color:#16a34a;font-size:17px">${fmtRp(p.plafon)}</span>
+      </div>
+    `;
+    showSuccessScreen(kode, detail);
+  } catch (e) {
+    closeModal();
+    const errEl = document.getElementById('formErr');
+    errEl.textContent = 'Gagal menyimpan: ' + (e.message || 'Unknown error');
+    errEl.classList.remove('hidden');
+    toast('Gagal menyimpan', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✓ Ya, Simpan';
+  }
+}
+
+/* ============================================================
+ * RESET
+ * ============================================================ */
+function resetToStep1() {
+  state.selectedKelompok = '';
+  state.selectedNasabahKode = '';
+  state._pendingSave = null;
+
+  document.getElementById('ssKelompok').value = '';
+  document.getElementById('ssNasabah').value = '';
+  document.getElementById('ssNasabah').disabled = true;
+  document.getElementById('ssNasabah').placeholder = 'Pilih kelompok dulu...';
+  document.getElementById('listKelompok').classList.add('hidden');
+  document.getElementById('listNasabah').classList.add('hidden');
+
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.remove('hidden');
+  document.getElementById('successScreen').classList.add('hidden');
+
+  setStep(1);
+  renderRecentList();
+  renderDanaBox();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ============================================================
+ * RECENT LIST
+ * ============================================================ */
+function renderRecentList() {
+  const el = document.getElementById('recentList');
+  if (!state.todayLoans || !state.todayLoans.length) {
+    el.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:13px;padding:8px 0">Belum ada pencairan</div>';
+    return;
+  }
+  el.innerHTML = state.todayLoans.slice(0, 10).map(pj => {
+    const nas = state.nasabah.find(n => n.kode === pj.nasabahKode);
+    return `
+      <div class="recent-item">
+        <div class="icon">💸</div>
+        <div class="info">
+          <div class="nama">${nas?.nama || pj.nasabahKode}</div>
+          <div class="detail">${pj.kode} · ${pj.tanggalPencairan}</div>
+        </div>
+        <div class="amount">${fmtRp(pj.plafon)}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ============================================================
+ * PRINT STRUK
+ * ============================================================ */
+function printStruk() {
+  const s = state._lastSavedLoan;
+  if (!s) { alert('Tidak ada data untuk dicetak.'); return; }
+  const profil = state.profil || {};
+  const bungaBulan1 = Math.round(s.plafon * s.bungaPersen / 100);
+  const html = `
+    <div class="struk">
+      <h2>${profil.nama || 'BUMDes'}</h2>
+      <div class="sub">${profil.alamat || ''}<br>${profil.telp ? 'Telp: ' + profil.telp : ''}</div>
+      <div class="row"><span class="label">Kode Pinjaman</span><span class="value">${s.kode}</span></div>
+      <div class="row"><span class="label">Tanggal Cair</span><span class="value">${s.tanggalPencairan}</span></div>
+      <div class="divider"></div>
+      <div class="row"><span class="label">Nasabah</span><span class="value">${s.nasabah?.nama || '-'}</span></div>
+      <div class="row"><span class="label">Kode Nasabah</span><span class="value">${s.nasabah?.kode || '-'}</span></div>
+      <div class="row"><span class="label">Kelompok</span><span class="value">${s.nasabah?.kelompok || '-'}</span></div>
+      <div class="divider"></div>
+      <div class="row"><span class="label">Plafon</span><span class="value">${fmtRp(s.plafon)}</span></div>
+      <div class="row"><span class="label">Bunga</span><span class="value">${s.bungaPersen}%/bulan</span></div>
+      <div class="row"><span class="label">Bunga Bulan 1</span><span class="value">${fmtRp(bungaBulan1)}</span></div>
+      <div class="row"><span class="label">Denda/bln</span><span class="value">${fmtRp(s.denda)}</span></div>
+      <div class="row"><span class="label">Tenor</span><span class="value">${s.tenorBulan} bulan</span></div>
+      <div class="row"><span class="label">Mulai Bayar</span><span class="value">${formatPeriodeIndo(s.mulaiPembayaran)}</span></div>
+      <div class="row total"><span class="label">PLAFON DICAIRKAN</span><span class="value">${fmtRp(s.plafon)}</span></div>
+      <div class="footer">
+        Petugas: ${s.petugas || '-'}<br>
+        Dicetak: ${new Date().toLocaleString('id-ID')}<br>
+        — Terima Kasih —
+      </div>
+    </div>
+  `;
+  document.getElementById('strukArea').innerHTML = html;
+  window.print();
+}
+
+/* ============================================================
+ * INIT
+ * ============================================================ */
+async function init() {
+  const savedToken = localStorage.getItem('petugas_pinjam_token');
+  if (savedToken) {
+    state.token = savedToken;
+    try {
+      let userData = null;
+      try {
+        const who = await api('whoami');
+        userData = who.user;
+        console.log('[init] Auto-login OK:', userData);
+      } catch (e1) {
+        console.warn('[init] whoami gagal:', e1.message);
+        const cached = JSON.parse(localStorage.getItem('petugas_pinjam_user') || '{}');
+        if (!cached || !cached.username) {
+          throw new Error('Token invalid dan tidak ada user cache');
+        }
+        try {
+          await api('bootstrap_profil');
+        } catch (e2) {
+          throw new Error('Token expired — perlu login ulang');
+        }
+        userData = cached;
+      }
+
+      if (!userData || (userData.role !== 'petugas' && userData.role !== 'admin')) {
+        throw new Error('Akun ini bukan petugas/admin');
+      }
+
+      state.user = userData;
+      localStorage.setItem('petugas_pinjam_user', JSON.stringify(userData));
+
+      const ok = await loadInitialData();
+      if (!ok) {
+        throw new Error('Gagal memuat data dari server');
+      }
+
+      showAppScreen();
+    } catch (e) {
+      console.warn('[init] Auto-login gagal:', e.message);
+      localStorage.removeItem('petugas_pinjam_token');
+      localStorage.removeItem('petugas_pinjam_user');
+      state.token = null;
+      state.user = null;
+      setTimeout(() => {
+        const errEl = document.getElementById('loginErr');
+        if (errEl) {
+          errEl.textContent = 'Sesi berakhir atau tidak valid. Silakan login kembali.';
+          errEl.classList.remove('hidden');
+        }
+      }, 300);
+    }
+  }
+  showLoginScreen();
+  initStep1();
+}
+
+init();
+
+document.getElementById('loginPass').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') doLogin();
+});
+</script>
+</body>
+</html>
