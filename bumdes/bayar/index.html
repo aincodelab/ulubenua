@@ -38,14 +38,19 @@
     max-width: 400px;
     box-shadow: 0 20px 40px rgba(0,0,0,.25);
   }
-  .login-logo {
-    width: 72px; height: 72px;
-    background: #2563eb;
-    border-radius: 20px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 36px;
-    margin: 0 auto 16px;
-  }
+/* Logo di tengah */
+.logo-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.logo {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  display: block;
+}
   .login-card h1 {
     font-size: 22px;
     margin: 0 0 4px;
@@ -920,8 +925,8 @@
 <!-- ===== LOGIN SCREEN ===== -->
 <div id="loginScreen" class="login-screen">
   <div class="login-card">
-    <div class="login-logo">💳</div>
-    <h1>Petugas Bayar</h1>
+  <div class="logo-wrap"><img src="/ulubenua/bumdes/logoBUMDes.png" alt="Logo BUMDes" class="logo" /></div>
+    <h1>Petugas Penerima Pembayaran</h1>
     <p>Catat pembayaran angsuran nasabah</p>
     <label for="loginUser">Username Petugas</label>
     <input id="loginUser" type="text" autocomplete="username" autocapitalize="none" placeholder="cth: petugas1">
