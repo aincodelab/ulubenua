@@ -508,108 +508,6 @@ button, .ss-item, .bottom-nav-item, .sidebar nav button, a {
     gap: 10px;
   }
 }
-/* LOGIN CARD  */
-#loginView.center {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: #f5f7fa;
-}
-
-.card {
-  width: 100%;
-  max-width: 360px;
-  background: #fff;
-  padding: 28px 24px;
-  border-radius: 14px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-  text-align: center; /* semua teks & elemen inline jadi tengah */
-}
-
-/* Logo di tengah */
-.logo-wrap {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 12px;
-}
-
-.logo {
-  width: 72px;
-  height: 72px;
-  object-fit: contain;
-  display: block;
-}
-
-/* Judul di tengah */
-.title {
-  font-size: 18px;
-  margin: 0 0 20px 0;
-  color: #222;
-  text-align: center;
-}
-
-/* Label & input rata kiri agar rapi */
-.card label {
-  display: block;
-  text-align: left;
-  font-size: 13px;
-  color: #555;
-  margin: 10px 0 4px;
-}
-
-.card input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 10px 12px;
-  border: 1px solid #d0d7de;
-  border-radius: 8px;
-  font-size: 14px;
-}
-
-/* Tombol login selebar card, teks di tengah */
-.btn-login {
-  width: 100%;
-  display: block;
-  margin-top: 18px;
-  padding: 12px 16px;
-  background: #2563eb;
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  font-size: 15px;
-  font-weight: 600;
-  text-align: center;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-
-.btn-login:hover {
-  background: #1d4ed8;
-}
-
-/* Pesan error */
-.err {
-  color: #dc2626;
-  font-size: 13px;
-  min-height: 18px;
-  margin-top: 8px;
-  text-align: center;
-}
-
-/* Tanda ← home di bawah tombol login */
-.back-home {
-  display: inline-block;
-  margin-top: 14px;
-  font-size: 13px;
-  color: #2563eb;
-  text-decoration: none;
-}
-
-.back-home:hover {
-  text-decoration: underline;
-}
 </style>
 </head>
 <body>
@@ -618,32 +516,16 @@ button, .ss-item, .bottom-nav-item, .sidebar nav button, a {
 
 <div id="loginView" class="center">
   <div class="card">
-    <!-- Logo -->
-    <div class="logo-wrap">
-      <img src="/ulubenua/bumdes/logoBUMDes.png" alt="Logo BUMDes" class="logo" />
-    </div>
-
-    <!-- Judul -->
-    <h1 class="title">BUMDes — Jasa Keuangan</h1>
-
+    <h1>BUMDes — Jasa Keuangan</h1>
     <label>Username</label>
-    <input id="loginUser" autocomplete="username" />
-
+    <input id="loginUser" autocomplete="username">
     <label>Password</label>
-    <input id="loginPass" type="password" autocomplete="current-password" />
-
-    <!-- Tombol login full-width, teks di tengah -->
-    <button id="loginBtn" class="btn-login" onclick="doLogin()">Masuk</button>
-
+    <input id="loginPass" type="password" autocomplete="current-password">
+    <button id="loginBtn" onclick="doLogin()">Masuk</button>
     <div id="loginErr" class="err"></div>
-
-    <!-- Link kembali ke home -->
-    <a href="/ulubenua/bumdes" class="back-home">
-      🔙 Kembali ke Web Publik
-    </a>
   </div>
 </div>
- 
+
 <div id="appView" class="app hidden">
   <aside class="sidebar" id="sidebar">
     <button class="sidebar-close" onclick="closeSidebar()" aria-label="Tutup menu">✕</button>
@@ -1992,6 +1874,7 @@ function openPembayaranModal(kode, peminjamanKodePreset) {
   };
   const isNew = !kode;
   const pjKodeInit = b.peminjamanKode || peminjamanKodePreset || '';
+  const isAdmin = currentUser.role === 'admin';
 
   // Tentukan kelompok awal
   let initKelompok = '';
@@ -2003,10 +1886,29 @@ function openPembayaranModal(kode, peminjamanKodePreset) {
     }
   }
 
+  // Tentukan petugas awal:
+  // - Edit mode: dari data pembayaran (b.petugasKode)
+  // - New + admin: kosong (user pilih)
+  // - New + petugas: currentUser.kode (auto)
+  let initPetugasKode = '';
+  if (!isAdmin) {
+    initPetugasKode = currentUser.kode || '';
+  } else if (kode && b.petugasKode) {
+    initPetugasKode = b.petugasKode;
+  } else if (b.petugasKode) {
+    initPetugasKode = b.petugasKode;
+  }
+
+  // Field petugas: hanya untuk admin
+  const petugasField = isAdmin
+    ? `<div><label>Petugas yang Melakukan Pembayaran</label><div id="ss_pm_petugas"></div></div>`
+    : `<div><label>Petugas (terkunci)</label><div class="scope-locked">${currentUser.kode} — ${currentUser.nama}</div></div>`;
+
   openModal(kode ? 'Edit Pembayaran' : 'Tambah Pembayaran', `
     <div class="grid2">
       <div><label>Kelompok</label><div id="ss_pm_kelompok"></div></div>
       <div><label>Peminjaman</label><div id="ss_pm_peminjaman"></div></div>
+      ${petugasField}
       <div><label>Periode (YYYY-MM)</label><input id="pm_periode" value="${b.periode||currentPeriode()}" maxlength="7"></div>
       <div><label>Tanggal Bayar</label><input id="pm_tanggal" type="date" value="${b.tanggalBayar||todayStr()}"></div>
       <div><label>Pokok Dibayar</label><input id="pm_pokok" type="text" inputmode="numeric" value="${b.angsuranPokokDibayar||0}"></div>
@@ -2099,6 +2001,19 @@ function openPembayaranModal(kode, peminjamanKodePreset) {
 
   buildPeminjamanSS(initKelompok, pjKodeInit);
 
+  // ===== Dropdown Petugas (khusus admin) =====
+  if (isAdmin) {
+    ssCreate('ss_pm_petugas', {
+      options: db.petugas.map(x => ({
+        value: x.kode,
+        label: `${x.kode} — ${x.nama}`
+      })),
+      value: initPetugasKode,
+      placeholder: 'Pilih petugas...',
+      onChange: (v) => { /* tidak ada efek samping */ }
+    });
+  }
+
   if (isNew) {
     const tglEl = document.getElementById('pm_tanggal');
     tglEl.addEventListener('change', () => {
@@ -2111,17 +2026,30 @@ function openPembayaranModal(kode, peminjamanKodePreset) {
 }
 async function savePembayaran(kode) {
   const errEl = document.getElementById('pm_err'); errEl.textContent = '';
+  const isAdmin = currentUser.role === 'admin';
+
+  // Tentukan petugasKode:
+  // - Admin: ambil dari dropdown ss_pm_petugas
+  // - Petugas: pakai currentUser.kode
+  let petugasKode = '';
+  if (isAdmin) {
+    petugasKode = ssGet('ss_pm_petugas') || '';
+  } else {
+    petugasKode = currentUser.kode || '';
+  }
+
   const data = {
     kode: kode || '', peminjamanKode: ssGet('ss_pm_peminjaman'),
     periode: document.getElementById('pm_periode').value,
     tanggalBayar: document.getElementById('pm_tanggal').value,
-    petugasKode: currentUser.role==='petugas' ? currentUser.kode : (db.petugas[0]?.kode || null),
+    petugasKode: petugasKode,
     angsuranPokokDibayar: numVal('pm_pokok'),
     bungaDibayar: numVal('pm_bunga'),
     dendaDibayar: numVal('pm_denda'),
     keterangan: document.getElementById('pm_ket').value.trim()
   };
   if (!data.peminjamanKode || !/^\d{4}-\d{2}$/.test(data.periode)) { errEl.textContent = 'Peminjaman & periode wajib.'; return; }
+  if (isAdmin && !data.petugasKode) { errEl.textContent = 'Petugas wajib dipilih.'; return; }
   try { await api('pembayaran_save', data); closeModal(); await refreshAfterSave(['pembayaran']); }
   catch (e) { errEl.textContent = e.message || 'Gagal menyimpan'; }
 }
