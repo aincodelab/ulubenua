@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pengeluaran — APBDes</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/sidebar.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/print.css">
+</head>
+<body data-page="pengeluaran">
+
+<!-- ===== SIDEBAR (auto-hide) ===== -->
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <span class="logo">🏛️</span>
+    <span class="label">APBDes</span>
+  </div>
+  <nav>
+    <a href="index.html"        data-menu="apbdes" title="APBDes">
+      <span class="icon">🏠</span><span class="label">APBDes</span></a>
+    <a href="pendapatan.html"   data-menu="pendapatan" title="Pendapatan">
+      <span class="icon">💰</span><span class="label">Pendapatan</span></a>
+    <a href="belanja.html"      data-menu="belanja" title="Belanja">
+      <span class="icon">🧾</span><span class="label">Belanja</span></a>
+    <a href="penerimaan.html"   data-menu="penerimaan" title="Penerimaan">
+      <span class="icon">📥</span><span class="label">Penerimaan</span></a>
+    <a href="pengeluaran.html"  data-menu="pengeluaran" class="active" title="Pengeluaran">
+      <span class="icon">📤</span><span class="label">Pengeluaran</span></a>
+    <a href="rab.html"          data-menu="rab" title="RAB">
+      <span class="icon">📐</span><span class="label">RAB</span></a>
+  </nav>
+  <div class="sidebar-foot">
+    <div class="sync-status">
+      <span class="dot" id="syncDot"></span>
+      <span class="label" id="syncLabel">Tersinkron</span>
+    </div>
+    <button class="btn" id="btnSyncSide" title="Sinkron ke GAS">
+      <span class="label">⇪ Sinkron ke GAS</span>
+    </button>
+    <button class="btn" id="btnPullSide" title="Tarik dari GAS">
+      <span class="label">⇣ Tarik dari GAS</span>
+    </button>
+  </div>
+</aside>
+
+<!-- ===== TOPBAR ===== -->
+<header class="topbar">
+  <span class="page-title">Pengeluaran Pembiayaan</span>
+  <select id="tahunAnggaran" title="Tahun Anggaran"></select>
+  <button class="btn sm" id="btnRefresh" title="Refresh dari GAS">↻</button>
+  <button class="btn sm" id="btnSync" title="Sinkron ke GAS">⇪</button>
+  <button class="btn sm" id="btnPull" title="Tarik data dari GAS">⇣</button>
+  <button class="btn sm" id="btnClear" title="Hapus Cache IndexedDB">⚙</button>
+</header>
+
+<!-- ===== MAIN ===== -->
+<main class="main">
+  <div class="wrap">
+
+    <div id="status" class="status loading">Menyiapkan…</div>
+
+    <!-- Keuangan (Pengeluaran Pembiayaan) -->
+    <section class="card" data-section="keuangan">
+      <h2>Keuangan <span class="tag">KEU</span> <span class="tag" id="keuScopeTag">—</span></h2>
+      <div id="keuCascade" class="grid"></div>
+    </section>
+
+    <!-- Sumber Dana -->
+    <section class="card" data-section="sumber">
+      <h2>Sumber Dana <span class="tag">SUMBER</span></h2>
+      <div class="grid">
+        <div class="field">
+          <label>Sumber Dana</label>
+          <div id="ssSumber"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Nilai Anggaran -->
+    <section class="card" data-section="anggaran">
+      <h2>Nilai Anggaran <span class="tag">ANGGARAN</span></h2>
+      <div class="grid">
+        <div class="field">
+          <label>Anggaran (Rp)</label>
+          <input id="anggaranInput" class="ss-input anggaran-input" type="text"
+                 inputmode="decimal" placeholder="0" autocomplete="off" spellcheck="false">
+          <div class="hint">Format Indonesia otomatis — contoh: <b>100.000</b> atau <b>20,5</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hasil Tersimpan -->
+    <section class="card" data-section="hasil">
+      <h2>Hasil Tersimpan <span class="tag" id="resultStateTag">—</span></h2>
+
+      <div class="row" id="resultActions">
+        <button class="btn primary" id="btnSaveResult">＋ Simpan Hasil</button>
+        <button class="btn" id="btnCancelEdit" hidden>Batal Edit</button>
+        <span class="hint" id="editHint" style="margin-left:auto"></span>
+      </div>
+
+      <div class="results-head">
+        <strong>Daftar Hasil Tersimpan</strong>
+        <span class="hint" id="resultsHint"></span>
+      </div>
+      <div id="resultsList"></div>
+    </section>
+
+  </div>
+</main>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAB — APBDes</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/sidebar.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/rab.css">
+<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/print.css">
+</head>
+<body data-page="rab">
+
+<!-- ===== SIDEBAR (auto-hide) ===== -->
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <span class="logo">🏛️</span>
+    <span class="label">APBDes</span>
+  </div>
+  <nav>
+    <a href="index.html"        data-menu="apbdes" title="APBDes">
+      <span class="icon">🏠</span><span class="label">APBDes</span></a>
+    <a href="pendapatan.html"   data-menu="pendapatan" title="Pendapatan">
+      <span class="icon">💰</span><span class="label">Pendapatan</span></a>
+    <a href="belanja.html"      data-menu="belanja" title="Belanja">
+      <span class="icon">🧾</span><span class="label">Belanja</span></a>
+    <a href="penerimaan.html"   data-menu="penerimaan" title="Penerimaan">
+      <span class="icon">📥</span><span class="label">Penerimaan</span></a>
+    <a href="pengeluaran.html"  data-menu="pengeluaran" title="Pengeluaran">
+      <span class="icon">📤</span><span class="label">Pengeluaran</span></a>
+    <a href="rab.html"          data-menu="rab" class="active" title="RAB">
+      <span class="icon">📐</span><span class="label">RAB</span></a>
+  </nav>
+  <div class="sidebar-foot">
+    <div class="sync-status">
+      <span class="dot" id="syncDot"></span>
+      <span class="label" id="syncLabel">Tersinkron</span>
+    </div>
+    <button class="btn" id="btnSyncSide" title="Sinkron ke GAS">
+      <span class="label">⇪ Sinkron ke GAS</span>
+    </button>
+    <button class="btn" id="btnPullSide" title="Tarik dari GAS">
+      <span class="label">⇣ Tarik dari GAS</span>
+    </button>
+  </div>
+</aside>
+
+<!-- ===== TOPBAR ===== -->
+<header class="topbar">
+  <span class="page-title">RAB — Rincian Anggaran Biaya</span>
+  <select id="tahunAnggaran" title="Tahun Anggaran"></select>
+  <button class="btn sm" id="btnRefresh" title="Refresh dari GAS">↻</button>
+  <button class="btn sm" id="btnSync" title="Sinkron ke GAS">⇪</button>
+  <button class="btn sm" id="btnPull" title="Tarik data dari GAS">⇣</button>
+  <button class="btn sm" id="btnClear" title="Hapus Cache IndexedDB">⚙</button>
+</header>
+
+<!-- ===== MAIN ===== -->
+<main class="main">
+  <div class="wrap">
+
+    <div id="status" class="status loading">Menyiapkan…</div>
+
+    <!-- Daftar BJ-xx -->
+    <section class="card" data-section="rab-menu">
+      <h2>Daftar RAB per Hasil Belanja <span class="tag">RAB · BJ</span></h2>
+      <div id="rabBjList"></div>
+    </section>
+
+    <!-- Editor RAB -->
+    <section class="card" data-section="rab-editor">
+      <h2>Editor RAB <span class="tag" id="rabEditorTag">—</span></h2>
+      <div id="rabEditorHint" class="hint" style="margin-bottom:10px"></div>
+
+      <div class="rab-toolbar">
+        <button class="btn primary" id="btnTambahRab">＋ Tambah Item RAB</button>
+        <select id="rabTargetSelect" title="Pilih item tujuan untuk sub item baru">
+          <option value="">— Pilih item tujuan —</option>
+        </select>
+        <button class="btn" id="btnTambahSub">＋ Sub Item ke item terpilih</button>
+        <button class="btn primary" id="btnSimpanRab" hidden>💾 Simpan RAB</button>
+        <button class="btn" id="btnBatalRab" hidden>Batal</button>
+        <span class="hint" id="rabHint" style="margin-left:auto"></span>
+      </div>
+
+      <div class="rab-wrap" id="rabHost"></div>
+    </section>
+
+  </div>
+</main>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

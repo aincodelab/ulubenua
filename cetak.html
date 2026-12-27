@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cetak — APBDes</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/rab.css">
+<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/print.css">
+<style>
+  /* Gaya layar untuk halaman cetak (tidak tercetak) */
+  body{background:#fff; min-width:0}
+  .print-toolbar{
+    display:flex; gap:10px; align-items:center; padding:12px 20px;
+    background:#f8fafc; border-bottom:1px solid var(--line);
+    position:sticky; top:0; z-index:10;
+  }
+  .print-toolbar .hint{margin-left:auto}
+  .print-area{max-width:820px; margin:0 auto; padding:24px 20px 60px}
+
+  /* Kop & judul tampil di layar juga (pratinjau) */
+  .kop{display:flex; align-items:center; gap:14px; border-bottom:3px double #000;
+       padding-bottom:10px; margin-bottom:14px}
+  .kop .logo{width:70px; height:70px; object-fit:contain}
+  .kop .kop-text{flex:1; text-align:center}
+  .kop .kop-text .desa{font-size:18px; font-weight:800; text-transform:uppercase}
+  .kop .kop-text .alamat{font-size:11.5px}
+  .print-title{text-align:center; font-size:15px; font-weight:800; margin:10px 0 16px}
+
+  /* Tabel cetak */
+  table.apbdes-detail{width:100%; border-collapse:collapse; font-size:12.5px}
+  table.apbdes-detail td{padding:5px 4px; border-bottom:1px solid var(--line)}
+  table.apbdes-detail td:first-child{color:var(--muted)}
+  table.apbdes-detail td:last-child{text-align:right; font-weight:700}
+  table.apbdes-rekap, table.rab{width:100%; border-collapse:collapse; font-size:12px}
+  table.apbdes-rekap th, table.rab th{
+    text-align:left; padding:6px 4px; border-bottom:2px solid var(--line);
+    font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted);
+  }
+  table.apbdes-rekap td, table.rab td{padding:5px 4px; border-bottom:1px solid var(--line)}
+  table.apbdes-rekap td.num, table.rab td.num{text-align:right; font-variant-numeric:tabular-nums}
+  .rab-item-head td{background:#eff6ff; font-weight:700}
+</style>
+</head>
+<body>
+
+<!-- Toolbar layar (tidak tercetak) -->
+<div class="print-toolbar no-print">
+  <button class="btn primary" id="btnPrint">🖨 Cetak Lagi</button>
+  <button class="btn" id="btnClose">✕ Tutup</button>
+  <span class="hint" id="printHint">Menyiapkan dokumen…</span>
+</div>
+
+<!-- Area cetak -->
+<div class="print-area">
+  <div id="printRoot"></div>
+</div>
+
+<script type="module" src="js/print.js"></script>
+</body>
+</html>
