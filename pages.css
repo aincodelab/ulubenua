@@ -1,0 +1,92 @@
+/* ===== APBDes / index ===== */
+.apbdes-summary{
+  display:grid; grid-template-columns:repeat(4,1fr); gap:12px;
+}
+.apbdes-summary .stat{
+  background:var(--brand-soft); border:1px solid #bfdbfe; border-radius:12px; padding:14px;
+}
+.apbdes-summary .stat .label{
+  font-size:11px; font-weight:700; color:var(--muted);
+  text-transform:uppercase; letter-spacing:.04em;
+}
+.apbdes-summary .stat .value{font-size:18px; font-weight:800; margin-top:6px}
+
+table.apbdes-detail{width:100%; border-collapse:collapse; font-size:13px; margin-top:12px}
+table.apbdes-detail td{padding:8px 6px; border-bottom:1px solid var(--line)}
+table.apbdes-detail td:first-child{color:var(--muted); font-weight:600}
+table.apbdes-detail td:last-child{text-align:right; font-weight:700}
+table.apbdes-detail tr.total td{border-top:2px solid var(--txt); font-weight:800}
+
+table.apbdes-rekap{width:100%; border-collapse:collapse; font-size:12.5px}
+table.apbdes-rekap th{
+  text-align:left; padding:8px 6px; border-bottom:2px solid var(--line);
+  color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.04em;
+}
+table.apbdes-rekap td{padding:7px 6px; border-bottom:1px solid var(--line)}
+table.apbdes-rekap td.num{text-align:right; font-variant-numeric:tabular-nums; font-weight:700}
+table.apbdes-rekap tfoot td{font-weight:800; border-top:2px solid var(--txt)}
+
+/* ===== Hasil tersimpan ===== */
+table.sum{width:100%; border-collapse:collapse; font-size:13px}
+table.sum td{padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top}
+table.sum td:first-child{width:190px; color:var(--muted); font-weight:600; font-size:12px}
+table.sum tr:last-child td{border-bottom:none}
+
+.results-head{
+  display:flex; align-items:baseline; gap:10px; margin-top:18px;
+  padding-top:14px; border-top:1px dashed var(--line); flex-wrap:wrap;
+}
+.results-head strong{font-size:13px}
+
+.result-item{
+  border:1px solid var(--line); border-radius:10px; padding:12px;
+  margin-top:10px; background:#fff;
+}
+.result-head{
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;
+}
+.result-id{
+  font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; font-weight:700;
+  color:var(--brand); background:var(--brand-soft); padding:2px 8px; border-radius:6px;
+}
+.result-page{
+  font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.04em;
+  color:var(--muted);
+}
+.result-time{font-size:11.5px; color:var(--muted); margin-left:auto}
+.result-actions{display:flex; gap:8px; margin-top:8px; flex-wrap:wrap}
+.result-rab{width:100%; border-collapse:collapse; font-size:11.5px; margin-top:6px}
+.result-rab td,.result-rab th{
+  padding:4px 6px; border-bottom:1px solid var(--line); text-align:left;
+}
+.result-rab td.num,.result-rab th.num{text-align:right}
+.result-rab tr.rab-item-head td{background:#eff6ff; font-weight:700}
+
+.badge-sync{font-size:11px; font-weight:700; border-radius:999px; padding:2px 8px; white-space:nowrap}
+.badge-sync.synced{background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0}
+.badge-sync.create{background:#fffbeb; color:#92400e; border:1px solid #fcd34d}
+.badge-sync.update{background:#fff7ed; color:#9a3412; border:1px solid #fdba74}
+.badge-sync.delete{background:#fef2f2; color:#991b1b; border:1px solid #fecaca}
+
+/* ===== Collapsible hasil ===== */
+.result-head{
+  cursor: pointer; user-select: none;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 8px; padding: 4px 6px; border-radius: 6px;
+  transition: background .15s;
+}
+.result-head:hover{ background: var(--brand-soft); }
+.result-head:focus-visible{ outline: 2px solid var(--brand); outline-offset: 2px; }
+
+.result-toggle{
+  margin-left: auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 6px;
+  color: var(--muted);
+  transition: transform .15s, color .15s;
+}
+.result-head.is-open .result-toggle{ transform: rotate(90deg); color: var(--brand); }
+.result-toggle .chevron{ display: block; }
+
+.result-detail[hidden]{ display: none !important; }
+.result-detail{ margin-top: 6px; }

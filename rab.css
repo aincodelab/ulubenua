@@ -1,0 +1,49 @@
+/* ===== Toolbar RAB ===== */
+.rab-toolbar{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px}
+.rab-toolbar select{
+  padding:9px 11px; border:1px solid var(--line); border-radius:10px;
+  font-size:13px; font-family:inherit; background:#fff; max-width:280px;
+}
+
+/* ===== Tabel RAB ===== */
+table.rab{width:100%; border-collapse:collapse; font-size:12.5px}
+table.rab th{
+  text-align:left; padding:8px 6px; border-bottom:2px solid var(--line);
+  color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.04em;
+}
+table.rab td{padding:5px 4px; border-bottom:1px solid var(--line); vertical-align:middle}
+table.rab td.num{text-align:right; font-variant-numeric:tabular-nums}
+table.rab input{
+  padding:6px 8px; border:1px solid var(--line); border-radius:7px;
+  font-size:12.5px; font-family:inherit; background:#fff; width:100%; outline:none;
+}
+table.rab input:focus{border-color:var(--brand); box-shadow:0 0 0 2px rgba(37,99,235,.12)}
+table.rab input[readonly]{background:#f8fafc; color:#334155; font-weight:700}
+table.rab input.anggaran-input{font-weight:400; font-size:12.5px; letter-spacing:0}
+.rab-item-head td{background:#eff6ff; font-weight:700}
+.rab-item-head input{font-weight:700; background:#eff6ff}
+.rab-sub td{background:#fff}
+.rab-sub-id{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11px; color:var(--brand)}
+.rab-actions{display:flex; gap:6px; flex-wrap:wrap; margin-top:4px}
+.rab-badge{
+  font-size:11px; font-weight:600; color:var(--warn); background:#fffbeb;
+  border:1px dashed #fcd34d; border-radius:999px; padding:1px 8px; white-space:nowrap;
+}
+.rab-total td{
+  font-weight:800; font-size:14px; border-top:2px solid var(--txt);
+  background:#f8fafc; padding-top:10px; padding-bottom:10px;
+}
+.rab-wrap{overflow-x:auto}
+
+/* ===== Daftar BJ di menu RAB ===== */
+table.bjlist{width:100%; border-collapse:collapse; font-size:13px}
+table.bjlist th{
+  text-align:left; padding:8px 6px; border-bottom:2px solid var(--line);
+  color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.04em;
+}
+table.bjlist td{padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:middle}
+table.bjlist td.num{text-align:right; font-variant-numeric:tabular-nums; font-weight:700}
+.status-pill{font-size:11px; font-weight:700; border-radius:999px; padding:2px 9px; white-space:nowrap}
+.status-pill.ok{background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0}
+.status-pill.no{background:#fffbeb; color:#92400e; border:1px solid #fcd34d}
+.bj-actions{display:flex; gap:6px; flex-wrap:wrap}

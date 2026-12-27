@@ -1,0 +1,78 @@
+/* ============================================================
+   Lampiran APBDes — Portrait
+   ============================================================ */
+@page { size: A4 portrait; margin: 18mm 15mm; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: #fff; color: #000;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 11px; line-height: 1.35;
+  min-width: 0;
+}
+
+/* Toolbar layar (tidak tercetak) */
+.print-toolbar {
+  display: flex; gap: 10px; align-items: center;
+  padding: 12px 20px; background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  position: sticky; top: 0; z-index: 10;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+.print-toolbar .btn {
+  border: 1px solid #e2e8f0; background: #fff; color: #1e293b;
+  border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600;
+  cursor: pointer; font-family: inherit;
+}
+.print-toolbar .btn.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+.print-toolbar .btn:hover { background: #f8fafc; }
+.print-toolbar .btn.primary:hover { background: #1d4ed8; }
+.print-toolbar .hint { margin-left: auto; font-size: 12px; color: #64748b; }
+
+.print-area { max-width: 820px; margin: 0 auto; padding: 24px 20px 60px; }
+
+/* Judul lampiran */
+.lampiran-head { font-size: 11px; line-height: 1.4; margin-bottom: 16px; }
+.lampiran-head .line { white-space: nowrap; }
+.lampiran-title { text-align: center; font-weight: 700; font-size: 13px; margin: 14px 0 4px; }
+.lampiran-sub { text-align: center; font-size: 11px; margin-bottom: 14px; }
+
+/* Tabel utama */
+table.lampiran {
+  width: 100%; border-collapse: collapse;
+  table-layout: fixed; font-size: 10.5px;
+}
+table.lampiran th,
+table.lampiran td {
+  border: 1px solid #000;
+  padding: 3px 4px;
+  vertical-align: top;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+table.lampiran thead { display: table-header-group; }
+table.lampiran tbody { display: table-row-group; }
+table.lampiran tr { page-break-inside: avoid; break-inside: avoid; }
+table.lampiran td.num,
+table.lampiran th.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.lampiran th {
+  background: #e5e7eb; font-weight: 700; text-align: center;
+  text-transform: uppercase; font-size: 10px; letter-spacing: .02em;
+}
+table.lampiran tr.bidang td { font-weight: 700; background: #f3f4f6; }
+table.lampiran tr.subbidang td { font-weight: 600; }
+table.lampiran tr.total td { font-weight: 700; background: #f9fafb; }
+
+/* Tanda tangan kanan */
+.ttd-wrap { margin-top: 24px; display: flex; justify-content: flex-end; }
+.ttd-block { text-align: left; min-width: 240px; font-size: 11px; line-height: 1.5; }
+.ttd-block .ttd-space { height: 60px; }
+.ttd-block .ttd-name { font-weight: 700; text-decoration: underline; }
+
+/* Print */
+@media print {
+  .print-toolbar, .no-print { display: none !important; }
+  .print-area { max-width: none; padding: 0; margin: 0; }
+  body { background: #fff; }
+}
