@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>APBDesa · MonevDD</title>
+<title>APBDesa</title>
 <meta name="theme-color" content="#0F2942">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1067,10 +1067,10 @@ th.col-id,td.col-id{display:none}
 
   function buildRkpForm(master, initial = null) {
     const opts = arr => arr.map(x => `<option value="${x.kode}">${x.kode} — ${x.uraian}</option>`).join('');
-    const bidBox = renderCascadeBox('Dropdown Bertingkat Bidang / Kegiatan (xx. → xx.xx.xx.xx.)', 'rkpBid', master.bidkeg, ['Bidang (xx.)', 'Sub-Bidang (xx.xx.)', 'Kegiatan (xx.xx.xx.)', 'Sub-Kegiatan (xx.xx.xx.xx.)']);
+    const bidBox = renderCascadeBox('Akun Bidang / Kegiatan', 'rkpBid', master.bidkeg, ['Bidang', 'Sub-Bidang', 'Kegiatan', 'Sub-Kegiatan']);
     $('rkpForm').innerHTML = `
-      <label class="field">SDGs (Flat)<select id="rkpSdgs" required><option value="">-- Pilih --</option>${opts(master.sdgs)}</select></label>
-      <label class="field">Prioritas (Flat)<select id="rkpPrioritas" required><option value="">-- Pilih --</option>${opts(master.prioritas)}</select></label>
+      <label class="field">SDGs<select id="rkpSdgs" required><option value="">-- Pilih --</option>${opts(master.sdgs)}</select></label>
+      <label class="field">Prioritas<select id="rkpPrioritas" required><option value="">-- Pilih --</option>${opts(master.prioritas)}</select></label>
       <label class="field span-2">Lokasi<input id="rkpLokasi" type="text" required placeholder="Dusun / RT / RW"></label>
       ${bidBox.html}
       <label class="field span-full">Output Kegiatan<input id="rkpOutput" type="text" required placeholder="Hasil / output kegiatan"></label>
@@ -1132,7 +1132,7 @@ th.col-id,td.col-id{display:none}
       : '';
 
     const roots = cfg.rootPrefixes || [cfg.prefix];
-    const keuBox = renderCascadeBox(`Dropdown Bertingkat Keuangan (${roots.join(', ')})`, 'trxKeu', master.keu, ['Akun (L1)', 'Kelompok (L2)', 'Jenis (L3)', 'Objek (L4)'], roots);
+    const keuBox = renderCascadeBox(`Akun Transaski Keuangan (${roots.join(', ')})`, 'trxKeu', master.keu, ['Akun (L1)', 'Kelompok (L2)', 'Jenis (L3)', 'Objek (L4)'], roots);
 
     const form = $('trxForm');
     form.dataset.jenis = cfg.id;
