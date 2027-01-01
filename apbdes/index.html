@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="id" data-ta="2026" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RKPDesa-APBDesa</title>
+<meta name="theme-color" content="#0F2942">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+<script src="https://unpkg.com/dexie@4.0.8/dist/dexie.min.js"></script>
+<style>
+:root{
+  --ta-accent:#2F80ED; --ta-accent-d:#1C63D9;
+  --ta-accent-soft:color-mix(in srgb,#2F80ED 12%,#fff);
+  --ta-gradient:linear-gradient(135deg,#2F80ED 0%,#1C63D9 100%);
+  --ta-sidebar-gradient:linear-gradient(180deg,#fff 0%,color-mix(in srgb,#2F80ED 7%,#fff) 42%,color-mix(in srgb,#2F80ED 16%,#fff) 100%);
+  --color-danger:#DC2626; --color-danger-bg:#FEF2F2;
+  --color-success:#15803D; --color-success-bg:#F0FDF4;
+  --color-warn:#B45309; --color-warn-bg:#FFFBEB;
+  --color-info:#1c63d9; --color-info-bg:#eff8ff;
+  --text-primary:#1F2A37; --text-secondary:#5A6677; --text-disabled:#9AA4B2;
+  --surface-0:#FFFFFF; --surface-1:#F6F8FB; --surface-2:#EEF2F7; --surface-page:#F5F7FA;
+  --divider:#E4E8F0; --divider-light:#EEF1F6;
+  --elev-1:0 1px 2px rgba(16,40,68,.06),0 1px 3px rgba(16,40,68,.1);
+  --sidebar-w:272px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:Poppins,system-ui,-apple-system,sans-serif;font-size:13px;color:var(--text-primary);background:var(--surface-page)}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-size:20px;line-height:1;display:inline-block}
+.hidden{display:none!important}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+/* Shell & Sidebar */
+.shell{display:grid;grid-template-columns:var(--sidebar-w) 1fr;height:100vh;overflow:hidden;transition:grid-template-columns .22s ease}
+.shell.is-sidebar-hidden{grid-template-columns:0 1fr}
+.shell__sidenav{background:var(--surface-0);border-right:1px solid var(--divider);overflow:hidden;transition:transform .22s ease}
+.shell.is-sidebar-hidden .shell__sidenav{transform:translateX(-100%)}
+.shell__main{display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.shell__content{flex:1;overflow-y:auto;padding:0 16px}
+.shell__backdrop{position:fixed;inset:0;background:rgba(15,41,66,.35);z-index:150;display:none}
+.shell__backdrop.show{display:block}
+@media (max-width:900px){
+  .shell,.shell.is-sidebar-hidden{grid-template-columns:1fr}
+  .shell__sidenav{position:fixed;inset:0 auto 0 0;width:min(84vw,320px);z-index:200;transform:translateX(0)}
+  .shell.is-sidebar-hidden .shell__sidenav{transform:translateX(-100%)}
+}
+
+/* Sidebar */
+.sidenav{position:relative;display:flex;flex-direction:column;height:100%;background:var(--ta-sidebar-gradient)}
+.sidenav::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--ta-gradient)}
+.sidenav__brand{display:flex;align-items:center;gap:10px;padding:8px 14px;min-height:64px;background:var(--surface-0);border-bottom:1px solid var(--divider)}
+.sidenav__logo{width:38px;height:38px;border-radius:8px;background:var(--ta-gradient);color:#fff;display:grid;place-items:center;font-weight:800;overflow:hidden;flex-shrink:0}
+.sidenav__logo img{width:100%;height:100%;object-fit:contain;background:#fff}
+.sidenav__brand-title{font-weight:800;font-size:15px;color:#0F2942;line-height:1.15}
+.sidenav__brand-sub{font-size:10.5px;font-weight:600;color:var(--text-secondary);line-height:1.25;margin-top:2px}
+.sidenav__controls{padding:12px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--divider)}
+.sidenav__controls select{width:100%;height:38px;padding:0 10px;border-radius:8px;border:1px solid var(--ta-accent);border-left:4px solid var(--ta-accent);background:var(--ta-accent-soft);color:var(--ta-accent-d);font-weight:600}
+.sidenav__nav{flex:1;overflow-y:auto;padding-bottom:16px}
+.sidenav__sec{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text-disabled);padding:14px 18px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 18px;color:var(--text-secondary);text-decoration:none;border-left:3px solid transparent;cursor:pointer}
+.nav-item--sub{padding-left:30px;font-size:12.5px}
+.nav-item:hover{background:#F2F7FF;color:var(--text-primary)}
+.nav-item.is-active{background:var(--ta-accent-soft);color:var(--ta-accent-d);font-weight:600;border-left-color:var(--ta-accent)}
+
+/* Toolbar */
+.toolbar{position:relative;height:56px;background:var(--surface-0);border-bottom:1px solid var(--divider);display:flex;align-items:center;gap:8px;padding:0 16px 0 12px;flex-shrink:0}
+.toolbar::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#ce1126,#e94560 24%,#1c63d9 52%,#1e8e3e 82% 100%)}
+.toolbar [data-action="toggle-sidebar"] .material-symbols-outlined{transition:transform .2s ease}
+.shell.is-sidebar-hidden .toolbar [data-action="toggle-sidebar"] .material-symbols-outlined{transform:rotate(90deg)}
+.toolbar__spacer{flex:1}
+.toolbar__logo{width:28px;height:28px;border-radius:6px;object-fit:contain;border:1px solid var(--divider);background:#fff;flex-shrink:0}
+.pill{font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--color-info-bg);color:var(--color-info);white-space:nowrap}
+.pill--ok{background:var(--color-success-bg);color:var(--color-success)}
+.pill--warn{background:var(--color-warn-bg);color:var(--color-warn)}
+.pill--err{background:var(--color-danger-bg);color:var(--color-danger)}
+
+/* Footer */
+.footer{min-height:42px;background:var(--surface-0);border-top:1px solid var(--divider);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;font-size:11.5px;color:var(--text-secondary);flex-shrink:0}
+.footer__left,.footer__right{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.footer__meta{color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:460px}
+
+/* Page */
+.page{width:100%;max-width:1360px;margin:0 auto;padding:20px 0 32px;transition:width .2s ease,max-width .2s ease}
+.shell.is-sidebar-hidden .page{width:95%;max-width:95vw}
+.page__head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.page__title{margin:0;font-size:20px;font-weight:700}
+.page__sub{margin:3px 0 0;font-size:12.5px;color:var(--text-secondary)}
+
+/* KPI Cards */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:12px;margin-bottom:16px}
+.stat{position:relative;background:var(--surface-0);border:1px solid var(--divider);border-radius:10px;padding:14px;box-shadow:var(--elev-1);overflow:hidden}
+.stat::after{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--ta-gradient)}
+.stat__top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.stat__label{font-size:11px;font-weight:600;text-transform:uppercase;color:var(--text-secondary)}
+.stat__value{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.stat__meta{margin-top:6px;font-size:11px;color:var(--text-secondary)}
+@media (max-width:900px){
+  .stats{grid-template-columns:repeat(auto-fit,minmax(185px,1fr))}
+  .stat__top{flex-direction:column;align-items:flex-start;gap:4px}
+  .stat__value{font-size:18px;text-align:left;white-space:normal}
+}
+
+.panel{background:var(--surface-0);border:1px solid var(--divider);border-radius:10px;box-shadow:var(--elev-1);overflow:hidden;margin-bottom:16px}
+.panel__head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--divider);flex-wrap:wrap}
+.panel__title{margin:0;font-size:14px;font-weight:600}
+.panel__body{padding:16px}
+
+.grid-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.span-full{grid-column:1/-1}
+.span-2{grid-column:span 2}
+@media (max-width:700px){.span-2{grid-column:1/-1}}
+
+.field{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:500;color:var(--text-secondary)}
+input,select{height:38px;padding:0 10px;border:1px solid var(--divider);border-radius:8px;font-family:inherit;font-size:12.5px;color:var(--text-primary);background:var(--surface-0)}
+input:disabled,select:disabled{background:var(--surface-2);color:var(--text-disabled);cursor:not-allowed}
+input[readonly]{background:var(--surface-1);font-weight:600}
+.field-note{font-size:11px;color:var(--color-danger)}
+.field-info{font-size:11px;color:var(--color-info);font-weight:500}
+.field-ok{font-size:11px;color:var(--color-success);font-weight:500}
+
+.group-box{border:1px solid var(--divider);background:var(--surface-1);border-radius:10px;padding:12px}
+.group-box__head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.group-box__title{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--ta-accent-d)}
+.group-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+
+/* RAB Table */
+.rab-table{width:100%;border-collapse:collapse;background:var(--surface-0);border:1px solid var(--divider);border-radius:8px;overflow:hidden}
+.rab-table th{font-size:10.5px;text-transform:uppercase;color:var(--text-secondary);background:var(--surface-2);padding:8px}
+.rab-table td{padding:6px;border-bottom:1px solid var(--divider-light);vertical-align:middle}
+.rab-table tr.rab-parent-has-sub{background:#F8FBFF}
+.rab-table tr.rab-sub td:nth-child(2){padding-left:20px}
+.rab-table input{height:34px;width:100%;min-width:64px;padding:0 8px;font-size:12px}
+.rab-table input.rab-num{text-align:right;font-variant-numeric:tabular-nums}
+.rab-actions{display:inline-flex;gap:4px;align-items:center}
+.rab-icon-btn{width:26px;height:26px;border-radius:6px;border:1px solid var(--divider);background:var(--surface-0);color:var(--text-primary);font-weight:700;cursor:pointer;display:grid;place-items:center;padding:0;line-height:1}
+.rab-icon-btn:hover:not(:disabled){background:var(--ta-accent-soft);border-color:var(--ta-accent);color:var(--ta-accent-d)}
+.rab-icon-btn--del:hover:not(:disabled){background:#FEE2E2;border-color:var(--color-danger);color:var(--color-danger)}
+.rab-icon-btn:disabled{opacity:.45;cursor:not-allowed}
+.rab-total-bar{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:10px;padding:10px 12px;background:var(--surface-0);border:1px solid var(--divider);border-radius:8px;font-weight:700}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--divider);background:var(--surface-0);color:var(--text-primary);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.btn:hover:not(:disabled){background:var(--surface-1)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn--primary{background:var(--ta-accent);border-color:var(--ta-accent);color:#fff}
+.btn--success{background:var(--color-success);border-color:var(--color-success);color:#fff}
+.btn--danger{background:var(--color-danger);border-color:var(--color-danger);color:#fff}
+.btn--sm{height:28px;padding:0 10px;font-size:11.5px}
+.btn--icon{width:34px;padding:0}
+.act-group{display:inline-flex;gap:6px}
+
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--divider-light);white-space:nowrap}
+th{font-size:11px;text-transform:uppercase;color:var(--text-secondary);background:var(--surface-1)}
+th.col-id,td.col-id{display:none}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.badge-tag{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:6px;background:var(--surface-2);color:var(--text-secondary);margin-right:4px}
+.badge-lock{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--color-warn-bg);color:var(--color-warn)}
+.thumb-logo{width:32px;height:32px;object-fit:contain;border-radius:6px;border:1px solid var(--divider);background:#fff}
+.sync-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:10px;border:1px solid var(--divider);background:var(--surface-0);margin-bottom:16px;font-size:12px}
+.sync-banner--err{border-color:#FECACA;background:var(--color-danger-bg);color:var(--color-danger)}
+.sync-banner--warn{border-color:#FDE68A;background:var(--color-warn-bg);color:var(--color-warn)}
+.sync-banner--info{border-color:#BFDBFE;background:var(--color-info-bg);color:var(--color-info)}
+</style>
+</head>
+<body>
+<div class="shell" id="shell">
+  <aside class="shell__sidenav" id="sidenav" aria-hidden="false">
+    <nav class="sidenav" aria-label="Navigasi utama">
+      <div class="sidenav__brand">
+        <div class="sidenav__logo" id="sidebarLogoBox">DD</div>
+        <div style="min-width:0">
+          <div class="sidenav__brand-title">APBDesa</div>
+          <div class="sidenav__brand-sub" id="sidebarYearSub">Tahun 2026</div>
+          <div class="sidenav__brand-sub" id="sidebarDesaSub">Desa -</div>
+        </div>
+      </div>
+
+      <div class="sidenav__controls">
+        <label class="field">Tahun Anggaran Aktif
+          <select id="yearSelect"></select>
+        </label>
+        <label class="field">Jenis APBDes Aktif
+          <select id="modeSelect">
+            <option value="APBDes Awal">APBDes Awal</option>
+            <option value="APBDes Perubahan">APBDes Perubahan</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="sidenav__nav" id="sidebarNav"></div>
+    </nav>
+  </aside>
+
+  <div class="shell__main">
+    <header class="toolbar">
+      <button class="btn btn--icon" type="button" data-action="toggle-sidebar" title="Toggle Sidebar" aria-expanded="true">
+        <span class="material-symbols-outlined">menu</span>
+      </button>
+      <img id="headerLogo" class="toolbar__logo hidden" alt="Logo Desa">
+      <div style="display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;white-space:nowrap">
+        <span id="headerTitle" style="color:var(--text-secondary);font-weight:600">APBDesa 2026</span>
+        <span>·</span>
+        <span class="pill" id="headerModePill">APBDes Awal</span>
+        <span>›</span>
+        <strong id="crumbCurrent">Dashboard</strong>
+      </div>
+      <div class="toolbar__spacer"></div>
+      <button class="btn btn--sm" type="button" id="btnSyncDrop" data-action="sync-dropdown">Sync Dropdown</button>
+      <button class="btn btn--sm btn--success" type="button" id="btnSingkronData" data-action="singkron-data">Singkron Data</button>
+    </header>
+
+    <main class="shell__content" id="mainScroll">
+      <div class="page">
+        <div class="sync-banner hidden" id="syncBanner">
+          <div id="syncBannerText"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn--sm btn--primary hidden" type="button" id="btnCopyFromAwalBanner" data-action="copy-from-awal">Salin dari APBDes Awal</button>
+            <button class="btn btn--sm btn--danger hidden" type="button" id="btnRetryBanner" data-action="singkron-data">Ulangi Singkron</button>
+          </div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <section id="view-dashboard" class="view">
+          <div class="page__head">
+            <div>
+              <h2 class="page__title">Dashboard APBDesa</h2>
+              <p class="page__sub" id="dashSubtitle">IndexedDB aktif · Mengikuti Tahun Anggaran &amp; Jenis APBDes di Menu Side</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn--sm btn--primary hidden" type="button" id="btnCopyFromAwalDash" data-action="copy-from-awal">Salin dari APBDes Awal</button>
+            </div>
+          </div>
+          <div class="stats" id="kpiGrid"></div>
+
+          <div class="panel">
+            <div class="panel__head"><h3 class="panel__title">Jumlah Pendapatan</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th class="col-id">ID</th><th>Kode</th><th>Uraian</th><th>Sumber</th><th class="num">Anggaran</th></tr></thead>
+                <tbody id="jumlahPendapatanBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head"><h3 class="panel__title">Jumlah Belanja</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th class="col-id">ID</th><th>Kode Kegiatan</th><th>Uraian Kegiatan</th><th>Sumber</th><th>SDGs</th><th>Prioritas</th><th class="num">Anggaran (Rp)</th></tr></thead>
+                <tbody id="jumlahBelanjaBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head"><h3 class="panel__title">Jumlah Pembiayaan Penerimaan (6.1.)</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th class="col-id">ID</th><th>Kode</th><th>Uraian</th><th>Sumber</th><th class="num">Anggaran</th></tr></thead>
+                <tbody id="jumlahPenerimaanBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head"><h3 class="panel__title">Jumlah Pembiayaan Pengeluaran (6.2.)</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th class="col-id">ID</th><th>Kode</th><th>Uraian</th><th>Sumber</th><th class="num">Anggaran</th></tr></thead>
+                <tbody id="jumlahPengeluaranBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- RKPDESA -> BIDANG/KEGIATAN -->
+        <section id="view-rkp_kegiatan" class="view hidden">
+          <div class="page__head">
+            <div>
+              <h2 class="page__title">RKPDesa · Bidang/Kegiatan</h2>
+              <p class="page__sub">Tahun anggaran otomatis mengikuti pilihan di menu side. Tidak bisa dihapus jika sudah dirujuk Pendapatan/Belanja.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel__body"><form id="rkpForm" class="grid-form"></form></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="col-id">ID</th><th>TA</th><th>Kode Kegiatan</th><th>Uraian Kegiatan</th><th>Output Kegiatan</th>
+                    <th>Lokasi</th><th>Perkiraan</th><th>Penerima (L/P/RTM)</th><th>Waktu</th>
+                    <th>SDGs</th><th>Prioritas</th><th class="num">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="rkpTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TRANSAKSI DINAMIS -->
+        <section id="view-trx" class="view hidden">
+          <div class="page__head">
+            <div>
+              <h2 class="page__title" id="trxTitle">Transaksi</h2>
+              <p class="page__sub" id="trxSub"></p>
+            </div>
+            <div id="trxLockBadge" class="hidden"><span class="badge-lock">APBDes Awal Terkunci (Baseline Seimbang)</span></div>
+          </div>
+          <div class="panel">
+            <div class="panel__body"><form id="trxForm" class="grid-form" data-jenis="PENDAPATAN"></form></div>
+            <div class="table-wrap">
+              <table>
+                <thead id="trxThead"></thead>
+                <tbody id="trxTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- RAB KEGIATAN -->
+        <section id="view-rab_kegiatan" class="view hidden">
+          <div class="page__head">
+            <div>
+              <h2 class="page__title">RAB Kegiatan</h2>
+              <p class="page__sub">Kelola RAB bertingkat per Belanja/Kegiatan. Volume = Koef. × Nilai Vol. Induk ber-sub-baris dihitung otomatis = SUM anak.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel__body">
+              <div class="grid-form" style="margin-bottom:12px">
+                <label class="field span-2">Pilih Belanja / Kegiatan (Tahun &amp; Mode Aktif)
+                  <select id="rabBelanjaSelect"></select>
+                </label>
+                <div class="field" style="justify-content:flex-end">
+                  <span class="field-info" id="rabBelanjaInfo">-</span>
+                </div>
+              </div>
+              <div class="group-box">
+                <div class="group-box__head">
+                  <div class="group-box__title">Struktur RAB Bertingkat</div>
+                  <div style="display:flex;gap:8px">
+                    <button type="button" class="btn btn--sm" id="btnRabAddParent" onclick="rabAddParent()">+ Tambah Induk</button>
+                    <button type="button" class="btn btn--sm btn--primary" id="btnSaveRabKegiatan">Simpan RAB Kegiatan</button>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table class="rab-table">
+                    <thead>
+                      <tr>
+                        <th style="width:120px">ID / No.</th>
+                        <th>Item</th>
+                        <th class="num" style="width:88px">Koef.</th>
+                        <th class="num" style="width:94px">Nilai Vol.</th>
+                        <th class="num" style="width:92px">Volume</th>
+                        <th style="width:105px">Satuan</th>
+                        <th class="num" style="width:136px">Harga Satuan (Rp)</th>
+                        <th class="num" style="width:150px">Jumlah (Rp)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rabTbody"></tbody>
+                  </table>
+                </div>
+                <div class="rab-total-bar"><span>Total RAB Kegiatan:</span><span id="rabGrandTotal" style="font-size:15px;color:var(--ta-accent-d)">Rp0</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CRUD PROFIL DESA + MULTI TAHUN ANGGARAN -->
+        <section id="view-profil" class="view hidden">
+          <div class="page__head">
+            <div>
+              <h2 class="page__title">Profil Desa &amp; Tahun Anggaran</h2>
+              <p class="page__sub">Kelola identitas desa, link logo desa, wilayah (fallback Emsifa jika profil kosong), dan multi-tahun anggaran.</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head"><h3 class="panel__title">Form Profil Desa</h3><span class="field-info" id="emsifaStatus"></span></div>
+            <div class="panel__body">
+              <form id="profilForm" class="grid-form">
+                <label class="field">Kode / Village ID<input id="prfVillageId" type="text" required placeholder="7409012001"></label>
+                <label class="field">Provinsi<select id="prfProvinsiSel" class="hidden"></select><input id="prfProvinsi" type="text" required placeholder="Provinsi"></label>
+                <label class="field">Kabupaten/Kota<select id="prfKabupatenSel" class="hidden"></select><input id="prfKabupaten" type="text" required placeholder="Kabupaten"></label>
+                <label class="field">Kecamatan<select id="prfKecamatanSel" class="hidden"></select><input id="prfKecamatan" type="text" required placeholder="Kecamatan"></label>
+                <label class="field">Nama Desa<select id="prfNamaDesaSel" class="hidden"></select><input id="prfNamaDesa" type="text" required placeholder="Nama Desa"></label>
+                <label class="field">Kepala Desa<input id="prfKades" type="text" required placeholder="Nama Kepala Desa"></label>
+                <label class="field">NIP Kades<input id="prfNipKades" type="text" placeholder="Opsional"></label>
+                <label class="field span-2">Alamat Kantor<input id="prfAlamat" type="text" placeholder="Alamat kantor desa"></label>
+                <label class="field span-2">Link Logo Desa (URL HTTPS)<input id="prfLogoUrl" type="url" placeholder="https://.../logo-desa.png"></label>
+                <div class="span-full" style="display:flex;justify-content:flex-end;gap:8px">
+                  <button class="btn" type="button" data-action="cancel-profil-edit">Reset Form</button>
+                  <button class="btn btn--primary" type="submit">Simpan Profil Desa</button>
+                </div>
+              </form>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th class="col-id">ID</th><th>Logo</th><th>Village ID</th><th>Nama Desa</th><th>Kecamatan / Kabupaten</th><th>Kepala Desa</th><th class="num">Aksi</th></tr>
+                </thead>
+                <tbody id="profilTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head"><h3 class="panel__title">Multi-Tahun Anggaran (Terkunci jika sudah ada RKPDesa)</h3></div>
+            <div class="panel__body">
+              <form id="tahunForm" class="grid-form">
+                <label class="field">Tahun Anggaran<input id="thnAngka" type="number" min="2015" max="2099" required placeholder="2026"></label>
+                <label class="field">Status
+                  <select id="thnStatus"><option value="Aktif">Aktif</option><option value="Draft">Draft</option><option value="Final">Final</option></select>
+                </label>
+                <div class="field" style="justify-content:flex-end">
+                  <div style="display:flex;gap:8px">
+                    <button class="btn" type="button" data-action="cancel-tahun-edit">Batal</button>
+                    <button class="btn btn--primary" type="submit">Simpan Tahun</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th class="col-id">ID</th><th>Tahun</th><th>Status</th><th>Jumlah RKP</th><th class="num">Aksi</th></tr></thead>
+                <tbody id="tahunTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- CRUD PEJABAT -->
+        <section id="view-pejabat" class="view hidden">
+          <div class="page__head">
+            <div>
+              <h2 class="page__title">Pejabat Desa</h2>
+              <p class="page__sub">Kelola daftar pejabat/PKA (jabatan dari sheet JABATAN) untuk autofill pelaksana dari sheet PKA.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel__body">
+              <form id="pejabatForm" class="grid-form">
+                <label class="field">Kode Pejabat<input id="pjbKode" type="text" required placeholder="PJ-01"></label>
+                <label class="field">Nama Lengkap<input id="pjbNama" type="text" required placeholder="Nama Pejabat"></label>
+                <label class="field">Jabatan (Sheet JABATAN)
+                  <select id="pjbJabatan" required><option value="">-- Pilih Jabatan --</option></select>
+                </label>
+                <label class="field">NIP<input id="pjbNip" type="text" placeholder="Opsional"></label>
+                <label class="field">Status
+                  <select id="pjbAktif"><option value="true">Aktif</option><option value="false">Nonaktif</option></select>
+                </label>
+                <div class="span-full" style="display:flex;justify-content:flex-end;gap:8px">
+                  <button class="btn" type="button" data-action="cancel-pejabat-edit">Batal</button>
+                  <button class="btn btn--primary" type="submit">Simpan Pejabat</button>
+                </div>
+              </form>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th class="col-id">ID</th><th>Kode</th><th>Nama</th><th>Jabatan</th><th>NIP</th><th>Status</th><th class="num">Aksi</th></tr></thead>
+                <tbody id="pejabatTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- BACKUP / RESET -->
+        <section id="view-backup" class="view hidden">
+          <div class="page__head"><h2 class="page__title">Backup, Restore &amp; Reset DB</h2></div>
+          <div class="panel">
+            <div class="panel__body" style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn--primary" type="button" data-action="export-json">Export JSON</button>
+              <label class="btn">Import JSON <input id="inputImportJson" type="file" accept="application/json" class="hidden"></label>
+              <button class="btn" type="button" data-action="reset-db">Reset Isi Tabel</button>
+              <button class="btn btn--danger" type="button" data-action="wipe-db-total">Hapus Total DB &amp; Sync Ulang</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer" id="appFooter">
+      <div class="footer__left">
+        <span class="mono" id="footerVersion">DB: Apbdes-v.17 · v1.1</span>
+      </div>
+      <div class="footer__right">
+        <span class="pill" id="gasStatus" title="Status Master Dropdown">Drop: IDLE</span>
+        <span class="pill" id="syncStatus" title="Status Sinkronisasi CRUD">Sync: IDLE</span>
+        <span class="footer__meta" id="footerSyncMeta">Belum tersinkron</span>
+      </div>
+    </footer>
+  </div>
+</div>
+<div class="shell__backdrop" id="backdrop"></div>
+
+<script>
+(() => {
+  const linkDrop = 'https://script.google.com/macros/s/AKfycbw4q8aCFYx8n7HbBts3GMuJ9KBkYWtfW8LcRrQBfYt1CBg5BJswFj0qo8vrEIvuliP6/exec';
+  const linkSycn = 'https://script.google.com/macros/s/AKfycbzhFKPx_4gBXtHvfvelUmcyrTH6M_kKSVL5XOw-C8zL6ZolrnhFJppMfaUgeoTC2EA1/exec';
+
+  const DB_NAME = 'Apbdes-v.17';
+  const DB_VERSION_MAJOR = 1;
+  const DB_VERSION_MINOR = 1;
+  const DB_VERSION_TAG = `v${DB_VERSION_MAJOR}.${DB_VERSION_MINOR}`;
+  const FORCE_FIRST_WIPE = false;
+
+  const SYNC_META_KEY = `apbdesa_sync_meta_${DB_NAME}_${DB_VERSION_TAG}`;
+  const TOMBSTONE_KEY = `apbdesa_tombstones_${DB_NAME}_${DB_VERSION_TAG}`;
+  const FIRST_WIPE_KEY = `apbdesa_first_wipe_${DB_NAME}_${DB_VERSION_TAG}_done`;
+  const SIDEBAR_PREF_KEY = `apbdesa_sidebar_hidden_desktop_${DB_NAME}_${DB_VERSION_TAG}`;
+
+  const EMSIFA_BASE = 'https://www.emsifa.com/api-wilayah-indonesia/api';
+  const MODE_AWAL = 'APBDes Awal';
+  const MODE_PERUBAHAN = 'APBDes Perubahan';
+
+  const MENU_CONFIG = [
+    { sec: 'Ringkasan', items: [{ id: 'dashboard', label: '01 Dashboard' }] },
+    { sec: 'RKPDesa', items: [{ id: 'rkp_kegiatan', label: 'Bidang/Kegiatan', sub: true }] },
+    { sec: 'APBDes', items: [
+      { id: 'PENDAPATAN',   label: '02 Pendapatan (4.)',  prefix: '4.',   rootPrefixes: ['4.'],   needSumber: true, sumberPool: 'PENDAPATAN', needPejabat: true, needRkpRef: false, checkBudget: false },
+      { id: 'BELANJA',      label: '03 Belanja (5.)',     prefix: '5.',   rootPrefixes: ['5.'],   needSumber: true, sumberPool: 'BELANJA',    needPejabat: true, needRkpRef: true,  checkBudget: true  },
+      { id: 'rab_kegiatan', label: '04 RAB Kegiatan',     sub: true }
+    ]},
+    { sec: 'Pembiayaan', items: [
+      { id: 'PENERIMAAN',  label: '05 Penerimaan (6.1.)',  prefix: '6.1.', rootPrefixes: ['6.1.'], needSumber: true, sumberPool: 'PEMBIAYAAN', needPejabat: true, needRkpRef: false, checkBudget: false },
+      { id: 'PENGELUARAN', label: '06 Pengeluaran (6.2.)', prefix: '6.2.', rootPrefixes: ['6.2.'], needSumber: true, sumberPool: 'PEMBIAYAAN', needPejabat: true, needRkpRef: false, checkBudget: false }
+    ]},
+    { sec: 'Master CRUD', items: [
+      { id: 'profil',  label: '07 Profil Desa' },
+      { id: 'pejabat', label: '08 Pejabat Desa' }
+    ]},
+    { sec: 'Sistem', items: [
+      { id: 'backup', label: '09 Backup / Reset DB' }
+    ]}
+  ];
+
+  const TRX_MAP = Object.fromEntries(
+    MENU_CONFIG.flatMap(g => g.items).filter(i => i.prefix).map(i => [i.id, i])
+  );
+
+  // Generator ID: PREFIX-YYMMDD-HHMMSSMS (monoton)
+  let __lastEntityStamp = '';
+  let __lastEntitySeq = 0;
+  const makeEntityId = prefix => {
+    const cleanPrefix = String(prefix || 'ID').trim().toUpperCase().replace(/[^A-Z0-9]+/g, '');
+    const now = new Date();
+    const pad = (n, len = 2) => String(n).padStart(len, '0');
+    const yy = String(now.getFullYear()).slice(-2);
+    const mm = pad(now.getMonth() + 1);
+    const dd = pad(now.getDate());
+    const hh = pad(now.getHours());
+    const min = pad(now.getMinutes());
+    const ss = pad(now.getSeconds());
+    const ms = pad(now.getMilliseconds(), 3);
+    const stamp = `${yy}${mm}${dd}-${hh}${min}${ss}${ms}`;
+    if (stamp === __lastEntityStamp) {
+      __lastEntitySeq += 1;
+      const msNext = pad((now.getMilliseconds() + __lastEntitySeq) % 1000, 3);
+      return `${cleanPrefix}-${yy}${mm}${dd}-${hh}${min}${ss}${msNext}`;
+    }
+    __lastEntityStamp = stamp;
+    __lastEntitySeq = 0;
+    return `${cleanPrefix}-${stamp}`;
+  };
+
+  const normMode = m => (String(m || '').toLowerCase().includes('perubahan') ? MODE_PERUBAHAN : MODE_AWAL);
+  const normalizeRowEntityId = (row, prefix) => {
+    const raw = String(row?.entity_id || '').trim().toUpperCase();
+    return raw || makeEntityId(prefix);
+  };
+
+  // Dexie DB: Apbdes-v.17 (versi kecil 1.1)
+  const db = new Dexie(DB_NAME);
+  const DB_STORES = {
+    profil_desa: '++id, entity_id, village_id',
+    pejabat_master: '++id, entity_id, &kode, aktif',
+    tahun_anggaran: '++id, entity_id, &tahun, status',
+    rkp_kegiatan: '++id, entity_id, tahun_id, bidkeg_kode, sdgs_kode, prioritas_kode',
+    transaksi: '++id, entity_id, tahun_id, apbdes_mode, jenis, [tahun_id+apbdes_mode], [tahun_id+jenis], akun_kode, pejabat_kode, sumber_kode, rkp_id',
+    rab_items: '++id, entity_id, tahun_id, apbdes_mode, belanja_id, rkp_id, parent_entity_id, is_sub',
+    gas_cache: 'key'
+  };
+  db.version(1).stores(DB_STORES);
+  db.version(1.1).stores(DB_STORES).upgrade(async tx => {
+    await tx.table('transaksi').toCollection().modify(row => {
+      if (!row.entity_id) row.entity_id = makeEntityId('TRX');
+      row.apbdes_mode = normMode(row.apbdes_mode);
+    });
+    await tx.table('rab_items').toCollection().modify(row => {
+      if (!row.entity_id) row.entity_id = makeEntityId('RAB');
+      row.apbdes_mode = normMode(row.apbdes_mode);
+    });
+  });
+
+  const emptyRabRow = (isSub = false, parentEntityId = null) => ({
+    entity_id: makeEntityId('RAB'),
+    parent_entity_id: parentEntityId || null,
+    is_sub: Boolean(isSub),
+    item: '',
+    koefisien: 1,
+    nilai_vol: 0,
+    volume: 0,
+    satuan: '',
+    harga_satuan: 0
+  });
+
+  const loadSyncMeta = () => {
+    try { const raw = localStorage.getItem(SYNC_META_KEY); if (raw) return JSON.parse(raw); } catch (_e) {}
+    return { status: 'IDLE', lastSyncedAt: '', lastBatchId: '', lastError: '', retryCount: 0, lastHash: '' };
+  };
+  const loadTombstones = () => { try { return JSON.parse(localStorage.getItem(TOMBSTONE_KEY) || '{}'); } catch (_e) { return {}; } };
+  const addTombstone = (table, entityId) => {
+    if (!entityId) return;
+    const t = loadTombstones();
+    t[table] = Array.from(new Set([...(t[table] || []), entityId]));
+    localStorage.setItem(TOMBSTONE_KEY, JSON.stringify(t));
+  };
+
+  const state = {
+    view: 'dashboard',
+    yearId: null,
+    apbdesMode: MODE_AWAL,
+    activeBelanjaId: null,
+    editingId: null,
+    editingRkpId: null,
+    editingProfilId: null,
+    editingPejabatId: null,
+    editingTahunId: null,
+    rabRows: [emptyRabRow(false, null)],
+    syncingDrop: false,
+    syncingData: false,
+    syncMeta: loadSyncMeta(),
+    gas: { BIDKEG: [], KEU: [], SUMBER: [], PEMBIAYAAN: [], SDGS: [], PRIORITAS: [], PKA: [], JABATAN: [] }
+  };
+
+  const $ = id => document.getElementById(id);
+  const rupiah = n => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n || 0);
+  const formatIdrDigits = v => { const d = String(v ?? '').replace(/\D+/g, ''); return d ? new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Number(d)) : ''; };
+  const parseIdrDigits = v => Number(String(v ?? '').replace(/\D+/g, '')) || 0;
+  const escAttr = s => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const normCode = k => String(k ?? '').trim().replace(/\.+$/g, '');
+  const normText = s => String(s ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+  const formatKegiatanCode = k => { const c = normCode(k); const p = c.split('.').filter(Boolean); return p.length >= 3 ? p.slice(0, 3).join('.') : c; };
+  const safeUrl = u => /^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim() : '';
+  const isMobile = () => window.matchMedia('(max-width:900px)').matches;
+  const defaultYear = () => Number(document.documentElement.dataset.ta) || new Date().getFullYear();
+
+  function computeApbdesBalance(rows = []) {
+    const sumBy = (jenis, tahap = null) => rows.filter(r => r.jenis === jenis && (!tahap || normMode(r.apbdes_mode) === tahap)).reduce((acc, r) => acc + (Number(r.nilai) || 0), 0);
+    const calc = tahap => {
+      const pendapatan = sumBy('PENDAPATAN', tahap), belanja = sumBy('BELANJA', tahap), penerimaan = sumBy('PENERIMAAN', tahap), pengeluaran = sumBy('PENGELUARAN', tahap);
+      const pembiayaanNeto = penerimaan - pengeluaran;
+      return { pendapatan, belanja, penerimaan, pengeluaran, pembiayaanNeto, sisaLebih: (pendapatan - belanja) + pembiayaanNeto };
+    };
+    return { awal: calc(MODE_AWAL), perubahan: calc(MODE_PERUBAHAN) };
+  }
+
+  function getTahapLockState(rows = [], activeMode = MODE_AWAL) {
+    const balance = computeApbdesBalance(rows);
+    const awalRows = rows.filter(r => normMode(r.apbdes_mode) === MODE_AWAL);
+    const perubahanRows = rows.filter(r => normMode(r.apbdes_mode) === MODE_PERUBAHAN);
+    const awalBalanced = awalRows.length > 0 && balance.awal.sisaLebih === 0;
+    const isAwalLocked = awalBalanced && (perubahanRows.length > 0 || normMode(activeMode) === MODE_PERUBAHAN);
+    return { balance, awalRows, perubahanRows, awalBalanced, isAwalLocked, perubahanBalanced: balance.perubahan.sisaLebih === 0, sisaLebihPerubahan: balance.perubahan.sisaLebih };
+  }
+
+  function assertCanMutateTrx(row, allYearRows, activeMode, op = 'ubah') {
+    if (normMode(row?.apbdes_mode) !== MODE_AWAL) return { ok: true };
+    const lock = getTahapLockState(allYearRows, activeMode);
+    if (lock.isAwalLocked) return { ok: false, reason: `APBDes Awal sudah seimbang (Sisa/Lebih = 0) dan APBDes Perubahan aktif/tersedia, sehingga tidak bisa di-${op}.` };
+    return { ok: true };
+  }
+
+  function computeBelanjaCapacity(modeRows, sumberKode = '', excludeTrxId = null) {
+    const pendapatanTotal = modeRows.filter(r => r.jenis === 'PENDAPATAN').reduce((a, b) => a + (Number(b.nilai) || 0), 0);
+    const penerimaanTotal = modeRows.filter(r => r.jenis === 'PENERIMAAN').reduce((a, b) => a + (Number(b.nilai) || 0), 0);
+    const pengeluaranTotal = modeRows.filter(r => r.jenis === 'PENGELUARAN').reduce((a, b) => a + (Number(b.nilai) || 0), 0);
+    const kapasitasTotal = pendapatanTotal + (penerimaanTotal - pengeluaranTotal);
+    const belanjaTerpakaiTotal = modeRows.filter(r => r.jenis === 'BELANJA' && r.id !== excludeTrxId).reduce((a, b) => a + (Number(b.nilai) || 0), 0);
+    const masukSumber = sumberKode ? modeRows.filter(r => (r.jenis === 'PENDAPATAN' || r.jenis === 'PENERIMAAN') && r.sumber_kode === sumberKode).reduce((a, b) => a + (Number(b.nilai) || 0), 0) : 0;
+    const keluarSumber = sumberKode ? modeRows.filter(r => r.jenis === 'BELANJA' && r.sumber_kode === sumberKode && r.id !== excludeTrxId).reduce((a, b) => a + (Number(b.nilai) || 0), 0) : 0;
+    return { kapasitasTotal, belanjaTerpakaiTotal, sisaTotal: kapasitasTotal - belanjaTerpakaiTotal, masukSumber, keluarSumber, sisaSumber: masukSumber - keluarSumber, hasSumberPool: masukSumber > 0 };
+  }
+
+  function saveSyncMeta(patch) {
+    state.syncMeta = { ...state.syncMeta, ...patch };
+    try { localStorage.setItem(SYNC_META_KEY, JSON.stringify(state.syncMeta)); } catch (_e) {}
+    renderSyncStatusUI();
+  }
+
+  async function buildSyncPayload() {
+    const years = await db.tahun_anggaran.toArray();
+    const activeYearObj = years.find(y => y.id == state.yearId);
+    const trxAll = await db.transaksi.toArray();
+    const rabAll = await db.rab_items.toArray();
+    return {
+      db_name: DB_NAME, db_version: DB_VERSION_TAG,
+      tahun_aktif: activeYearObj?.tahun || defaultYear(), apbdes_mode: state.apbdesMode,
+      tombstones: loadTombstones(),
+      profil_desa: await db.profil_desa.toArray(), pejabat: await db.pejabat_master.toArray(), tahun_anggaran: years,
+      rkp_kegiatan: await db.rkp_kegiatan.toArray(),
+      pendapatan: trxAll.filter(t => t.jenis === 'PENDAPATAN'), belanja: trxAll.filter(t => t.jenis === 'BELANJA'),
+      penerimaan: trxAll.filter(t => t.jenis === 'PENERIMAAN'), pengeluaran: trxAll.filter(t => t.jenis === 'PENGELUARAN'),
+      rab_items: rabAll
+    };
+  }
+
+  function computeSnapshotHash(payload) {
+    const str = JSON.stringify({ profil_desa: payload.profil_desa, pejabat: payload.pejabat, tahun_anggaran: payload.tahun_anggaran, rkp_kegiatan: payload.rkp_kegiatan, pendapatan: payload.pendapatan, belanja: payload.belanja, penerimaan: payload.penerimaan, pengeluaran: payload.pengeluaran, rab_items: payload.rab_items });
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(16);
+  }
+
+  async function markDataDirty() {
+    const payload = await buildSyncPayload();
+    const hash = computeSnapshotHash(payload);
+    if (state.syncMeta.status === 'OK' && state.syncMeta.lastHash && hash !== state.syncMeta.lastHash) saveSyncMeta({ status: 'DIRTY', lastError: '' });
+    else if (state.syncMeta.status === 'IDLE' && (payload.belanja.length || payload.pendapatan.length || payload.rkp_kegiatan.length)) saveSyncMeta({ status: 'DIRTY' });
+    else renderSyncStatusUI();
+  }
+
+  function renderFooterInfo() {
+    const m = state.syncMeta || {};
+    const verEl = $('footerVersion'); if (verEl) verEl.textContent = `DB: ${DB_NAME} · ${DB_VERSION_TAG} (v${db.verno})`;
+    const metaEl = $('footerSyncMeta'); if (!metaEl) return;
+    const timeLabel = m.lastSyncedAt ? new Date(m.lastSyncedAt).toLocaleTimeString('id-ID') : '';
+    if (m.status === 'FAILED' && m.lastError) metaEl.textContent = `Err: ${m.lastError}`;
+    else if (timeLabel || m.lastBatchId) metaEl.textContent = `${timeLabel ? `Last: ${timeLabel}` : ''}${m.lastBatchId ? ` · ${m.lastBatchId}` : ''}`;
+    else metaEl.textContent = 'Belum tersinkron';
+  }
+
+  function renderSyncStatusUI() {
+    const st = $('syncStatus'), banner = $('syncBanner'), bannerText = $('syncBannerText'), retryBtn = $('btnRetryBanner'), copyBtn = $('btnCopyFromAwalBanner');
+    const m = state.syncMeta;
+    $('btnSingkronData').disabled = state.syncingData;
+    st.className = 'pill'; banner.className = 'sync-banner hidden'; retryBtn.classList.add('hidden'); copyBtn.classList.add('hidden');
+    const timeLabel = m.lastSyncedAt ? new Date(m.lastSyncedAt).toLocaleTimeString('id-ID') : '';
+    if (m.status === 'SYNCING') { st.classList.add('pill--warn'); st.textContent = m.retryCount > 0 ? `Sync: RETRY #${m.retryCount}...` : 'Sync: SYNCING...'; }
+    else if (m.status === 'FAILED') { st.classList.add('pill--err'); st.textContent = `Sync: GAGAL (${m.retryCount}x)`; banner.classList.remove('hidden'); banner.classList.add('sync-banner--err'); bannerText.textContent = `Sinkronisasi gagal (percobaan ke-${m.retryCount}): ${m.lastError || 'Kesalahan jaringan/server'}.`; retryBtn.classList.remove('hidden'); }
+    else if (m.status === 'DIRTY') { st.classList.add('pill--warn'); st.textContent = 'Sync: DIRTY'; banner.classList.remove('hidden'); banner.classList.add('sync-banner--warn'); bannerText.textContent = `Ada perubahan lokal belum tersinkron${timeLabel ? ` (terakhir OK: ${timeLabel})` : ''}.`; }
+    else if (m.status === 'OK') { st.classList.add('pill--ok'); st.textContent = `Sync: OK${timeLabel ? ` · ${timeLabel}` : ''}`; }
+    else st.textContent = 'Sync: IDLE';
+    renderFooterInfo();
+  }
+
+  // Sidebar show/hide
+  $('sidebarNav').innerHTML = MENU_CONFIG.map(g => `<div class="sidenav__sec">${g.sec}</div>${g.items.map(it => `<a class="nav-item ${it.sub ? 'nav-item--sub' : ''}" data-nav="${it.id}">${it.label}</a>`).join('')}`).join('');
+  const shell = $('shell'), backdrop = $('backdrop');
+  const loadDesktopSidebarPref = () => { try { return localStorage.getItem(SIDEBAR_PREF_KEY) === '1'; } catch (_e) { return false; } };
+  const saveDesktopSidebarPref = hidden => { try { localStorage.setItem(SIDEBAR_PREF_KEY, hidden ? '1' : '0'); } catch (_e) {} };
+  function syncSidebarA11y(hidden) { const btn = document.querySelector('[data-action="toggle-sidebar"]'); const sidenav = $('sidenav'); if (btn) btn.setAttribute('aria-expanded', String(!hidden)); if (sidenav) sidenav.setAttribute('aria-hidden', String(hidden)); }
+  function setSidebarHidden(hidden, persist = false) { const next = Boolean(hidden); shell.classList.toggle('is-sidebar-hidden', next); backdrop.classList.toggle('show', isMobile() && !next); syncSidebarA11y(next); if (persist && !isMobile()) saveDesktopSidebarPref(next); }
+  function applyResponsiveSidebarDefault() { if (isMobile()) setSidebarHidden(true, false); else setSidebarHidden(loadDesktopSidebarPref(), false); }
+
+  function applyBranding(profil, tahunLabel) {
+    const ta = tahunLabel || defaultYear();
+    $('sidebarYearSub').textContent = `Tahun ${ta}`;
+    $('sidebarDesaSub').textContent = profil?.nama_desa ? `Desa ${profil.nama_desa}` : 'Desa -';
+    $('headerTitle').textContent = `APBDesa ${ta}`;
+    $('headerModePill').textContent = state.apbdesMode;
+    $('headerModePill').className = state.apbdesMode === MODE_PERUBAHAN ? 'pill pill--warn' : 'pill';
+    const logoUrl = safeUrl(profil?.logo_url), hLogo = $('headerLogo'), sBox = $('sidebarLogoBox');
+    if (logoUrl) { hLogo.src = logoUrl; hLogo.classList.remove('hidden'); hLogo.onerror = () => hLogo.classList.add('hidden'); sBox.innerHTML = `<img src="${escAttr(logoUrl)}" alt="Logo Desa" onerror="this.parentElement.textContent='DD'">`; }
+    else { hLogo.classList.add('hidden'); sBox.textContent = 'DD'; }
+  }
+
+  // Emsifa
+  async function initEmsifaIfEmpty(profilList) {
+    const statusEl = $('emsifaStatus'), sels = ['prfProvinsiSel', 'prfKabupatenSel', 'prfKecamatanSel', 'prfNamaDesaSel'].map($), inputs = ['prfProvinsi', 'prfKabupaten', 'prfKecamatan', 'prfNamaDesa'].map($);
+    if (profilList.length > 0) { sels.forEach(s => s.classList.add('hidden')); inputs.forEach(i => i.classList.remove('hidden')); statusEl.textContent = ''; return; }
+    sels.forEach(s => s.classList.remove('hidden')); inputs.forEach(i => i.classList.add('hidden')); statusEl.textContent = 'Memuat wilayah Emsifa...';
+    const [provSel, kabSel, kecSel, desaSel] = sels, [provInp, kabInp, kecInp, desaInp] = inputs;
+    try {
+      const provs = await (await fetch(`${EMSIFA_BASE}/provinces.json`)).json();
+      provSel.innerHTML = '<option value="">-- Pilih Provinsi --</option>' + provs.map(p => `<option value="${p.id}" data-name="${escAttr(p.name)}">${p.name}</option>`).join('');
+      statusEl.textContent = 'Wilayah Emsifa aktif';
+      provSel.onchange = async () => { provInp.value = provSel.selectedOptions[0]?.dataset.name || ''; kabSel.innerHTML = '<option value="">-- Pilih Kabupaten/Kota --</option>'; kecSel.innerHTML = '<option value="">-- Pilih Kecamatan --</option>'; desaSel.innerHTML = '<option value="">-- Pilih Desa --</option>'; if (!provSel.value) return; const kabs = await (await fetch(`${EMSIFA_BASE}/regencies/${provSel.value}.json`)).json(); kabSel.innerHTML = '<option value="">-- Pilih Kabupaten/Kota --</option>' + kabs.map(k => `<option value="${k.id}" data-name="${escAttr(k.name)}">${k.name}</option>`).join(''); };
+      kabSel.onchange = async () => { kabInp.value = kabSel.selectedOptions[0]?.dataset.name || ''; kecSel.innerHTML = '<option value="">-- Pilih Kecamatan --</option>'; desaSel.innerHTML = '<option value="">-- Pilih Desa --</option>'; if (!kabSel.value) return; const kecs = await (await fetch(`${EMSIFA_BASE}/districts/${kabSel.value}.json`)).json(); kecSel.innerHTML = '<option value="">-- Pilih Kecamatan --</option>' + kecs.map(k => `<option value="${k.id}" data-name="${escAttr(k.name)}">${k.name}</option>`).join(''); };
+      kecSel.onchange = async () => { kecInp.value = kecSel.selectedOptions[0]?.dataset.name || ''; desaSel.innerHTML = '<option value="">-- Pilih Desa --</option>'; if (!kecSel.value) return; const desas = await (await fetch(`${EMSIFA_BASE}/villages/${kecSel.value}.json`)).json(); desaSel.innerHTML = '<option value="">-- Pilih Desa --</option>' + desas.map(d => `<option value="${d.id}" data-name="${escAttr(d.name)}">${d.name}</option>`).join(''); };
+      desaSel.onchange = () => { desaInp.value = desaSel.selectedOptions[0]?.dataset.name || ''; if (desaSel.value) $('prfVillageId').value = desaSel.value; };
+    } catch (_err) { sels.forEach(s => s.classList.add('hidden')); inputs.forEach(i => i.classList.remove('hidden')); statusEl.textContent = 'Emsifa offline · Mode input manual aktif'; }
+  }
+
+  // Parsers & Cascade
+  const parseHierarchy = (rows, prefix = '') => {
+    if (!rows?.length) return [];
+    const h = rows[0].map(x => String(x ?? '').trim().toUpperCase());
+    const iK = Math.max(0, h.indexOf('KODE')), iU = Math.max(1, h.indexOf('URAIAN')), iL = h.indexOf('LEVEL'), iP = h.indexOf('PARENT');
+    const cleanPrefix = normCode(prefix);
+    return rows.slice(h.includes('KODE') ? 1 : 0).map(r => ({ kode: String(r?.[iK] ?? '').trim(), uraian: String(r?.[iU] ?? '').trim(), level: String(iL >= 0 ? r?.[iL] ?? '' : '').trim(), parent: String(iP >= 0 ? r?.[iP] ?? '' : '').trim() })).filter(x => x.kode && (!cleanPrefix || normCode(x.kode).startsWith(cleanPrefix)));
+  };
+  const parseFlat = rows => (rows || []).slice(1).map(r => ({ kode: String(r?.[0] ?? '').trim(), uraian: String(r?.[1] ?? r?.[0] ?? '').trim() })).filter(x => x.kode);
+
+  function getParentByPrefix(item, allItems) {
+    const p = normCode(item.parent); if (p) return p;
+    const parts = normCode(item.kode).split('.').filter(Boolean);
+    for (let len = parts.length - 1; len >= 1; len--) { const cand = parts.slice(0, len).join('.'); if (allItems.some(it => normCode(it.kode) === cand)) return cand; }
+    return '';
+  }
+
+  function renderCascadeBox(title, prefixId, items, labels, rootPrefixes = []) {
+    const levels = [0, 1, 2, 3];
+    const enriched = items.map(it => ({ ...it, _kode: normCode(it.kode), _parent: getParentByPrefix(it, items) }));
+    const cleanRoots = (rootPrefixes || []).map(normCode).filter(Boolean);
+    const html = `<div class="group-box span-full"><div class="group-box__head"><div class="group-box__title">${title}</div></div><div class="group-grid">${levels.map(i => `<select id="${prefixId}_L${i+1}" ${i ? 'disabled' : ''}><option value="">${labels[i]}</option></select>`).join('')}</div></div>`;
+    return {
+      html,
+      bind: () => {
+        const sels = levels.map(i => $(`${prefixId}_L${i+1}`));
+        const fill = (idx, parentKode) => {
+          const pNorm = normCode(parentKode);
+          let list;
+          if (idx === 0) { if (cleanRoots.length) { const exactRoots = enriched.filter(it => cleanRoots.includes(it._kode)); list = exactRoots.length ? exactRoots : enriched.filter(it => cleanRoots.some(r => it._kode === r || it._kode.startsWith(r + '.'))); } else list = enriched.filter(it => it.level === '1' || !it._parent); }
+          else { list = enriched.filter(it => it._parent === pNorm); if (!list.length && pNorm) list = enriched.filter(it => it._kode.startsWith(pNorm + '.') && it._kode !== pNorm); }
+          sels[idx].innerHTML = `<option value="">${labels[idx]}</option>` + list.map(it => `<option value="${it.kode}">${it.kode} — ${it.uraian}</option>`).join('');
+          sels[idx].disabled = list.length === 0;
+          for (let j = idx + 1; j < 4; j++) { sels[j].innerHTML = `<option value="">${labels[j]}</option>`; sels[j].disabled = true; }
+        };
+        sels.forEach((s, i) => s.onchange = () => { if (i < 3) s.value ? fill(i + 1, s.value) : fill(i + 1, '__NONE__'); });
+        fill(0, '');
+      },
+      setPath: kode => {
+        if (!kode) return;
+        const sels = levels.map(i => $(`${prefixId}_L${i+1}`));
+        const fill = (idx, parentKode) => {
+          const pNorm = normCode(parentKode);
+          let list;
+          if (idx === 0) { if (cleanRoots.length) { const exactRoots = enriched.filter(it => cleanRoots.includes(it._kode)); list = exactRoots.length ? exactRoots : enriched.filter(it => cleanRoots.some(r => it._kode === r || it._kode.startsWith(r + '.'))); } else list = enriched.filter(it => it.level === '1' || !it._parent); }
+          else { list = enriched.filter(it => it._parent === pNorm); if (!list.length && pNorm) list = enriched.filter(it => it._kode.startsWith(pNorm + '.') && it._kode !== pNorm); }
+          sels[idx].innerHTML = `<option value="">${labels[idx]}</option>` + list.map(it => `<option value="${it.kode}">${it.kode} — ${it.uraian}</option>`).join('');
+          sels[idx].disabled = list.length === 0;
+          for (let j = idx + 1; j < 4; j++) { sels[j].innerHTML = `<option value="">${labels[j]}</option>`; sels[j].disabled = true; }
+        };
+        const targetNorm = normCode(kode), parts = targetNorm.split('.').filter(Boolean), candidates = [];
+        for (let i = 1; i <= parts.length; i++) {
+          const cand = parts.slice(0, i).join('.');
+          if (cleanRoots.length && i === 1 && !cleanRoots.includes(cand)) { if (parts.length >= 2) { const twoSeg = `${parts[0]}.${parts[1]}`; if (cleanRoots.includes(twoSeg) && !candidates.includes(twoSeg)) candidates.push(twoSeg); } continue; }
+          if (!candidates.includes(cand)) candidates.push(cand);
+        }
+        if (!candidates.includes(targetNorm)) candidates.push(targetNorm);
+        let lastMatchedIdx = -1;
+        candidates.forEach(cand => {
+          for (let idx = lastMatchedIdx + 1; idx < sels.length; idx++) {
+            const sel = sels[idx]; if (!sel || sel.disabled) continue;
+            const match = Array.from(sel.options).find(o => { const oNorm = normCode(o.value); return oNorm === cand || (idx === 0 && cleanRoots.includes(oNorm) && cand.startsWith(oNorm + '.')); });
+            if (match) { sel.value = match.value; lastMatchedIdx = idx; if (idx < sels.length - 1) fill(idx + 1, match.value); break; }
+          }
+        });
+        if (lastMatchedIdx === -1 && sels[0]) { const opt = document.createElement('option'); opt.value = kode; opt.textContent = `${kode} (Data tersimpan)`; sels[0].appendChild(opt); sels[0].value = kode; }
+      }
+    };
+  }
+  const readCascade = prefixId => { for (let i = 4; i >= 1; i--) { const v = $(`${prefixId}_L${i}`)?.value; if (v) return v; } return ''; };
+
+  // Autofill Pelaksana dari sheet PKA (kode xx.xx.xx -> uraian jabatan -> pejabat_master)
+  function findPkaJabatanByBidkeg(bidkegKode) {
+    const kegCode = formatKegiatanCode(bidkegKode);
+    if (!kegCode) return '';
+    const pkaList = parseFlat(state.gas.PKA);
+    const hit = pkaList.find(p => normCode(p.kode) === kegCode);
+    return hit ? String(hit.uraian || '').trim() : '';
+  }
+
+  function autoFillPelaksanaFromPka(bidkegKode, pejabatRows, force = false) {
+    const sel = $('trxPejabat'), hint = $('pelaksanaHint');
+    if (!sel) return;
+    const targetJabatan = findPkaJabatanByBidkeg(bidkegKode);
+    if (!targetJabatan) { if (hint) hint.textContent = ''; return; }
+    const matched = (pejabatRows || []).find(p => p.aktif !== false && normText(p.jabatan) === normText(targetJabatan));
+    if (matched) {
+      if (force || !sel.value) sel.value = matched.kode;
+      if (hint) { hint.className = 'field-ok'; hint.textContent = `Otomatis dari PKA (${formatKegiatanCode(bidkegKode)}): ${matched.nama} — ${targetJabatan}`; }
+    } else if (hint) {
+      hint.className = 'field-info';
+      hint.textContent = `PKA menyarankan jabatan "${targetJabatan}", belum ada pejabat aktif dengan jabatan tersebut.`;
+    }
+  }
+
+  // RAB Logic (Koef. × Nilai Vol. = Volume)
+  function computeRabRowVolume(row) {
+    const koef = Number(row?.koefisien);
+    const nVol = Number(row?.nilai_vol);
+    const hasKoef = row?.koefisien !== '' && row?.koefisien != null && !Number.isNaN(koef);
+    const hasNVol = row?.nilai_vol !== '' && row?.nilai_vol != null && !Number.isNaN(nVol);
+    if (hasKoef && hasNVol) return koef * nVol;
+    if (hasNVol) return nVol;
+    if (hasKoef) return koef;
+    return Number(row?.volume) || 0;
+  }
+
+  function computeRabSummary(rabRows) {
+    const subsByParent = new Map();
+    rabRows.forEach(r => { if (r.is_sub && r.parent_entity_id) { if (!subsByParent.has(r.parent_entity_id)) subsByParent.set(r.parent_entity_id, []); subsByParent.get(r.parent_entity_id).push(r); } });
+    const computed = []; let parentNo = 0, total = 0;
+    rabRows.filter(r => !r.is_sub).forEach(p => {
+      parentNo++;
+      const children = subsByParent.get(p.entity_id) || [], hasSub = children.length > 0;
+      const parentVol = hasSub ? 0 : computeRabRowVolume(p);
+      const parentJumlah = hasSub
+        ? children.reduce((acc, c) => acc + (computeRabRowVolume(c) * (Number(c.harga_satuan) || 0)), 0)
+        : parentVol * (Number(p.harga_satuan) || 0);
+      total += parentJumlah;
+      computed.push({ ...p, no: `${parentNo}.`, hasSub, volume: parentVol, jumlah: parentJumlah });
+      children.forEach((c, idx) => {
+        const subVol = computeRabRowVolume(c);
+        const subJumlah = subVol * (Number(c.harga_satuan) || 0);
+        computed.push({ ...c, no: `${parentNo}.${idx + 1}.`, hasSub: false, volume: subVol, jumlah: subJumlah });
+      });
+    });
+    return { rows: computed, total };
+  }
+
+  function renderRabTable(locked = false) {
+    const tbody = $('rabTbody'), totalEl = $('rabGrandTotal'); if (!tbody || !totalEl) return;
+    const { rows, total } = computeRabSummary(state.rabRows); const disLock = locked ? 'disabled' : '';
+    tbody.innerHTML = rows.map(r => {
+      const disAttr = (r.hasSub || locked) ? 'disabled placeholder="—"' : '';
+      const canDelete = !r.hasSub && !locked;
+      const koefVal = r.hasSub ? '' : (r.koefisien === '' || r.koefisien == null ? 1 : r.koefisien);
+      const nilaiVolVal = r.hasSub ? '' : (r.nilai_vol === '' || r.nilai_vol == null ? (r.volume ?? 0) : r.nilai_vol);
+      return `<tr class="${r.is_sub ? 'rab-sub' : (r.hasSub ? 'rab-parent-has-sub' : '')}">
+        <td style="white-space:nowrap"><div class="rab-actions">${!r.is_sub ? `<button type="button" class="rab-icon-btn" ${disLock} onclick="rabAddSub('${r.entity_id}')">+</button>` : ''}<button type="button" class="rab-icon-btn rab-icon-btn--del" ${canDelete ? '' : 'disabled'} onclick="rabRemove('${r.entity_id}')">-</button><span class="mono" style="margin-left:4px;font-weight:${r.is_sub ? 500 : 700}">${r.no}</span></div></td>
+        <td><input type="text" class="rab-item" ${disLock} value="${escAttr(r.item)}" oninput="rabUpdate('${r.entity_id}','item',this.value)"></td>
+        <td style="width:88px"><input type="number" min="0" step="any" class="rab-num" ${disAttr} value="${koefVal}" oninput="rabUpdate('${r.entity_id}','koefisien',this.value)"></td>
+        <td style="width:94px"><input type="number" min="0" step="any" class="rab-num" ${disAttr} value="${nilaiVolVal}" oninput="rabUpdate('${r.entity_id}','nilai_vol',this.value)"></td>
+        <td style="width:92px"><input type="text" class="rab-num" data-rab-vol="${r.entity_id}" readonly value="${r.hasSub ? '' : (r.volume ?? 0)}"></td>
+        <td style="width:105px"><input type="text" ${disAttr} value="${r.hasSub ? '' : escAttr(r.satuan)}" oninput="rabUpdate('${r.entity_id}','satuan',this.value)"></td>
+        <td style="width:136px"><input type="text" inputmode="numeric" class="rab-num" ${disAttr} value="${r.hasSub ? '' : formatIdrDigits(r.harga_satuan)}" oninput="rabUpdateHarga('${r.entity_id}',this)"></td>
+        <td style="width:150px"><input type="text" class="rab-num rab-jumlah" data-rab-jumlah="${r.entity_id}" readonly value="${rupiah(r.jumlah)}"></td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--text-secondary);padding:14px">Klik "+ Tambah Induk" untuk menambah item RAB.</td></tr>';
+    totalEl.textContent = rupiah(total);
+  }
+
+  function refreshRabTotalsOnly() {
+    const { rows, total } = computeRabSummary(state.rabRows);
+    rows.forEach(r => {
+      const volInp = document.querySelector(`[data-rab-vol="${r.entity_id}"]`);
+      if (volInp && !r.hasSub) volInp.value = r.volume ?? 0;
+      const inp = document.querySelector(`[data-rab-jumlah="${r.entity_id}"]`);
+      if (inp) inp.value = rupiah(r.jumlah);
+    });
+    const totalEl = $('rabGrandTotal'); if (totalEl) totalEl.textContent = rupiah(total);
+  }
+
+  window.rabAddParent = () => { state.rabRows.push(emptyRabRow(false, null)); renderRabTable(false); };
+  window.rabAddSub = parentEntityId => { const p = state.rabRows.find(r => r.entity_id === parentEntityId && !r.is_sub); if (!p) return; p.koefisien = 1; p.nilai_vol = 0; p.volume = 0; p.satuan = ''; p.harga_satuan = 0; state.rabRows.push(emptyRabRow(true, parentEntityId)); renderRabTable(false); };
+  window.rabRemove = entityId => { const target = state.rabRows.find(r => r.entity_id === entityId); if (!target) return; if (!target.is_sub && state.rabRows.some(r => r.is_sub && r.parent_entity_id === entityId)) return alert('Data induk RAB tidak bisa dihapus karena masih memiliki sub-baris.'); state.rabRows = state.rabRows.filter(r => r.entity_id !== entityId); if (!state.rabRows.length) state.rabRows.push(emptyRabRow(false, null)); renderRabTable(false); };
+  window.rabUpdate = (entityId, field, val) => {
+    const r = state.rabRows.find(x => x.entity_id === entityId);
+    if (!r) return;
+    if (field === 'koefisien' || field === 'nilai_vol') {
+      r[field] = val === '' ? '' : (Number(val) || 0);
+      r.volume = computeRabRowVolume(r);
+      refreshRabTotalsOnly();
+    } else {
+      r[field] = val;
+    }
+  };
+  window.rabUpdateHarga = (entityId, el) => { el.value = formatIdrDigits(el.value); const r = state.rabRows.find(x => x.entity_id === entityId); if (r) { r.harga_satuan = parseIdrDigits(el.value); refreshRabTotalsOnly(); } };
+
+  async function ensureYearId(tahunValue) {
+    if (tahunValue) { const num = Number(tahunValue); const found = await db.tahun_anggaran.where('tahun').equals(num).first(); const id = found ? found.id : await db.tahun_anggaran.add({ entity_id: makeEntityId('THN'), tahun: num, status: 'Aktif' }); state.yearId = id; return id; }
+    if (state.yearId) return Number(state.yearId);
+    const def = defaultYear(); const found = await db.tahun_anggaran.where('tahun').equals(def).first(); const id = found ? found.id : await db.tahun_anggaran.add({ entity_id: makeEntityId('THN'), tahun: def, status: 'Aktif' }); state.yearId = id; return id;
+  }
+
+  function ensureOptionValue(sel, val, label) {
+    if (!sel || !val) return;
+    if (!Array.from(sel.options).some(o => o.value === val)) { const opt = document.createElement('option'); opt.value = val; opt.textContent = label || val; sel.appendChild(opt); }
+    sel.value = val;
+  }
+
+  function syncPejabatJabatanOptions(selectedValue = '') {
+    const sel = $('pjbJabatan'); if (!sel) return;
+    const list = parseFlat(state.gas.JABATAN);
+    sel.innerHTML = '<option value="">-- Pilih Jabatan --</option>' + list.map(j => `<option value="${escAttr(j.uraian)}" data-kode="${escAttr(j.kode)}">${escAttr(j.kode)} — ${escAttr(j.uraian)}</option>`).join('');
+    if (selectedValue) ensureOptionValue(sel, selectedValue, `${selectedValue} (Arsip)`);
+  }
+
+  function buildRkpForm(master, initial = null) {
+    const opts = arr => arr.map(x => `<option value="${x.kode}">${x.kode} — ${x.uraian}</option>`).join('');
+    const bidBox = renderCascadeBox('Bidang / Kegiatan', 'rkpBid', master.bidkeg, ['Bidang', 'Sub-Bidang', 'Kegiatan', 'Sub-Kegiatan']);
+    $('rkpForm').innerHTML = `
+      ${bidBox.html}
+      <label class="field">SDGs<select id="rkpSdgs" required><option value="">-- Pilih --</option>${opts(master.sdgs)}</select></label>
+      <label class="field">Prioritas<select id="rkpPrioritas" required><option value="">-- Pilih --</option>${opts(master.prioritas)}</select></label>
+      <label class="field span-2">Lokasi<input id="rkpLokasi" type="text" required placeholder="Dusun / RT / RW"></label>
+      <label class="field span-full">Output Kegiatan<input id="rkpOutput" type="text" required placeholder="Hasil / output kegiatan"></label>
+      <div class="group-box span-full"><div class="group-box__head"><div class="group-box__title">Perkiraan</div></div><div class="group-grid"><label class="field">Volume<input id="rkpVolume" type="number" min="0" step="any" required></label><label class="field">Satuan<input id="rkpSatuan" type="text" required placeholder="Unit / Paket / Meter"></label></div></div>
+      <div class="group-box span-full"><div class="group-box__head"><div class="group-box__title">Penerima Manfaat</div></div><div class="group-grid"><label class="field">Laki-laki<input id="rkpLaki" type="number" min="0" required></label><label class="field">Wanita<input id="rkpWanita" type="number" min="0" required></label><label class="field">RTM<input id="rkpRtm" type="number" min="0" required></label></div></div>
+      <div class="group-box span-full"><div class="group-box__head"><div class="group-box__title">Jumlah Waktu Pelaksanaan</div></div><div class="group-grid"><label class="field">Jumlah<input id="rkpWaktuJumlah" type="number" min="1" required></label><label class="field">Satuan Waktu<select id="rkpWaktuSatuan" required><option value="hari">hari</option><option value="bulan">bulan</option><option value="tahun">tahun</option></select></label></div></div>
+      <div class="span-full" style="display:flex;justify-content:flex-end;gap:8px">${initial ? `<button class="btn" type="button" data-action="cancel-rkp-edit">Batal</button>` : ''}<button class="btn btn--primary" type="submit">${initial ? 'Simpan Perubahan' : 'Simpan Bidang/Kegiatan'}</button></div>`;
+    bidBox.bind();
+    if (initial) {
+      if (initial.bidkeg_kode) bidBox.setPath(initial.bidkeg_kode);
+      ensureOptionValue($('rkpSdgs'), initial.sdgs_kode, `${initial.sdgs_kode} (Arsip)`);
+      ensureOptionValue($('rkpPrioritas'), initial.prioritas_kode, `${initial.prioritas_kode} (Arsip)`);
+      $('rkpLokasi').value = initial.lokasi || ''; $('rkpOutput').value = initial.output_kegiatan || '';
+      $('rkpVolume').value = initial.volume ?? 0; $('rkpSatuan').value = initial.satuan || '';
+      $('rkpLaki').value = initial.penerima_laki ?? 0; $('rkpWanita').value = initial.penerima_wanita ?? 0;
+      $('rkpRtm').value = initial.penerima_rtm ?? 0; $('rkpWaktuJumlah').value = initial.waktu_jumlah ?? 1;
+      $('rkpWaktuSatuan').value = initial.waktu_satuan || 'hari';
+    }
+  }
+
+  function buildTrxForm(cfg, master, modeRows, rkpRows, pejabatRows, initial = null, isFormLocked = false) {
+    const opts = arr => arr.map(x => `<option value="${x.kode}">${x.kode} — ${x.uraian}</option>`).join('');
+    const pjOpts = pejabatRows.filter(p => p.aktif !== false).map(p => `<option value="${p.kode}" data-id="${p.id}" data-nama="${escAttr(p.nama)}">${p.kode} — ${p.nama} (${p.jabatan})</option>`).join('');
+    const sumberPool = cfg.sumberPool === 'PEMBIAYAAN' ? (master.pembiayaan.length ? master.pembiayaan : master.sumber) : master.sumber;
+
+    const sumberField = cfg.needSumber ? `<label class="field">Sumber Dana<select id="trxSumber" required ${isFormLocked ? 'disabled' : ''}><option value="">-- Pilih --</option>${opts(sumberPool)}</select><span id="budgetHint" class="field-info"></span></label>` : '';
+    const rkpField = cfg.needRkpRef ? `<label class="field span-2">Referensi Kegiatan RKPDesa<select id="trxRkpId" ${isFormLocked ? 'disabled' : ''}><option value="">-- Opsional --</option>${rkpRows.map(r => `<option value="${r.id}">${formatKegiatanCode(r.bidkeg_kode)} — ${r.output_kegiatan || '-'}</option>`).join('')}</select></label>` : '';
+    const roots = cfg.rootPrefixes || [cfg.prefix];
+    const keuBox = renderCascadeBox(`Akun Keuangan (${roots.join(', ')})`, 'trxKeu', master.keu, ['Akun (L1)', 'Kelompok (L2)', 'Jenis (L3)', 'Objek (L4)'], roots);
+
+    const form = $('trxForm'); form.dataset.jenis = cfg.id;
+    form.innerHTML = `
+      ${keuBox.html}
+      ${rkpField} ${sumberField}
+      ${cfg.needPejabat ? `<label class="field">Pejabat / Pelaksana<select id="trxPejabat" required ${isFormLocked ? 'disabled' : ''}><option value="">-- Pilih --</option>${pjOpts}</select><span id="pelaksanaHint" class="field-info"></span></label>` : ''}
+      <label class="field span-2">Uraian<input id="trxUraian" type="text" required ${isFormLocked ? 'disabled' : ''} placeholder="Uraian transaksi"></label>
+      <label class="field">Nominal / Anggaran (Rp)<input id="trxNilai" type="text" inputmode="numeric" required ${isFormLocked ? 'disabled' : ''} placeholder="0"></label>
+      <div class="span-full" style="display:flex;justify-content:flex-end;gap:8px">${initial ? `<button class="btn" type="button" data-action="cancel-edit">Batal</button>` : ''}<button class="btn btn--primary" type="submit" ${isFormLocked ? 'disabled' : ''}>${initial ? 'Simpan Perubahan' : `Simpan ${cfg.id.toLowerCase()} (${state.apbdesMode})`}</button></div>`;
+    keuBox.bind();
+    if (isFormLocked) form.querySelectorAll('[id^="trxKeu_L"]').forEach(s => s.disabled = true);
+
+    const nilaiInput = $('trxNilai');
+    nilaiInput.addEventListener('input', e => { e.target.value = formatIdrDigits(e.target.value); });
+
+    const updateBudgetHint = () => {
+      if (!cfg.checkBudget) return;
+      const hint = $('budgetHint'), sumberKode = $('trxSumber')?.value || '';
+      const info = computeBelanjaCapacity(modeRows, sumberKode, initial?.id ?? null);
+      if (!sumberKode) { hint.className = 'field-info'; hint.textContent = `Sisa Kapasitas: ${rupiah(info.sisaTotal)}`; return; }
+      if (!info.hasSumberPool) { hint.className = 'field-info'; hint.textContent = `Sumber ${sumberKode} belum punya pos masuk · Sisa Total: ${rupiah(info.sisaTotal)}`; return; }
+      hint.className = (info.sisaSumber < 0 || info.sisaTotal < 0) ? 'field-note' : 'field-ok';
+      hint.textContent = `Sisa ${sumberKode}: ${rupiah(info.sisaSumber)} · Sisa Total: ${rupiah(info.sisaTotal)}`;
+    };
+    if (cfg.needSumber) $('trxSumber').addEventListener('change', updateBudgetHint);
+
+    const rkpSel = $('trxRkpId');
+    if (rkpSel) {
+      rkpSel.addEventListener('change', () => {
+        const rkpId = rkpSel.value ? Number(rkpSel.value) : null;
+        const rkpObj = rkpRows.find(r => r.id === rkpId);
+        autoFillPelaksanaFromPka(rkpObj?.bidkeg_kode || '', pejabatRows, true);
+      });
+    }
+
+    if (initial) {
+      if ($('trxRkpId') && initial.rkp_id) ensureOptionValue($('trxRkpId'), String(initial.rkp_id), `RKP #${initial.rkp_id}`);
+      if (initial.akun_kode) keuBox.setPath(initial.akun_kode);
+      if ($('trxSumber')) ensureOptionValue($('trxSumber'), initial.sumber_kode || '', `${initial.sumber_kode} (Arsip)`);
+      if ($('trxPejabat')) ensureOptionValue($('trxPejabat'), initial.pejabat_kode || '', `${initial.pejabat_nama || initial.pejabat_kode} (Nonaktif)`);
+      $('trxUraian').value = initial.uraian || '';
+      nilaiInput.value = formatIdrDigits(initial.nilai ?? 0);
+    }
+    updateBudgetHint();
+  }
+
+  // Rekonsiliasi 2 Arah dari Server
+  async function reconcileFromServer(serverPayload) {
+    const can = serverPayload?.canonical; if (!can) return;
+    const tomb = serverPayload?.tombstones || {};
+    const deletedTrx = new Set(tomb.transaksi || []), deletedRkp = new Set(tomb.rkp_kegiatan || []), deletedRab = new Set(tomb.rab_items || []);
+    await db.transaction('rw', db.profil_desa, db.pejabat_master, db.tahun_anggaran, db.rkp_kegiatan, db.transaksi, db.rab_items, async () => {
+      const yearByNum = new Map();
+      for (const y of can.tahun_anggaran || []) {
+        const tahunNum = Number(y.tahun); if (!tahunNum) continue;
+        const eid = normalizeRowEntityId(y, 'THN'), existing = await db.tahun_anggaran.where('tahun').equals(tahunNum).first();
+        const rec = { entity_id: existing?.entity_id || eid, tahun: tahunNum, status: y.status || 'Aktif' };
+        const id = existing ? (await db.tahun_anggaran.update(existing.id, rec), existing.id) : await db.tahun_anggaran.add(rec);
+        yearByNum.set(tahunNum, id);
+      }
+      for (const p of can.profil_desa || []) {
+        const eid = normalizeRowEntityId(p, 'PRF'), existing = await db.profil_desa.where('entity_id').equals(eid).first();
+        const rec = { ...p, entity_id: eid, logo_url: safeUrl(p.logo_url) };
+        if (existing) await db.profil_desa.update(existing.id, rec); else await db.profil_desa.add(rec);
+      }
+      for (const pj of can.pejabat || []) {
+        const kode = String(pj.kode || '').trim(); if (!kode) continue;
+        const eid = normalizeRowEntityId(pj, 'PJB'), existing = await db.pejabat_master.where('kode').equals(kode).first();
+        const rec = { ...pj, kode, entity_id: existing?.entity_id || eid, aktif: pj.aktif !== false };
+        if (existing) await db.pejabat_master.update(existing.id, rec); else await db.pejabat_master.add(rec);
+      }
+      const rkpIdByEntity = new Map();
+      for (const r of can.rkp_kegiatan || []) {
+        const eid = normalizeRowEntityId(r, 'RKP'); if (deletedRkp.has(eid)) continue;
+        const tahunNum = Number(r.tahun_label || r.tahun || serverPayload.tahun_aktif || defaultYear()), tahunId = yearByNum.get(tahunNum) || (await ensureYearId(tahunNum));
+        const existing = await db.rkp_kegiatan.where('entity_id').equals(eid).first();
+        const rec = { ...r, entity_id: eid, tahun_id: Number(tahunId), tahun_label: String(tahunNum), volume: Number(r.volume) || 0, nilai: Number(r.nilai) || 0 };
+        const id = existing ? (await db.rkp_kegiatan.update(existing.id, rec), existing.id) : await db.rkp_kegiatan.add(rec);
+        rkpIdByEntity.set(eid, id);
+      }
+      const trxIdByEntity = new Map();
+      const allTrxServer = [...(can.pendapatan || []).map(x => ({ ...x, jenis: 'PENDAPATAN' })), ...(can.belanja || []).map(x => ({ ...x, jenis: 'BELANJA' })), ...(can.penerimaan || []).map(x => ({ ...x, jenis: 'PENERIMAAN' })), ...(can.pengeluaran || []).map(x => ({ ...x, jenis: 'PENGELUARAN' }))];
+      for (const t of allTrxServer) {
+        const eid = normalizeRowEntityId(t, 'TRX'); if (deletedTrx.has(eid)) continue;
+        const tahunNum = Number(t.tahun_label || t.tahun || serverPayload.tahun_aktif || defaultYear()), tahunId = yearByNum.get(tahunNum) || (await ensureYearId(tahunNum));
+        const rkpId = t.rkp_entity_id ? (rkpIdByEntity.get(t.rkp_entity_id) ?? null) : (t.rkp_id || null);
+        const existing = await db.transaksi.where('entity_id').equals(eid).first();
+        const rec = { ...t, entity_id: eid, tahun_id: Number(tahunId), apbdes_mode: normMode(t.apbdes_mode), rkp_id: rkpId, nilai: Number(t.nilai) || 0 };
+        const id = existing ? (await db.transaksi.update(existing.id, rec), existing.id) : await db.transaksi.add(rec);
+        trxIdByEntity.set(eid, id);
+      }
+      for (const rb of can.rab_items || []) {
+        const eid = normalizeRowEntityId(rb, 'RAB'); if (deletedRab.has(eid)) continue;
+        const belanjaId = rb.belanja_entity_id ? trxIdByEntity.get(rb.belanja_entity_id) : rb.belanja_id; if (!belanjaId) continue;
+        const tahunNum = Number(rb.tahun_label || rb.tahun || serverPayload.tahun_aktif || defaultYear()), tahunId = yearByNum.get(tahunNum) || (await ensureYearId(tahunNum));
+        const existing = await db.rab_items.where('entity_id').equals(eid).first();
+        const koef = rb.koefisien === '' || rb.koefisien == null ? 1 : (Number(rb.koefisien) || 0);
+        const nilaiVol = rb.nilai_vol === '' || rb.nilai_vol == null ? (Number(rb.volume) || 0) : (Number(rb.nilai_vol) || 0);
+        const vol = rb.volume === '' || rb.volume == null ? (koef * nilaiVol) : (Number(rb.volume) || 0);
+        const rec = { ...rb, entity_id: eid, tahun_id: Number(tahunId), apbdes_mode: normMode(rb.apbdes_mode), belanja_id: Number(belanjaId), rkp_id: rb.rkp_entity_id ? (rkpIdByEntity.get(rb.rkp_entity_id) ?? null) : (rb.rkp_id || null), is_sub: Boolean(rb.is_sub), koefisien: koef, nilai_vol: nilaiVol, volume: vol, harga_satuan: Number(rb.harga_satuan) || 0 };
+        if (existing) await db.rab_items.update(existing.id, rec); else await db.rab_items.add(rec);
+      }
+    });
+    localStorage.setItem(TOMBSTONE_KEY, JSON.stringify({}));
+  }
+
+  async function copyFromAwalToPerubahan() {
+    const tahunId = await ensureYearId();
+    const allYearRows = await db.transaksi.where('tahun_id').equals(Number(tahunId)).toArray();
+    const awalRows = allYearRows.filter(r => normMode(r.apbdes_mode) === MODE_AWAL);
+    if (!awalRows.length) return alert('Belum ada data APBDes Awal pada tahun anggaran ini.');
+    if (allYearRows.filter(r => normMode(r.apbdes_mode) === MODE_PERUBAHAN).length > 0 && !confirm('Data APBDes Perubahan sudah ada. Salin ulang/tambahkan duplikat dari APBDes Awal?')) return;
+    const rabAwal = (await db.rab_items.where('tahun_id').equals(Number(tahunId)).toArray()).filter(r => normMode(r.apbdes_mode) === MODE_AWAL);
+    const idMap = new Map();
+    await db.transaction('rw', db.transaksi, db.rab_items, async () => {
+      for (const r of awalRows) { const newEntityId = makeEntityId((r.entity_id || 'TRX').split('-')[0] + 'C'); const newId = await db.transaksi.add({ ...r, id: undefined, entity_id: newEntityId, baseline_entity_id: r.entity_id, apbdes_mode: MODE_PERUBAHAN }); idMap.set(r.id, { newId, newEntityId }); }
+      const rabParentMap = new Map();
+      for (const rb of rabAwal.filter(x => !x.is_sub)) { const mappedBelanja = idMap.get(rb.belanja_id); if (!mappedBelanja) continue; const newParentEntityId = makeEntityId('RABC'); rabParentMap.set(rb.entity_id, { newParentEntityId, mappedBelanja }); await db.rab_items.add({ ...rb, id: undefined, entity_id: newParentEntityId, belanja_id: mappedBelanja.newId, parent_entity_id: null, apbdes_mode: MODE_PERUBAHAN }); }
+      for (const rb of rabAwal.filter(x => x.is_sub)) { const parentInfo = rabParentMap.get(rb.parent_entity_id); if (!parentInfo) continue; await db.rab_items.add({ ...rb, id: undefined, entity_id: makeEntityId('RABC'), belanja_id: parentInfo.mappedBelanja.newId, parent_entity_id: parentInfo.newParentEntityId, apbdes_mode: MODE_PERUBAHAN }); }
+    });
+    state.apbdesMode = MODE_PERUBAHAN; $('modeSelect').value = MODE_PERUBAHAN;
+    await markDataDirty(); alert(`Berhasil menyalin ${awalRows.length} transaksi APBDes Awal ke APBDes Perubahan.`); await render();
+  }
+
+  async function syncDropdown(showAlert = false) {
+    const st = $('gasStatus'), btn = $('btnSyncDrop'); if (state.syncingDrop) return;
+    if (!linkDrop || linkDrop.startsWith('link hasil deploy')) { st.className = 'pill pill--warn'; st.textContent = 'Drop: UNSET'; renderFooterInfo(); if (showAlert) alert('Isi konstanta linkDrop di dalam <script>.'); return; }
+    state.syncingDrop = true; btn.disabled = true;
+    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 20000);
+    try {
+      st.className = 'pill pill--warn'; st.textContent = 'Drop: SYNC...'; renderFooterInfo();
+      const json = await (await fetch(linkDrop, { signal: ctrl.signal })).json();
+      if (!json.ok) throw new Error(json.error || 'Gagal membaca dropdown');
+      state.gas = { ...state.gas, ...json.data };
+      await db.gas_cache.put({ key: 'dropdown_master', data: state.gas, updated_at: Date.now() });
+      st.className = 'pill pill--ok'; st.textContent = 'Drop: OK';
+      if (showAlert) alert('Sinkronisasi dropdown berhasil.');
+      await render();
+    } catch (err) { st.className = 'pill pill--err'; st.textContent = 'Drop: ERR'; if (showAlert) alert('Gagal sync dropdown: ' + err.message); }
+    finally { clearTimeout(timer); state.syncingDrop = false; btn.disabled = false; renderFooterInfo(); }
+  }
+
+  async function singkronData(opts = {}) {
+    if (state.syncingData) return;
+    const { silent = false } = opts;
+    const allTrx = await db.transaksi.toArray(), yearRows = state.yearId ? allTrx.filter(r => r.tahun_id === Number(state.yearId)) : allTrx, lock = getTahapLockState(yearRows, state.apbdesMode);
+    if (state.apbdesMode === MODE_PERUBAHAN && !lock.perubahanBalanced) { if (!silent) alert(`Sinkronisasi APBDes Perubahan ditolak: Sisa/Lebih harus 0. Saat ini: ${rupiah(lock.sisaLebihPerubahan)}.`); return; }
+    if (!linkSycn || linkSycn.startsWith('link hasil deploy')) { saveSyncMeta({ status: 'FAILED', retryCount: state.syncMeta.retryCount + 1, lastError: 'linkSycn belum diisi.' }); if (!silent) alert('Isi konstanta linkSycn di dalam <script>.'); return; }
+    const nextRetry = state.syncMeta.status === 'FAILED' ? state.syncMeta.retryCount + 1 : 0;
+    state.syncingData = true; saveSyncMeta({ status: 'SYNCING', retryCount: nextRetry });
+    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 25000);
+    try {
+      const payload = await buildSyncPayload();
+      const res = await fetch(linkSycn, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), signal: ctrl.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json(); if (!json.ok) throw new Error(json.error || 'Respons server tidak ok');
+      if (json.canonical) await reconcileFromServer(json);
+      const reconciledPayload = await buildSyncPayload();
+      saveSyncMeta({ status: 'OK', lastSyncedAt: json.synced_at || new Date().toISOString(), lastBatchId: json.batch_id || '', lastError: '', retryCount: 0, lastHash: computeSnapshotHash(reconciledPayload) });
+      await render(); if (!silent) alert(`Singkron & rekonsiliasi berhasil.\nBatch: ${json.batch_id || '-'}`);
+    } catch (err) {
+      const msg = err?.name === 'AbortError' ? 'Timeout sinkronisasi (25s)' : (err?.message || String(err));
+      saveSyncMeta({ status: 'FAILED', retryCount: Math.max(1, nextRetry), lastError: msg });
+      if (!silent) alert(`Gagal singkron data (percobaan ke-${state.syncMeta.retryCount}): ${msg}`);
+    } finally { clearTimeout(timer); state.syncingData = false; renderSyncStatusUI(); }
+  }
+
+  async function wipeIndexedDbTotal(recreate = true) { db.close(); await Dexie.delete(DB_NAME); localStorage.removeItem(SYNC_META_KEY); localStorage.removeItem(TOMBSTONE_KEY); if (recreate) await db.open(); }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && isMobile() && !shell.classList.contains('is-sidebar-hidden')) setSidebarHidden(true, false); });
+  let __resizeTimer = null;
+  window.addEventListener('resize', () => { clearTimeout(__resizeTimer); __resizeTimer = setTimeout(applyResponsiveSidebarDefault, 120); });
+  backdrop.addEventListener('click', () => setSidebarHidden(true, false));
+
+  document.addEventListener('click', async e => {
+    const nav = e.target.closest('[data-nav]');
+    if (nav) { e.preventDefault(); state.view = nav.dataset.nav; state.editingId = state.editingRkpId = state.editingProfilId = state.editingPejabatId = state.editingTahunId = null; document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('is-active', n === nav)); $('crumbCurrent').textContent = nav.textContent.replace(/^\d+\s*/, ''); if (isMobile()) setSidebarHidden(true, false); await render(); return; }
+    const act = e.target.closest('[data-action]')?.dataset.action; if (!act) return;
+    if (act === 'toggle-sidebar') setSidebarHidden(!shell.classList.contains('is-sidebar-hidden'), true);
+    if (act === 'sync-dropdown') await syncDropdown(true);
+    if (act === 'singkron-data') await singkronData();
+    if (act === 'copy-from-awal') await copyFromAwalToPerubahan();
+    if (act === 'cancel-edit') { state.editingId = null; await render(); }
+    if (act === 'cancel-rkp-edit') { state.editingRkpId = null; await render(); }
+    if (act === 'cancel-profil-edit') { state.editingProfilId = null; $('profilForm').reset(); }
+    if (act === 'cancel-pejabat-edit') { state.editingPejabatId = null; $('pejabatForm').reset(); syncPejabatJabatanOptions(); }
+    if (act === 'cancel-tahun-edit') { state.editingTahunId = null; $('tahunForm').reset(); }
+    if (act === 'export-json') { const dump = {}; for (const t of db.tables) dump[t.name] = await t.toArray(); const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' })), download: `apbdesa-${DB_NAME}-${Date.now()}.json` }); a.click(); }
+    if (act === 'reset-db' && confirm('Reset isi semua tabel IndexedDB (skema tetap)?')) { for (const t of db.tables) await t.clear(); state.yearId = state.activeBelanjaId = null; saveSyncMeta({ status: 'IDLE', lastError: '', retryCount: 0, lastHash: '' }); await render(); }
+    if (act === 'wipe-db-total' && confirm(`Hapus TOTAL database ${DB_NAME} lalu sync dropdown & data ulang?`)) { localStorage.removeItem(FIRST_WIPE_KEY); await wipeIndexedDbTotal(true); await syncDropdown(false); await singkronData({ silent: true }); localStorage.setItem(FIRST_WIPE_KEY, '1'); state.yearId = state.activeBelanjaId = null; await render(); }
+  });
+
+  window.editRkp = async id => { state.editingRkpId = Number(id); await render(); $('rkpForm')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  window.deleteRkp = async id => { const numId = Number(id); if (await db.transaksi.where('rkp_id').equals(numId).count() > 0) return alert('RKPDesa tidak bisa dihapus karena masih dirujuk transaksi.'); if (confirm('Hapus kegiatan RKPDesa?')) { const row = await db.rkp_kegiatan.get(numId); addTombstone('rkp_kegiatan', row?.entity_id); await db.rkp_kegiatan.delete(numId); await markDataDirty(); await render(); } };
+  window.editTrx = async id => { const row = await db.transaksi.get(Number(id)); if (!row) return; const allYearRows = await db.transaksi.where('tahun_id').equals(row.tahun_id).toArray(); const check = assertCanMutateTrx(row, allYearRows, state.apbdesMode, 'ubah'); if (!check.ok) return alert(check.reason); state.apbdesMode = normMode(row.apbdes_mode); $('modeSelect').value = state.apbdesMode; state.editingId = row.id; await render(); $('trxForm')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  window.deleteTrx = async id => { const row = await db.transaksi.get(Number(id)); if (!row) return; const allYearRows = await db.transaksi.where('tahun_id').equals(row.tahun_id).toArray(); const check = assertCanMutateTrx(row, allYearRows, state.apbdesMode, 'hapus'); if (!check.ok) return alert(check.reason); if (row.jenis === 'BELANJA' && await db.rab_items.where('belanja_id').equals(row.id).count() > 0) return alert('Belanja tidak bisa dihapus karena masih memiliki item RAB.'); if (confirm('Hapus transaksi?')) { addTombstone('transaksi', row.entity_id); await db.transaksi.delete(row.id); await markDataDirty(); await render(); } };
+  window.editProfil = async id => { const p = await db.profil_desa.get(Number(id)); if (!p) return; state.editingProfilId = p.id; ['prfProvinsiSel', 'prfKabupatenSel', 'prfKecamatanSel', 'prfNamaDesaSel'].forEach(k => $(k)?.classList.add('hidden')); ['prfProvinsi', 'prfKabupaten', 'prfKecamatan', 'prfNamaDesa'].forEach(k => $(k)?.classList.remove('hidden')); $('prfVillageId').value = p.village_id || ''; $('prfNamaDesa').value = p.nama_desa || ''; $('prfKecamatan').value = p.kecamatan || ''; $('prfKabupaten').value = p.kabupaten || ''; $('prfProvinsi').value = p.provinsi || ''; $('prfKades').value = p.kepala_desa || ''; $('prfNipKades').value = p.nip_kades || ''; $('prfAlamat').value = p.alamat_kantor || ''; $('prfLogoUrl').value = p.logo_url || ''; $('profilForm')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  window.deleteProfil = async id => { if (confirm('Hapus profil desa?')) { await db.profil_desa.delete(Number(id)); await markDataDirty(); await render(); } };
+  window.editTahun = async id => { const numId = Number(id); if (await db.rkp_kegiatan.where('tahun_id').equals(numId).count() > 0) return alert('Tahun anggaran tidak bisa diubah karena sudah memiliki RKPDesa.'); const t = await db.tahun_anggaran.get(numId); if (!t) return; state.editingTahunId = t.id; $('thnAngka').value = t.tahun; $('thnStatus').value = t.status || 'Aktif'; };
+  window.deleteTahun = async id => { const numId = Number(id); if (await db.rkp_kegiatan.where('tahun_id').equals(numId).count() > 0) return alert('Tahun anggaran tidak bisa dihapus karena sudah memiliki RKPDesa.'); if (confirm('Hapus tahun anggaran?')) { await db.tahun_anggaran.delete(numId); if (state.yearId === numId) state.yearId = null; await markDataDirty(); await render(); } };
+  window.editPejabat = async id => { const p = await db.pejabat_master.get(Number(id)); if (!p) return; state.editingPejabatId = p.id; $('pjbKode').value = p.kode || ''; $('pjbNama').value = p.nama || ''; syncPejabatJabatanOptions(p.jabatan || ''); $('pjbNip').value = p.nip || ''; $('pjbAktif').value = String(p.aktif !== false); $('pejabatForm')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  window.deletePejabat = async id => { if (confirm('Hapus pejabat?')) { await db.pejabat_master.delete(Number(id)); await markDataDirty(); await render(); } };
+
+  $('profilForm').addEventListener('submit', async e => { e.preventDefault(); const existing = state.editingProfilId ? await db.profil_desa.get(state.editingProfilId) : null; const payload = { entity_id: existing?.entity_id || makeEntityId('PRF'), village_id: $('prfVillageId').value.trim(), nama_desa: $('prfNamaDesa').value.trim(), kecamatan: $('prfKecamatan').value.trim(), kabupaten: $('prfKabupaten').value.trim(), provinsi: $('prfProvinsi').value.trim(), kepala_desa: $('prfKades').value.trim(), nip_kades: $('prfNipKades').value.trim(), alamat_kantor: $('prfAlamat').value.trim(), logo_url: safeUrl($('prfLogoUrl').value) }; if (state.editingProfilId) { await db.profil_desa.update(state.editingProfilId, payload); state.editingProfilId = null; } else await db.profil_desa.add(payload); e.target.reset(); await markDataDirty(); await render(); });
+  $('tahunForm').addEventListener('submit', async e => { e.preventDefault(); const tahunNum = Number($('thnAngka').value), status = $('thnStatus').value; if (state.editingTahunId) { if (await db.rkp_kegiatan.where('tahun_id').equals(state.editingTahunId).count() > 0) return alert('Tahun anggaran sudah memiliki RKPDesa.'); await db.tahun_anggaran.update(state.editingTahunId, { tahun: tahunNum, status }); state.editingTahunId = null; } else state.yearId = await db.tahun_anggaran.add({ entity_id: makeEntityId('THN'), tahun: tahunNum, status }); e.target.reset(); await markDataDirty(); await render(); });
+  $('pejabatForm').addEventListener('submit', async e => { e.preventDefault(); const existing = state.editingPejabatId ? await db.pejabat_master.get(state.editingPejabatId) : null; const payload = { entity_id: existing?.entity_id || makeEntityId('PJB'), kode: $('pjbKode').value.trim(), nama: $('pjbNama').value.trim(), jabatan: $('pjbJabatan').value.trim(), nip: $('pjbNip').value.trim(), aktif: $('pjbAktif').value === 'true' }; if (state.editingPejabatId) { await db.pejabat_master.update(state.editingPejabatId, payload); state.editingPejabatId = null; } else await db.pejabat_master.add(payload); e.target.reset(); syncPejabatJabatanOptions(); await markDataDirty(); await render(); });
+
+  $('rkpForm').addEventListener('submit', async e => { e.preventDefault(); const tahunId = await ensureYearId(); const yearObj = await db.tahun_anggaran.get(Number(tahunId)); const bidkeg_kode = readCascade('rkpBid'); if (!bidkeg_kode) return alert('Pilih Bidang/Kegiatan.'); const bidMap = Object.fromEntries(parseHierarchy(state.gas.BIDKEG).map(b => [normCode(b.kode), b.uraian])); const existing = state.editingRkpId ? await db.rkp_kegiatan.get(state.editingRkpId) : null; const payload = { entity_id: existing?.entity_id || makeEntityId('RKP'), tahun_id: Number(tahunId), tahun_label: String(yearObj?.tahun || defaultYear()), bidkeg_kode, bidkeg_uraian: bidMap[normCode(bidkeg_kode)] || '', sdgs_kode: $('rkpSdgs').value, prioritas_kode: $('rkpPrioritas').value, lokasi: $('rkpLokasi').value.trim(), output_kegiatan: $('rkpOutput').value.trim(), volume: Number($('rkpVolume').value) || 0, satuan: $('rkpSatuan').value.trim(), penerima_laki: Number($('rkpLaki').value) || 0, penerima_wanita: Number($('rkpWanita').value) || 0, penerima_rtm: Number($('rkpRtm').value) || 0, waktu_jumlah: Number($('rkpWaktuJumlah').value) || 1, waktu_satuan: $('rkpWaktuSatuan').value }; if (state.editingRkpId) { await db.rkp_kegiatan.update(state.editingRkpId, payload); state.editingRkpId = null; } else await db.rkp_kegiatan.add(payload); await markDataDirty(); await render(); });
+
+  $('trxForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const jenis = e.currentTarget.dataset.jenis, cfg = TRX_MAP[jenis], tahunId = await ensureYearId(), allYearRows = await db.transaksi.where('tahun_id').equals(Number(tahunId)).toArray();
+    if (state.editingId) { const existing = allYearRows.find(r => r.id === state.editingId); const check = assertCanMutateTrx(existing, allYearRows, state.apbdesMode, 'ubah'); if (!check.ok) return alert(check.reason); }
+    const akun_kode = readCascade('trxKeu'), roots = (cfg.rootPrefixes || [cfg.prefix]).map(normCode), cleanAkun = normCode(akun_kode);
+    if (!roots.some(r => cleanAkun === r || cleanAkun.startsWith(r + '.'))) return alert(`Pilih akun keuangan dengan prefix ${roots.join(' / ')}`);
+    const sumber_kode = $('trxSumber')?.value || '', modeRows = allYearRows.filter(r => normMode(r.apbdes_mode) === state.apbdesMode), nilai = parseIdrDigits($('trxNilai').value), uraian = $('trxUraian').value.trim();
+    if (cfg.checkBudget) { const info = computeBelanjaCapacity(modeRows, sumber_kode, state.editingId); if (nilai > info.sisaTotal) return alert(`Nilai Belanja melebihi kapasitas anggaran. Sisa: ${rupiah(info.sisaTotal)}`); if (info.hasSumberPool && nilai > info.sisaSumber) return alert(`Nilai Belanja melebihi sisa sumber dana ${sumber_kode}. Sisa: ${rupiah(info.sisaSumber)}`); }
+    const rkpId = $('trxRkpId')?.value ? Number($('trxRkpId').value) : null, rkpObj = rkpId ? await db.rkp_kegiatan.get(rkpId) : null, pjOpt = $('trxPejabat')?.selectedOptions[0], existing = state.editingId ? allYearRows.find(r => r.id === state.editingId) : null;
+    const prefixMap = { PENDAPATAN: 'PND', BELANJA: 'BLJ', PENERIMAAN: 'PNR', PENGELUARAN: 'PGL' };
+    const payload = { entity_id: existing?.entity_id || makeEntityId(prefixMap[jenis] || 'TRX'), tahun_id: Number(tahunId), apbdes_mode: state.apbdesMode, jenis, akun_kode, sumber_kode, rkp_id: rkpId, bidkeg_kode: rkpObj?.bidkeg_kode || '', sdgs_kode: rkpObj?.sdgs_kode || '', prioritas_kode: rkpObj?.prioritas_kode || '', output_kegiatan: rkpObj?.output_kegiatan || '', pejabat_id: pjOpt?.dataset.id ? Number(pjOpt.dataset.id) : null, pejabat_kode: pjOpt?.value || '', pejabat_nama: pjOpt?.dataset.nama || '', uraian, nilai };
+    if (state.editingId) { await db.transaksi.update(state.editingId, payload); state.editingId = null; } else await db.transaksi.add(payload);
+    await markDataDirty(); await render();
+  });
+
+  $('rabBelanjaSelect').addEventListener('change', async e => { state.activeBelanjaId = e.target.value ? Number(e.target.value) : null; const items = state.activeBelanjaId ? await db.rab_items.where('belanja_id').equals(state.activeBelanjaId).toArray() : []; state.rabRows = items.length ? JSON.parse(JSON.stringify(items)) : [emptyRabRow(false, null)]; await render(); });
+  $('btnSaveRabKegiatan').addEventListener('click', async () => {
+    if (!state.activeBelanjaId) return alert('Pilih Belanja / Kegiatan terlebih dahulu.');
+    const belanja = await db.transaksi.get(state.activeBelanjaId); if (!belanja) return;
+    const allYearRows = await db.transaksi.where('tahun_id').equals(Number(belanja.tahun_id)).toArray();
+    const check = assertCanMutateTrx(belanja, allYearRows, state.apbdesMode, 'ubah RAB'); if (!check.ok) return alert(check.reason);
+    const { total } = computeRabSummary(state.rabRows), modeRows = allYearRows.filter(r => normMode(r.apbdes_mode) === normMode(belanja.apbdes_mode)), info = computeBelanjaCapacity(modeRows, belanja.sumber_kode, belanja.id);
+    if (total > info.sisaTotal) return alert(`Total RAB melebihi kapasitas anggaran (${rupiah(info.sisaTotal)}).`);
+    await db.transaction('rw', db.rab_items, db.transaksi, async () => {
+      await db.rab_items.where('belanja_id').equals(belanja.id).delete();
+      const toAdd = state.rabRows
+        .filter(r => r.item.trim() || computeRabRowVolume(r) > 0 || Number(r.harga_satuan) > 0)
+        .map(r => {
+          const koef = r.koefisien === '' || r.koefisien == null ? 1 : (Number(r.koefisien) || 0);
+          const nilaiVol = r.nilai_vol === '' || r.nilai_vol == null ? (Number(r.volume) || 0) : (Number(r.nilai_vol) || 0);
+          const vol = r.is_sub ? computeRabRowVolume(r) : (state.rabRows.some(c => c.is_sub && c.parent_entity_id === r.entity_id) ? 0 : computeRabRowVolume(r));
+          return { entity_id: r.entity_id || makeEntityId('RAB'), tahun_id: belanja.tahun_id, apbdes_mode: normMode(belanja.apbdes_mode), belanja_id: belanja.id, rkp_id: belanja.rkp_id || null, parent_entity_id: r.is_sub ? r.parent_entity_id : null, is_sub: Boolean(r.is_sub), item: r.item.trim(), koefisien: koef, nilai_vol: nilaiVol, volume: vol, satuan: (r.satuan || '').trim(), harga_satuan: Number(r.harga_satuan) || 0 };
+        });
+      if (toAdd.length) await db.rab_items.bulkAdd(toAdd);
+      await db.transaksi.update(belanja.id, { nilai: total });
+    });
+    await markDataDirty(); alert(`RAB Kegiatan tersimpan (${rupiah(total)}).`); await render();
+  });
+
+  $('inputImportJson').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; const dump = JSON.parse(await f.text()); await db.transaction('rw', db.tables, async () => { for (const t of db.tables) { await t.clear(); if (dump[t.name]?.length) await t.bulkAdd(dump[t.name]); } }); alert('Restore selesai.'); await markDataDirty(); await render(); });
+  $('yearSelect').addEventListener('change', async e => { state.yearId = e.target.value ? Number(e.target.value) : null; state.activeBelanjaId = null; state.editingId = state.editingRkpId = null; await render(); });
+  $('modeSelect').addEventListener('change', async e => { state.apbdesMode = normMode(e.target.value); state.activeBelanjaId = null; state.editingId = null; await render(); });
+
+  async function render() {
+    const isTrx = Boolean(TRX_MAP[state.view]), viewId = isTrx ? 'view-trx' : `view-${state.view}`;
+    document.querySelectorAll('.view').forEach(v => v.classList.add('hidden')); $(viewId).classList.remove('hidden');
+
+    const profilList = await db.profil_desa.toArray(), years = await db.tahun_anggaran.orderBy('tahun').reverse().toArray();
+    if (!state.yearId && years.length) state.yearId = years[0].id;
+    const activeYearObj = years.find(y => y.id == state.yearId);
+
+    $('modeSelect').value = state.apbdesMode; applyBranding(profilList[0], activeYearObj?.tahun || defaultYear()); renderSyncStatusUI();
+    $('yearSelect').innerHTML = years.length ? years.map(y => `<option value="${y.id}" ${y.id == state.yearId ? 'selected' : ''}>${y.tahun} (${y.status})</option>`).join('') : `<option value="">${defaultYear()} (Default)</option>`;
+
+    const bidkegAll = parseHierarchy(state.gas.BIDKEG), bidMap = Object.fromEntries(bidkegAll.map(b => [normCode(b.kode), b.uraian]));
+    const keuAll = parseHierarchy(state.gas.KEU), keuMap = Object.fromEntries(keuAll.map(k => [normCode(k.kode), k.uraian]));
+    const master = { bidkeg: bidkegAll, keu: parseHierarchy(state.gas.KEU, isTrx ? (TRX_MAP[state.view].rootPrefixes ? '' : TRX_MAP[state.view].prefix) : ''), sumber: parseFlat(state.gas.SUMBER), pembiayaan: parseFlat(state.gas.PEMBIAYAAN), sdgs: parseFlat(state.gas.SDGS), prioritas: parseFlat(state.gas.PRIORITAS) };
+
+    const allYearRows = state.yearId ? await db.transaksi.where('tahun_id').equals(Number(state.yearId)).toArray() : [];
+    const lock = getTahapLockState(allYearRows, state.apbdesMode), rows = allYearRows.filter(r => normMode(r.apbdes_mode) === state.apbdesMode);
+    const rkpRows = state.yearId ? await db.rkp_kegiatan.where('tahun_id').equals(Number(state.yearId)).toArray() : [], rkpMap = Object.fromEntries(rkpRows.map(r => [r.id, r]));
+    const pejabatRows = await db.pejabat_master.toArray();
+
+    $('btnCopyFromAwalDash').classList.toggle('hidden', !(state.apbdesMode === MODE_PERUBAHAN && lock.awalRows.length > 0));
+    if (state.syncMeta.status !== 'FAILED' && state.syncMeta.status !== 'SYNCING') {
+      const banner = $('syncBanner'), bannerText = $('syncBannerText'), copyBannerBtn = $('btnCopyFromAwalBanner');
+      if (state.apbdesMode === MODE_PERUBAHAN && !lock.perubahanBalanced) { banner.className = 'sync-banner sync-banner--warn'; bannerText.textContent = `Mode APBDes Perubahan: Sisa/Lebih saat ini ${rupiah(lock.sisaLebihPerubahan)}. Wajib 0 (nihil) sebelum Singkron Data.`; if (lock.awalRows.length > 0) copyBannerBtn.classList.remove('hidden'); }
+      else if (lock.isAwalLocked) { banner.className = 'sync-banner sync-banner--info'; bannerText.textContent = `APBDes Awal sudah seimbang (Sisa/Lebih = 0) dan APBDes Perubahan aktif — baseline APBDes Awal terkunci.`; }
+    }
+
+    const bal = state.apbdesMode === MODE_PERUBAHAN ? lock.balance.perubahan : lock.balance.awal;
+    $('kpiGrid').innerHTML = [['Pendapatan (4.)', bal.pendapatan, ''], ['Belanja (5.)', bal.belanja, ''], ['Penerimaan (6.1.)', bal.penerimaan, ''], ['Pengeluaran (6.2.)', bal.pengeluaran, ''], ['Sisa/Lebih', bal.sisaLebih, state.apbdesMode === MODE_PERUBAHAN ? (bal.sisaLebih === 0 ? 'Seimbang (0)' : 'Wajib 0 untuk Sync') : `Neto: ${rupiah(bal.pembiayaanNeto)}`]].map(([l, v, meta]) => `<div class="stat"><div class="stat__top"><div class="stat__label">${l}</div><div class="stat__value">${rupiah(v)}</div></div>${meta ? `<div class="stat__meta">${meta}</div>` : ''}</div>`).join('');
+
+    const pdRows = rows.filter(r => r.jenis === 'PENDAPATAN');
+    $('jumlahPendapatanBody').innerHTML = pdRows.length ? pdRows.map(r => `<tr><td class="mono col-id">${r.entity_id || '-'}</td><td class="mono">${r.akun_kode || '-'}</td><td>${keuMap[normCode(r.akun_kode)] || r.uraian || '-'}</td><td>${r.sumber_kode || '-'}</td><td class="num">${rupiah(r.nilai)}</td></tr>`).join('') : '<tr><td colspan="4" style="color:var(--text-secondary)">Belum ada data pendapatan.</td></tr>';
+    const blRows = rows.filter(r => r.jenis === 'BELANJA');
+    $('jumlahBelanjaBody').innerHTML = blRows.length ? blRows.map(r => { const rkp = r.rkp_id ? rkpMap[r.rkp_id] : null; const kodeBid = rkp?.bidkeg_kode || r.bidkeg_kode || ''; const uraianBid = bidMap[normCode(kodeBid)] || rkp?.output_kegiatan || r.output_kegiatan || r.uraian || '-'; return `<tr><td class="mono col-id">${r.entity_id || '-'}</td><td class="mono">${formatKegiatanCode(kodeBid) || '-'}</td><td>${uraianBid}</td><td>${r.sumber_kode || '-'}</td><td>${rkp?.sdgs_kode || r.sdgs_kode || '-'}</td><td>${rkp?.prioritas_kode || r.prioritas_kode || '-'}</td><td class="num">${rupiah(r.nilai)}</td></tr>`; }).join('') : '<tr><td colspan="6" style="color:var(--text-secondary)">Belum ada data belanja.</td></tr>';
+    const pnrRows = rows.filter(r => r.jenis === 'PENERIMAAN');
+    $('jumlahPenerimaanBody').innerHTML = pnrRows.length ? pnrRows.map(r => `<tr><td class="mono col-id">${r.entity_id || '-'}</td><td class="mono"><span class="badge-tag">6.1</span>${r.akun_kode || '-'}</td><td>${keuMap[normCode(r.akun_kode)] || r.uraian || '-'}</td><td>${r.sumber_kode || '-'}</td><td class="num">${rupiah(r.nilai)}</td></tr>`).join('') : '<tr><td colspan="4" style="color:var(--text-secondary)">Belum ada data penerimaan pembiayaan.</td></tr>';
+    const pglRows = rows.filter(r => r.jenis === 'PENGELUARAN');
+    $('jumlahPengeluaranBody').innerHTML = pglRows.length ? pglRows.map(r => `<tr><td class="mono col-id">${r.entity_id || '-'}</td><td class="mono"><span class="badge-tag">6.2</span>${r.akun_kode || '-'}</td><td>${keuMap[normCode(r.akun_kode)] || r.uraian || '-'}</td><td>${r.sumber_kode || '-'}</td><td class="num">${rupiah(r.nilai)}</td></tr>`).join('') : '<tr><td colspan="4" style="color:var(--text-secondary)">Belum ada data pengeluaran pembiayaan.</td></tr>';
+
+    if (state.view === 'rkp_kegiatan') {
+      const editingRkp = state.editingRkpId ? rkpRows.find(r => r.id === state.editingRkpId) || null : null;
+      buildRkpForm(master, editingRkp);
+      $('rkpTbody').innerHTML = rkpRows.map(r => `<tr><td class="mono col-id">${r.entity_id || '-'}</td><td>${r.tahun_label || '-'}</td><td class="mono">${formatKegiatanCode(r.bidkeg_kode) || '-'}</td><td>${bidMap[normCode(r.bidkeg_kode)] || r.bidkeg_uraian || '-'}</td><td>${r.output_kegiatan || '-'}</td><td>${r.lokasi || '-'}</td><td>${r.volume ?? 0} ${r.satuan || ''}</td><td>${r.penerima_laki ?? 0}/${r.penerima_wanita ?? 0}/${r.penerima_rtm ?? 0}</td><td>${r.waktu_jumlah ?? 0} ${r.waktu_satuan || ''}</td><td>${r.sdgs_kode || '-'}</td><td>${r.prioritas_kode || '-'}</td><td class="num"><div class="act-group"><button class="btn btn--sm" onclick="editRkp(${r.id})">Update</button><button class="btn btn--sm btn--danger" onclick="deleteRkp(${r.id})">Hapus</button></div></td></tr>`).join('') || '<tr><td colspan="11" style="color:var(--text-secondary)">Belum ada kegiatan RKPDesa.</td></tr>';
+    }
+
+    if (isTrx) {
+      const cfg = TRX_MAP[state.view];
+      $('trxTitle').textContent = cfg.label.replace(/^\d+\s*/, ''); $('trxSub').textContent = `Tahun ${activeYearObj?.tahun || defaultYear()} · ${state.apbdesMode}`;
+      $('trxLockBadge').classList.toggle('hidden', !(state.apbdesMode === MODE_AWAL && lock.isAwalLocked));
+      const filtered = rows.filter(r => r.jenis === cfg.id), editingRow = state.editingId ? filtered.find(r => r.id === state.editingId) || null : null;
+      const formLocked = state.apbdesMode === MODE_AWAL && lock.isAwalLocked && !editingRow;
+      buildTrxForm(cfg, master, rows, rkpRows, pejabatRows, editingRow, formLocked);
+      $('trxThead').innerHTML = `<tr><th class="col-id">ID</th><th>Akun</th><th>Mode</th>${cfg.needRkpRef ? '<th>RKP</th>' : ''}${cfg.needSumber ? '<th>Sumber</th>' : ''}<th>Uraian</th><th>Pejabat</th><th class="num">Nominal</th><th class="num">Aksi</th></tr>`;
+      $('trxTbody').innerHTML = filtered.map(r => { const rowLocked = normMode(r.apbdes_mode) === MODE_AWAL && lock.isAwalLocked; return `<tr><td class="mono col-id">${r.entity_id || '-'}</td><td class="mono">${r.akun_kode}</td><td><span class="badge-tag">${normMode(r.apbdes_mode)}</span></td>${cfg.needRkpRef ? `<td>${r.rkp_id ? (formatKegiatanCode(rkpMap[r.rkp_id]?.bidkeg_kode) || rkpMap[r.rkp_id]?.output_kegiatan || '-') : '-'}</td>` : ''}${cfg.needSumber ? `<td>${r.sumber_kode || '-'}</td>` : ''}<td>${r.uraian}</td><td>${r.pejabat_nama || r.pejabat_kode || '-'}</td><td class="num">${rupiah(r.nilai)}</td><td class="num"><div class="act-group"><button class="btn btn--sm" ${rowLocked ? 'disabled' : ''} onclick="editTrx(${r.id})">Update</button><button class="btn btn--sm btn--danger" ${rowLocked ? 'disabled' : ''} onclick="deleteTrx(${r.id})">Hapus</button></div></td></tr>`; }).join('') || '<tr><td colspan="8" style="color:var(--text-secondary)">Kosong.</td></tr>';
+    }
+
+    if (state.view === 'rab_kegiatan') {
+      const sel = $('rabBelanjaSelect');
+      sel.innerHTML = blRows.length ? blRows.map(b => `<option value="${b.id}" ${b.id == state.activeBelanjaId ? 'selected' : ''}>${b.akun_kode} — ${b.uraian} (${rupiah(b.nilai)})</option>`).join('') : `<option value="">-- Belum ada Belanja di ${state.apbdesMode} --</option>`;
+      if (!state.activeBelanjaId && blRows.length) state.activeBelanjaId = blRows[0].id;
+      sel.value = state.activeBelanjaId || '';
+      const activeBl = blRows.find(b => b.id == state.activeBelanjaId), rabLocked = Boolean(activeBl && normMode(activeBl.apbdes_mode) === MODE_AWAL && lock.isAwalLocked);
+      $('rabBelanjaInfo').textContent = activeBl ? `Sumber: ${activeBl.sumber_kode || '-'}${rabLocked ? ' · Terkunci (Baseline)' : ''}` : 'Buat Belanja terlebih dahulu.';
+      $('btnRabAddParent').disabled = rabLocked; $('btnSaveRabKegiatan').disabled = rabLocked;
+      if (state.activeBelanjaId) { const items = await db.rab_items.where('belanja_id').equals(Number(state.activeBelanjaId)).toArray(); state.rabRows = items.length ? JSON.parse(JSON.stringify(items)) : [emptyRabRow(false, null)]; } else state.rabRows = [];
+      renderRabTable(rabLocked);
+    }
+
+    if (state.view === 'profil') {
+      if (!state.editingProfilId) await initEmsifaIfEmpty(profilList);
+      $('profilTbody').innerHTML = profilList.map(p => `<tr><td class="mono col-id">${p.entity_id || '-'}</td><td>${safeUrl(p.logo_url) ? `<img src="${escAttr(p.logo_url)}" class="thumb-logo" alt="Logo">` : '-'}</td><td class="mono">${p.village_id || '-'}</td><td>${p.nama_desa || '-'}</td><td>${p.kecamatan || '-'} / ${p.kabupaten || '-'}</td><td>${p.kepala_desa || '-'}</td><td class="num"><div class="act-group"><button class="btn btn--sm" onclick="editProfil(${p.id})">Update</button><button class="btn btn--sm btn--danger" onclick="deleteProfil(${p.id})">Hapus</button></div></td></tr>`).join('') || '<tr><td colspan="6" style="color:var(--text-secondary)">Belum ada profil desa.</td></tr>';
+      const thnHtml = [];
+      for (const y of years) { const rkpCount = await db.rkp_kegiatan.where('tahun_id').equals(y.id).count(); const locked = rkpCount > 0; thnHtml.push(`<tr><td class="mono col-id">${y.entity_id || '-'}</td><td><strong>${y.tahun}</strong></td><td>${y.status}</td><td>${rkpCount} RKP</td><td class="num"><div class="act-group"><button class="btn btn--sm" ${locked ? 'disabled' : ''} onclick="editTahun(${y.id})">Update</button><button class="btn btn--sm btn--danger" ${locked ? 'disabled' : ''} onclick="deleteTahun(${y.id})">Hapus</button></div></td></tr>`); }
+      $('tahunTbody').innerHTML = thnHtml.join('') || '<tr><td colspan="4" style="color:var(--text-secondary)">Belum ada tahun anggaran.</td></tr>';
+    }
+
+    if (state.view === 'pejabat') {
+      const curJabatan = state.editingPejabatId ? (pejabatRows.find(p => p.id === state.editingPejabatId)?.jabatan || '') : $('pjbJabatan')?.value || '';
+      syncPejabatJabatanOptions(curJabatan);
+      $('pejabatTbody').innerHTML = pejabatRows.map(p => `<tr><td class="mono col-id">${p.entity_id || '-'}</td><td class="mono">${p.kode}</td><td>${p.nama}</td><td>${p.jabatan}</td><td>${p.nip || '-'}</td><td>${p.aktif === false ? 'Nonaktif' : 'Aktif'}</td><td class="num"><div class="act-group"><button class="btn btn--sm" onclick="editPejabat(${p.id})">Update</button><button class="btn btn--sm btn--danger" onclick="deletePejabat(${p.id})">Hapus</button></div></td></tr>`).join('') || '<tr><td colspan="6" style="color:var(--text-secondary)">Belum ada data pejabat.</td></tr>';
+    }
+  }
+
+  (async () => {
+    applyResponsiveSidebarDefault();
+    if (FORCE_FIRST_WIPE && localStorage.getItem(FIRST_WIPE_KEY) !== '1') {
+      saveSyncMeta({ status: 'SYNCING', retryCount: 0, lastError: '' });
+      await wipeIndexedDbTotal(true); await syncDropdown(false); await singkronData({ silent: true });
+      localStorage.setItem(FIRST_WIPE_KEY, '1');
+    } else {
+      await db.open();
+      const cached = await db.gas_cache.get('dropdown_master');
+      if (cached?.data) { state.gas = { ...state.gas, ...cached.data }; $('gasStatus').className = 'pill pill--ok'; $('gasStatus').textContent = 'Drop: Cache'; }
+      await render(); syncDropdown(false);
+    }
+    await render();
+  })();
+})();
+</script>
+</body>
+</html>
