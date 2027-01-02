@@ -1022,8 +1022,9 @@ th.col-id,td.col-id{display:none}
 
     const form = $('trxForm'); form.dataset.jenis = cfg.id;
     form.innerHTML = `
+      ${rkpField}
       ${keuBox.html}
-      ${rkpField} ${sumberField}
+      ${sumberField}
       ${cfg.needPejabat ? `<label class="field">Pejabat / Pelaksana<select id="trxPejabat" required ${isFormLocked ? 'disabled' : ''}><option value="">-- Pilih --</option>${pjOpts}</select><span id="pelaksanaHint" class="field-info"></span></label>` : ''}
       <label class="field span-2">Uraian<input id="trxUraian" type="text" required ${isFormLocked ? 'disabled' : ''} placeholder="Uraian transaksi"></label>
       <label class="field">Nominal / Anggaran (Rp)<input id="trxNilai" type="text" inputmode="numeric" required ${isFormLocked ? 'disabled' : ''} placeholder="0"></label>
