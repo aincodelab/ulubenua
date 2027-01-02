@@ -986,7 +986,7 @@ th.col-id,td.col-id{display:none}
 
   function buildRkpForm(master, initial = null) {
     const opts = arr => arr.map(x => `<option value="${x.kode}">${x.kode} — ${x.uraian}</option>`).join('');
-    const bidBox = renderCascadeBox('Bidang / Kegiatan', 'rkpBid', master.bidkeg, ['Bidang', 'Sub-Bidang', 'Kegiatan', 'Sub-Kegiatan']);
+    const bidBox = renderCascadeBox('Akun Bidang / Kegiatan', 'rkpBid', master.bidkeg, ['Bidang', 'Sub-Bidang', 'Kegiatan', 'Sub-Kegiatan']);
     $('rkpForm').innerHTML = `
       ${bidBox.html}
       <label class="field">SDGs<select id="rkpSdgs" required><option value="">-- Pilih --</option>${opts(master.sdgs)}</select></label>
