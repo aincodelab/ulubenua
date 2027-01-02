@@ -522,13 +522,13 @@ th.col-id,td.col-id{display:none}
     { sec: 'Ringkasan', items: [{ id: 'dashboard', label: '01 Dashboard' }] },
     { sec: 'RKPDesa', items: [{ id: 'rkp_kegiatan', label: 'Bidang/Kegiatan', sub: true }] },
     { sec: 'APBDes', items: [
-      { id: 'PENDAPATAN',   label: '02 Pendapatan (4.)',  prefix: '4.',   rootPrefixes: ['4.'],   needSumber: true, sumberPool: 'PENDAPATAN', needPejabat: true, needRkpRef: false, checkBudget: false },
+      { id: 'PENDAPATAN',   label: '02 Pendapatan (4.)',  prefix: '4.',   rootPrefixes: ['4.'],   needSumber: true, sumberPool: 'PENDAPATAN', needPejabat: false, needRkpRef: false, checkBudget: false },
       { id: 'BELANJA',      label: '03 Belanja (5.)',     prefix: '5.',   rootPrefixes: ['5.'],   needSumber: true, sumberPool: 'BELANJA',    needPejabat: true, needRkpRef: true,  checkBudget: true  },
       { id: 'rab_kegiatan', label: '04 RAB Kegiatan',     sub: true }
     ]},
     { sec: 'Pembiayaan', items: [
-      { id: 'PENERIMAAN',  label: '05 Penerimaan (6.1.)',  prefix: '6.1.', rootPrefixes: ['6.1.'], needSumber: true, sumberPool: 'PEMBIAYAAN', needPejabat: true, needRkpRef: false, checkBudget: false },
-      { id: 'PENGELUARAN', label: '06 Pengeluaran (6.2.)', prefix: '6.2.', rootPrefixes: ['6.2.'], needSumber: true, sumberPool: 'PEMBIAYAAN', needPejabat: true, needRkpRef: false, checkBudget: false }
+      { id: 'PENERIMAAN',  label: '05 Penerimaan (6.1.)',  prefix: '6.1.', rootPrefixes: ['6.1.'], needSumber: true, sumberPool: 'PEMBIAYAAN', needPejabat: false, needRkpRef: false, checkBudget: false },
+      { id: 'PENGELUARAN', label: '06 Pengeluaran (6.2.)', prefix: '6.2.', rootPrefixes: ['6.2.'], needSumber: true, sumberPool: 'PEMBIAYAAN', needPejabat: false, needRkpRef: false, checkBudget: false }
     ]},
     { sec: 'Master CRUD', items: [
       { id: 'profil',  label: '07 Profil Desa' },
